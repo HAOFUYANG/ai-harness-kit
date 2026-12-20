@@ -1,5 +1,15 @@
 # 更新记录
 
+## 1.2.0 — 2026-12-20
+
+- workflow 新增 `context_policy`：`quick` 用 minimal-just-in-time 只读目标材料；`bugfix` 用 evidence-first 沿复现/日志/根因/回归链；`complex` 用 survey-then-decide 先调查再深读。
+- workflow prompt、CONTRACT 与角色共享指引改为先看当前任务 `task context` 和 policy，不再对所有角色统一要求全读 analysis；显式保留信息不足时补读原文的要求。
+- 新增 `task context <id> --role <role>`：输出 must_read、analysis topics、pending evidence、review 状态、最近检查与下一步。
+- 新增 `task evidence <id> <key> --source <...> --summary <...>`；`bugfix` 完成前需要 reproduction / root_cause / regression，`complex` 需要 requirements / architecture / risks，且必须有一个带 review.md 的 `--review-required` 子任务。
+- 新增 `task reclassify <id> <kind> --reason ...`：quick 范围扩大时保留目录与历史，切换为更严格的工作流并清空旧检查。
+- loop 上下文预算：只回灌失败 gate 的日志尾部（每个最多 2000 字符，总预算 6000），不把通过 gate 的原始日志塞进下一轮；完整日志仍在 runs 下。
+- 新增 `tests/test_v12_context.py`，全量 93 tests 通过。
+
 ## 1.1.0 — 2026-12-20
 
 - 可读的自动命名：`task new` 未指定 `--id` 时生成 `<YYYYMMDD>-<workflow>-<slug>-<4hex>`（标题的中文关键词保留在 slug 中）；显式 `--id` 仍完全兼容。

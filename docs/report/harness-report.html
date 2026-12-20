@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ai-harness-kit · 产品说明与使用指南 · v1.1.0</title>
+<title>ai-harness-kit · 产品说明与使用指南 · v1.2.0</title>
 <style>
 :root{
   --ink:#11222c;
@@ -313,12 +313,12 @@ footer code{font-size:10.5px}
   <div class="wrap">
     <div class="masthead-row">
       <a class="brand" href="#intro"><span class="brand-mark">H</span><span>ai-harness-kit</span></a>
-      <div class="mast-actions"><span class="version">v1.1.0 · 2026-12-20</span><button class="btn-print" type="button" onclick="window.print()">打印 / PDF</button></div>
+      <div class="mast-actions"><span class="version">v1.2.0 · 2026-12-20</span><button class="btn-print" type="button" onclick="window.print()">打印 / PDF</button></div>
     </div>
     <p class="hero-kicker">产品说明与使用指南</p>
     <h1>ai-harness-kit</h1>
     <p class="lede">面向 Claude Code、Codex、OpenCode、TRAE 的工程流程工具：用任务、检查、证据与交接管理 AI 开发。</p>
-    <p class="hero-meta"><span>Python 3.10+</span><span>标准库 · 无需 API Key</span><span>87 项自动化测试</span><span>9 个角色 · 4 种工作流程</span></p>
+    <p class="hero-meta"><span>Python 3.10+</span><span>标准库 · 无需 API Key</span><span>93 项自动化测试</span><span>9 个角色 · 4 种工作流程</span></p>
   </div>
 </header>
 
@@ -376,7 +376,7 @@ footer code{font-size:10.5px}
     <div class="card soft"><span class="pill">update / restore</span><h3>更新与恢复</h3><p>manifest 记录版本与校验值；更新保留任务与记忆，restore 按备份哈希回滚。</p></div>
   </div>
 
-  <div class="note" style="margin-top:24px"><strong>验证记录：</strong><a href="../v0.11-demo-validation.md">演示项目验证</a> · <a href="../v0.11-selfhost-validation.md">ai-harness-kit 自举验证</a>。当前版本 v1.1.0，87 个自动化测试。
+  <div class="note" style="margin-top:24px"><strong>验证记录：</strong><a href="../v0.11-demo-validation.md">演示项目验证</a> · <a href="../v0.11-selfhost-validation.md">ai-harness-kit 自举验证</a> · <a href="../v1.2-demo-validation.md">v1.2 三场景验证</a>。当前版本 v1.2.0，93 个自动化测试。
   </div>
   <div class="note warn"><strong>当前范围：</strong>不内置 skill / MCP；workflow step 的 <code>uses</code> 只做声明校验，不会自动执行；尚未设计测试框架与跨机器锁；<code>update</code> 仅支持本地源码位置；日志脱敏是规则匹配，不保证覆盖所有格式。</div>
 </section>
@@ -414,7 +414,7 @@ footer code{font-size:10.5px}
   <div class="workflow-block">
     <p class="eyebrow">WORKFLOWS</p>
     <h3>4 种内置工作流程</h3>
-    <p>工作流程定义步骤、角色和交付物；所有流程最终都经过同一套检查、进度与交付机制。</p>
+    <p>工作流程定义步骤、角色、交付物和 context_policy；检查与状态机制共用，finish 按 workflow 校验证据和独立审查。</p>
     <div class="wf-tabs" role="tablist" aria-label="工作流程切换">
       <button class="wf-tab" type="button" role="tab" data-wf="quick" aria-selected="true">quick · 快速研发</button>
       <button class="wf-tab" type="button" role="tab" data-wf="complex" aria-selected="false">complex · 复杂场景</button>
@@ -483,7 +483,7 @@ python3 .harness/run.py logs summary</code></pre>
 python3 ../ai-harness-kit/harness.py \
   --project . init --tools opencode
 python3 .harness/run.py doctor</code></pre>
-      <p class="small">demo 已经装好，版本 v1.1.0。</p>
+      <p class="small">demo 已经装好，版本 v1.2.0。</p>
     </article>
     <article class="card manual-card">
       <span class="pill green">创建任务</span><h3>创建任务</h3>
@@ -558,6 +558,9 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <tr><td>analyze --refresh</td><td>重新读懂项目，更新项目资料和项目摘要</td><td>会更新资料；已有检查不覆盖</td></tr>
         <tr><td>task new / accept</td><td>建任务、改验收标准</td><td>会</td></tr>
         <tr><td>task delegate / collect</td><td>分给一个角色做 / 收下它的结果</td><td>会</td></tr>
+        <tr><td>task context</td><td>按 workflow/role 输出紧凑上下文索引</td><td>不会</td></tr>
+        <tr><td>task evidence</td><td>记录 finish 必需的带来源证据</td><td>会</td></tr>
+        <tr><td>task reclassify</td><td>任务范围扩大时切换到更严格 workflow</td><td>会（旧检查失效）</td></tr>
         <tr><td>check</td><td>真正运行项目的检查，保存结果与日志</td><td>会写检查记录</td></tr>
         <tr><td>loop</td><td>有限轮“执行 → 检查 → 重试”的循环</td><td>会写运行记录</td></tr>
         <tr><td>task finish</td><td>人工验收后交付，写交付说明</td><td>会</td></tr>
@@ -582,7 +585,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
   </div>
 
   <div class="card tree-card" id="struct-source">
-    <div class="tree-head"><h3>ai-harness-kit /</h3><span>v1.1.0 · 87 个测试</span></div>
+    <div class="tree-head"><h3>ai-harness-kit /</h3><span>v1.2.0 · 93 个测试</span></div>
     <div class="tree">ai-harness-kit/
 ├─ <span class="d">harness.py</span>                   入口：python3 harness.py --project . &lt;命令&gt;
 ├─ <span class="d">harnesskit/</span>                   Harness 的全部程序（只用 Python 标准库）
@@ -602,16 +605,16 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
 │  └─ storage.py                    文件安全读写、安装清单、锁
 ├─ <span class="d">docs/</span>                        给用户的说明 v0.4 → v0.11
 │  └─ development/                   开发历史 / 决策 / 待办 / 原始资料
-├─ <span class="d">tests/</span>                        87 个自动测试
+├─ <span class="d">tests/</span>                        93 个自动测试
 ├─ install.sh                      一键安装脚本
-├─ pyproject.toml                  版本 1.1.0；Python 3.10 以上
+├─ pyproject.toml                  版本 1.2.0；Python 3.10 以上
 ├─ README.md / CHANGELOG.md
 └─ .harness/ + .opencode/ 等        仓库自己示例用的 Harness 与工具入口
     </div>
   </div>
 
   <div class="card tree-card" id="struct-project" hidden>
-    <div class="tree-head"><h3>业务项目 / .harness</h3><span>demo: vue3-element-admin-master · v1.1.0</span></div>
+    <div class="tree-head"><h3>业务项目 / .harness</h3><span>demo: vue3-element-admin-master · v1.2.0</span></div>
     <div class="tree">.harness/
 ├─ <span class="u">manifest.json</span>                安装清单：版本、装了哪些工具、文件校验值
 ├─ <span class="u">run.py + runtime/</span>             项目里的 Harness 运行程序（可直接运行）
@@ -686,21 +689,23 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <li><h3>v1.0.0 <span>正式版</span></h3><p>整合 v0.4–v0.11 能力，统一产品名 ai-harness-kit，正式版发布。</p></li>
         <li><h3>v1.0.1 <span>日志不压缩</span></h3><p>日志归档改为纯文本目录；events 轮转为普通 JSONL；不再生成 tar.gz/gzip/zip。</p></li>
         <li><h3>v1.1.0 <span>任务目录可读</span></h3><p>task 使用日期 + workflow + 中文标题 slug + 随机码；run 使用序号 + UTC 时间；subtask 使用序号 + role + slug。旧 ID 保持可用。</p></li>
+        <li><h3>v1.2.0 <span>按场景策略</span></h3><p>workflow 定义 context_policy；task context / evidence / reclassify 与 finish 校验；loop 只回灌失败 gate 尾部。</p></li>
       </ol>
     </div>
     <div>
       <div class="card chartbox">
         <h3>自动化测试数量</h3>
-        <div class="tests-chart" aria-label="自动测试数：从 v0.4 的 52 个增加到 v1.1 的 87 个">
-          <div><b style="--h:60%" data-total="52"></b><span>0.4</span></div>
-          <div><b style="--h:67%" data-total="58"></b><span>0.5</span></div>
-          <div><b style="--h:74%" data-total="64"></b><span>0.6</span></div>
-          <div><b style="--h:74%" data-total="64"></b><span>0.7</span></div>
-          <div><b style="--h:77%" data-total="67"></b><span>0.8</span></div>
-          <div><b style="--h:85%" data-total="74"></b><span>0.9</span></div>
-          <div><b style="--h:91%" data-total="79"></b><span>0.10</span></div>
-          <div><b style="--h:97%" data-total="84"></b><span>0.11</span></div>
-          <div><b style="--h:100%" data-total="87"></b><span>1.1</span></div>
+        <div class="tests-chart" aria-label="自动测试数：从 v0.4 的 52 个增加到 v1.2 的 93 个">
+          <div><b style="--h:56%" data-total="52"></b><span>0.4</span></div>
+          <div><b style="--h:62%" data-total="58"></b><span>0.5</span></div>
+          <div><b style="--h:69%" data-total="64"></b><span>0.6</span></div>
+          <div><b style="--h:69%" data-total="64"></b><span>0.7</span></div>
+          <div><b style="--h:72%" data-total="67"></b><span>0.8</span></div>
+          <div><b style="--h:80%" data-total="74"></b><span>0.9</span></div>
+          <div><b style="--h:85%" data-total="79"></b><span>0.10</span></div>
+          <div><b style="--h:90%" data-total="84"></b><span>0.11</span></div>
+          <div><b style="--h:94%" data-total="87"></b><span>1.1</span></div>
+          <div><b style="--h:100%" data-total="93"></b><span>1.2</span></div>
         </div>
       </div>
       <div class="card" style="margin-top:16px">
@@ -779,7 +784,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       "验证记录",
       "交付说明"
     ],
-    "note": "推荐角色：lead 牵头，backend 实现，qa 验证。遇到需求不清楚或牵连多处，应该改走「复杂任务」。"
+    "note": "上下文策略 minimal-just-in-time：默认只读目标文件、直接调用点、最近测试和局部约定，不默认做全量分析；跨模块、公共接口、数据迁移或安全敏感时升级 complex。 推荐角色：lead 牵头，backend 实现，qa 验证。遇到需求不清楚或牵连多处，应该改走「复杂任务」。"
   },
   {
     "id": "complex",
@@ -834,7 +839,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       "回归和审查证据",
       "迁移及回滚说明"
     ],
-    "note": "多角色怎么协作：lead 用 task delegate 给各角色发交接单（写清目标、范围、验收）→ 各角色写 result.md → lead 复核后 collect → 统一 check → 人工验收。不会自动叫起另一个 AI；需要宿主支持或人接力。"
+    "note": "上下文策略 survey-then-decide：先调查需求边界、架构、接口/数据契约、所有权、风险与历史决策，再定向深读；finish 前必须记录 requirements、architecture、risks 证据并完成独立审查。 多角色怎么协作：lead 用 task delegate 给各角色发交接单（写清目标、范围、验收）→ 各角色写 result.md → lead 复核后 collect → 统一 check → 人工验收。不会自动叫起另一个 AI；需要宿主支持或人接力。"
   },
   {
     "id": "bugfix",
@@ -871,7 +876,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       "修复与回归测试",
       "验证记录与影响范围"
     ],
-    "note": "先复现，不要靠猜。如果还不知道原因、要比较多个方案，可以先用「先调研」。"
+    "note": "上下文策略 evidence-first：沿复现→失败日志与相关调用链→根因→回归测试的证据链工作；finish 前必须记录 reproduction、root_cause、regression 证据。 先复现，不要靠猜。如果还不知道原因、要比较多个方案，可以先用「先调研」。"
   },
   {
     "id": "research",
@@ -908,7 +913,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       "对比矩阵",
       "建议与待验证假设"
     ],
-    "note": "调研一般不改业务代码；如果最后决定要做，再按目标选 quick 或 complex 开任务。"
+    "note": "上下文策略 sources-first：先确定决策问题，再找一手来源并标注日期，区分事实/推断/未知；交付前记录 sources 与 comparison 证据。 调研一般不改业务代码；如果最后决定要做，再按目标选 quick 或 complex 开任务。"
   }
 ]
 </script>

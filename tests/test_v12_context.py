@@ -1,0 +1,133 @@
+"""Workflow-scoped context policy, task context pack, and completion evidence."""
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+from harnesskit.definitions import load_catalog
+from harnesskit.install import install
+from harnesskit.storage import HarnessError, atomic, encoded, read_json
+from harnesskit.tasks import (
+    check, delegate, finish, load_task, loop, new_task, reclassify, record_evidence,
+    review_subtask, task_context, task_path,
+)
+from harnesskit.templates import workflow_text
+
+
+class ContextPolicyTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        install(self.root, ["opencode"])
+        cfg = read_json(self.root, ".harness/config.json")
+        cfg["gates"] = [{"name": "ok", "argv": [sys.executable, "-c", "print('ok')"],
+                         "timeout_seconds": 30}]
+        atomic(self.root, ".harness/config.json", encoded(cfg))
+
+    def test_builtin_workflow_context_policies_are_distinct(self):
+        workflows = load_catalog(self.root)["workflows"]
+        quick = workflows["quick"]["context_policy"]
+        bugfix = workflows["bugfix"]["context_policy"]
+        complex_policy = workflows["complex"]["context_policy"]
+        self.assertEqual(quick["strategy"], "minimal-just-in-time")
+        self.assertEqual(bugfix["strategy"], "evidence-first")
+        self.assertEqual(complex_policy["strategy"], "survey-then-decide")
+        self.assertNotIn("architecture", quick["analysis_topics"])
+        self.assertIn("architecture", complex_policy["analysis_topics"])
+        self.assertEqual(set(bugfix["required_evidence"]),
+                         {"reproduction", "root_cause", "regression"})
+        self.assertTrue(workflows["complex"]["subagent_policy"]["review_required"])
+        self.assertIn("minimal-just-in-time", workflow_text("quick", workflows["quick"]))
+        self.assertIn("evidence-first", workflow_text("bugfix", workflows["bugfix"]))
+
+    def test_task_context_is_mode_specific_and_surfaces_missing_evidence(self):
+        quick = new_task(self.root, "quick", "新增筛选", acceptance=["筛选结果正确"])
+        context = task_context(self.root, quick["id"], "backend")
+        self.assertEqual(context["context_policy"]["analysis_topics"], ["overview"])
+        must_paths = [item["path"] for item in context["must_read"]]
+        self.assertIn(".harness/analysis/overview.md", must_paths)
+        self.assertNotIn(".harness/analysis/architecture.md", must_paths)
+        self.assertIn("architecture", context["role"]["context_topics"])
+        self.assertEqual(context["pending_evidence"], [])
+        self.assertGreater(context["read_chars"], 0)
+
+        complex_task = new_task(self.root, "complex", "重构状态机", acceptance=["兼容旧数据"])
+        complex_context = task_context(self.root, complex_task["id"], "architect")
+        self.assertIn("architecture", complex_context["context_policy"]["analysis_topics"])
+        must_paths = [item["path"] for item in complex_context["must_read"]]
+        self.assertIn(".harness/analysis/architecture.md", must_paths)
+        self.assertEqual(set(complex_context["pending_evidence"]),
+                         {"requirements", "architecture", "risks"})
+        self.assertTrue(complex_context["review_required"])
+        self.assertFalse(complex_context["review_satisfied"])
+
+    def test_bugfix_finish_requires_named_source_evidence(self):
+        task = new_task(self.root, "bugfix", "修复重复扣款", task_id="bug",
+                        acceptance=["重复请求只扣一次"])
+        self.assertTrue(check(self.root, "bug")["passed"])
+        with self.assertRaisesRegex(HarnessError, "reproduction"):
+            finish(self.root, "bug", "已修复")
+        for key in ("reproduction", "root_cause"):
+            record_evidence(self.root, "bug", key, f"{key} verified", "context.md")
+        with self.assertRaisesRegex(HarnessError, "regression"):
+            finish(self.root, "bug", "已修复")
+        record_evidence(self.root, "bug", "regression", "回归通过", "runs/check.json")
+        self.assertEqual(finish(self.root, "bug", "已修复")["status"], "done")
+
+    def test_complex_finish_requires_reviewed_subtask(self):
+        task = new_task(self.root, "complex", "重构状态机", task_id="complex",
+                        acceptance=["兼容旧数据"])
+        for key in ("requirements", "architecture", "risks"):
+            record_evidence(self.root, "complex", key, f"{key} verified", "plan.md")
+        self.assertTrue(check(self.root, "complex")["passed"])
+        with self.assertRaisesRegex(HarnessError, "独立审查"):
+            finish(self.root, "complex", "已交付")
+        child = delegate(self.root, "complex", "reviewer", "独立复核", "src", [],
+                         review_required=True)
+        atomic(self.root, task_path("complex", f"subtasks/{child['id']}/result.md"), b"reviewed")
+        review_subtask(self.root, "complex", child["id"], "方案与变更已复核")
+        from harnesskit.tasks import collect
+        collect(self.root, "complex", child["id"])
+        self.assertTrue(check(self.root, "complex")["passed"])
+        self.assertEqual(finish(self.root, "complex", "已交付")["status"], "done")
+
+    def test_reclassify_updates_policy_and_invalidates_prior_check(self):
+        task = new_task(self.root, "quick", "范围扩大", task_id="upgrade", acceptance=["ok"])
+        self.assertTrue(check(self.root, "upgrade")["passed"])
+        result = reclassify(self.root, "upgrade", "complex", "发现需要跨模块拆分")
+        self.assertEqual(result["from"], "quick")
+        self.assertEqual(result["to"], "complex")
+        reloaded = load_task(self.root, "upgrade")
+        self.assertEqual(reloaded["workflow"]["id"], "complex")
+        self.assertEqual(reloaded["kind"], "complex")
+        self.assertIsNone(reloaded["last_check"])
+        self.assertEqual(reloaded["status"], "in_progress")
+        self.assertIn("工作流重新分类", (self.root / task_path("upgrade", "context.md")).read_text())
+        context = task_context(self.root, "upgrade", "architect")
+        self.assertIn("architecture", context["context_policy"]["analysis_topics"])
+        self.assertTrue(context["review_required"])
+
+    def test_loop_feedback_omits_passing_logs_and_bounds_failed_tail(self):
+        cfg = read_json(self.root, ".harness/config.json")
+        cfg["gates"] = [
+            {"name": "passing", "argv": [sys.executable, "-c",
+                                          "print(('P' * 1) + 'ASS_LOGDATA ' * 2000)"],
+             "timeout_seconds": 30},
+            {"name": "failing", "argv": [sys.executable, "-c",
+                                          "print('x' * 30000); print('FAIL_MARKER'); raise SystemExit(2)"],
+             "timeout_seconds": 30},
+        ]
+        atomic(self.root, ".harness/config.json", encoded(cfg))
+        new_task(self.root, "quick", "loop feedback", task_id="loopctx", acceptance=["ok"])
+        self.assertFalse(check(self.root, "loopctx")["passed"])
+        result = loop(self.root, "loopctx", [sys.executable, "-c", "pass"], rounds=1)
+        run_id = result["rounds"][0]["run"]
+        prompt = (self.root / task_path("loopctx", f"runs/{run_id}/prompt.md")).read_text()
+        self.assertIn("FAIL_MARKER", prompt)
+        self.assertNotIn("PASS_LOGDATA", prompt)
+        self.assertLess(len(prompt), 9000)
+
+
+if __name__ == "__main__":
+    unittest.main()

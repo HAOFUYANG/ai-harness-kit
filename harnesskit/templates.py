@@ -18,37 +18,76 @@ WORKFLOWS = {
         "title": "快速研发", "roles": ["lead", "backend", "qa"],
         "steps": ["阅读相关实现和项目约定，明确最小验收", "实现最小完整改动", "执行相关检查，复核差异并交付"],
         "deliverables": ["实现与必要测试", "验证记录", "交付说明"],
+        "context_policy": {
+            "strategy": "minimal-just-in-time", "search_scope": "targeted",
+            "analysis_topics": ["overview"],
+            "required_reads": ["验收标准原文", "目标文件与直接调用方", "最近的相关测试", "目标文件附近的局部约定"],
+            "deferred_reads": ["全量项目分析", "全量 memory", "历史 run 日志"],
+            "required_evidence": [],
+            "escalate_if": ["跨模块改动", "公共接口变更", "数据库 schema / 数据迁移", "安全或权限敏感", "不可逆操作"],
+        },
     },
     "complex": {
         "title": "复杂场景", "roles": ["product", "architect", "lead", "frontend", "backend", "qa", "reviewer", "devops"],
         "steps": ["调查系统边界和需求，列出未知与风险", "编写方案、接口契约、里程碑和回滚策略", "按依赖拆解子任务，分配互斥文件范围", "逐阶段实现、验证和集成，更新上下文", "独立审查并关闭阻塞问题，准备交付和回滚"],
         "deliverables": ["架构决策与执行计划", "子任务交接与实现", "回归和审查证据", "迁移及回滚说明"],
+        "context_policy": {
+            "strategy": "survey-then-decide", "search_scope": "broad-then-targeted",
+            "analysis_topics": ["overview", "architecture", "conventions", "ownership", "risks", "quality", "glossary"],
+            "required_reads": ["需求边界与验收原文", "架构与接口/数据契约", "依赖与文件所有权", "风险、迁移与回滚", "历史决策与相关 memory"],
+            "deferred_reads": ["原始任务日志（按需定位）"],
+            "required_evidence": ["requirements", "architecture", "risks"],
+            "escalate_if": [],
+        },
     },
     "bugfix": {
         "title": "Bug 修复", "roles": ["lead", "backend", "qa", "reviewer"],
         "steps": ["记录环境、输入、预期与实际，建立最小复现", "定位根因并验证假设，确定影响范围", "实施最小修复，补充能防止复发的测试", "执行复现与相关回归，审查相邻路径并交付"],
         "deliverables": ["复现与根因", "修复与回归测试", "验证记录与影响范围"],
+        "context_policy": {
+            "strategy": "evidence-first", "search_scope": "failure-chain",
+            "analysis_topics": ["overview", "quality", "risks"],
+            "required_reads": ["环境、输入、预期与实际结果", "最小复现步骤", "失败日志的关键错误", "相关调用链与最近改动", "根因及验证证据", "回归测试与相邻路径"],
+            "deferred_reads": ["全仓架构调查", "无关模块", "全部历史日志"],
+            "required_evidence": ["reproduction", "root_cause", "regression"],
+            "escalate_if": ["影响多个模块", "数据一致性或安全敏感", "不可逆操作"],
+        },
     },
     "research": {
         "title": "产品调研", "roles": ["product", "researcher", "architect", "reviewer"],
         "steps": ["明确决策问题、目标用户、时间范围与比较维度", "检索一手资料，记录来源链接、采集日期和适用范围", "区分事实、推断与未知，比较成本、收益和风险", "提供建议、替代方案、验证实验和决策条件"],
         "deliverables": ["来源清单与证据", "对比矩阵", "建议与待验证假设"],
+        "context_policy": {
+            "strategy": "sources-first", "search_scope": "source-led",
+            "analysis_topics": ["overview", "glossary"],
+            "required_reads": ["决策问题与比较维度", "一手来源与日期", "事实、推断与未知"],
+            "deferred_reads": ["无关资料全文"],
+            "required_evidence": ["sources", "comparison"],
+            "escalate_if": [],
+        },
     },
 }
 
 CONTRACT = """# 工程协作契约
 
-先阅读项目原有约定、`.harness/project.md`、`.harness/profile.json` 与相关的 `.harness/analysis/`；
-按任务需要读取角色和工作流，避免一次加载全部文件。
+先读项目原有约定，再按当前 workflow 的 `context_policy` 读取。
+上下文入口是 `python3 .harness/run.py task context <id> --role <role>`：它只做导航与摘要，
+不是事实源。quick 只做最小按需检索，bugfix 沿复现→日志→根因→回归，complex 先调查边界、
+架构、契约和风险再定向深读；出现升级条件时提示改用 complex；信息不足时补读原文并记录假设。
 项目已有具体规则优先于此通用模板。开始任务前明确目标、范围、可检验的验收和约束。
 
-项目中 `roles/index.json` 的 `context_topics` 指明本角色需要读哪些 analysis 主题；
-`workflows/index.json` 的 `roles` / `required_artifacts` 是工作流元数据。
+`roles/index.json` 的 `context_topics` 只是角色的可选主题，不是要求一次全读；
+`workflows/index.json` 的 `roles` / `required_artifacts` / `context_policy` 是工作流元数据。
 不要用 `analysis/notes.md` 或 `project.md` 的人工区替代 `check` 的真实检查证据。
 
 ## 执行与上下文
 - 快速任务直接实施并验证；复杂任务先维护 plan.md，逐阶段更新 context.md。
 - 每个任务位于 `.harness/tasks/<id>/`；读取 brief.md、task.json 和历史证据后继续。
+- 按 `context_policy` 阅读；摘要或补读提示不能替代验收原文、失败日志和真实源码。
+  quick 不因求快跳过验收/检查；信息不足时停下补读，不要用猜测填空。
+- workflow 的 `required_evidence` 必须在 finish 前用
+  `python3 .harness/run.py task evidence <id> <key> --source <...> --summary <...>` 记录；
+  review_required 的工作流必须完成带 review.md 的子任务并 collect。
 - 任务状态每次变化会自动刷新 `progress.auto.json`；用
   `python3 .harness/run.py task progress <id>` 查看派生进度、过期检查和下一步。
   它是 task.json 的投影，不是验收证据，不要把它当作完成证明。
@@ -89,8 +128,10 @@ CONTRACT = """# 工程协作契约
 
 
 COMMON_ROLE_GUIDANCE = (
-    "先读 `.harness/project.md`、`.harness/profile.json` 与本角色相关的 "
-    "`.harness/analysis/`（主题见 `.harness/roles/index.json` 的 context_topics）。\n"
+    "按当前 workflow 的 `context_policy` 读取；先用 "
+    "`python3 .harness/run.py task context <id> --role <role>` 查看 Context Pack 与必读清单。\n"
+    "`roles/index.json` 的 `context_topics` 只是可选主题，不要求默认全量阅读；"
+    "信息不足时补读原文，不要用假设填空。\n"
     "开始或续接前用 `python3 .harness/run.py task progress <id>` 查看自动进度分析。\n"
     "需要项目经验时，按关键词运行 `python3 .harness/run.py memory search \"<关键词>\"`，"
     "只引用 active 且相关的 memory id。\n"
@@ -141,8 +182,24 @@ def workflow_text(key, workflow=None):
     if workflow is None:
         workflow = WORKFLOWS[key]
     steps = "\n".join(_step_for_text(step, i) for i, step in enumerate(workflow["steps"], 1))
+    policy = workflow.get("context_policy") or {}
+    policy_lines = ""
+    if policy:
+        policy_lines = (
+            "\n## 上下文策略\n\n"
+            f"- 策略：{policy.get('strategy', 'targeted')}；检索范围：{policy.get('search_scope', 'targeted')}\n"
+            f"- 必读：{'；'.join(policy.get('required_reads') or []) or '当前任务相关材料'}\n"
+            f"- 默认暂缓：{'；'.join(policy.get('deferred_reads') or []) or '无'}\n"
+            f"- finish 前需记录的 evidence key：{', '.join(policy.get('required_evidence') or []) or '无'}\n"
+            f"- 升级为 complex 的情况：{'；'.join(policy.get('escalate_if') or []) or '不适用'}\n"
+            "- 先用 `task context <id> --role <role>` 查看当前上下文；信息不足时继续读原文，"
+            "不要把摘要当事实或用假设填空。\n"
+        )
+    review = "本工作流在交付前需要独立审查并留下 review.md。\n" if (
+        (workflow.get("subagent_policy") or {}).get("review_required")) else ""
     return (f"# {workflow['title']}\n\n建议角色：{', '.join(workflow['roles'])}\n\n"
             f"{steps}\n\n交付物：{'；'.join(workflow['deliverables'])}。\n"
+            f"{policy_lines}{review}"
             "每一步必须有可追溯证据；失败回到相关步骤，范围变化更新 brief 和 plan。\n")
 
 
@@ -234,16 +291,18 @@ def task_command_text(kind, tool):
 
 {request}
 
-1. 定位当前项目根目录，读取 `.harness/CONTRACT.md`、`.harness/project.md` 与
-   `.harness/workflows/index.json` 中 `{kind}` 的 `prompt`；
+1. 定位当前项目根目录，读取 `.harness/CONTRACT.md` 与
+   `.harness/workflows/index.json` 中 `{kind}` 的 `prompt`（尤其其 `context_policy`）；
    内置流程对应 `.harness/workflows/{kind}.md`，若被用户覆盖则按索引里的路径读取。
+   不要先全量加载 analysis 或历史日志；先按本工作流的上下文策略开始。
    如果没有安装 Harness，说明需先 init，不自行修改全局配置。
 2. 根据用户描述确定目标和可观察的验收；有足够信息就直接执行，缺少任务目标时询问目标。
    从项目根目录调用 `python3 .harness/run.py task new {kind} <标题> --accept <验收标准>`。
    使用真实参数安全传递用户文本，避免把需求中的反引号、美元符号或换行当作 shell 代码。
    不指定 `--id` 时会生成 `YYYYMMDD-{kind}-<标题slug>-<4位随机码>` 的可读任务 ID；
    也可以显式使用 `--id <短名称>`。从返回 JSON 读取实际任务 ID。
-   读取命令返回的任务 ID，再读取其 brief.md、task.json、plan.md 和 context.md。
+   创建后运行 `python3 .harness/run.py task context <任务ID> --role <角色>`，按返回的
+   must_read / analysis_topics 读取，而不是一次读完所有分析。
    用户明确要求继续已有任务时先 task show 对应 ID，按该任务实际工作流续接，避免重复创建。
 3. 立即执行工作流，不能停在创建资料。角色按需读取；复杂任务维护计划与依赖，
    使用 task delegate 明确范围和交接。当前平台支持并获授权时调用原生子 Agent，
@@ -253,7 +312,10 @@ def task_command_text(kind, tool):
    检查失败时结合日志修复重试，读取 config.json 的 loop 配置中 max_rounds、timeout_seconds 和
    stagnation_rounds 作为本会话推进预算；没有门禁时说明待配置，不能宣称通过。
    本入口是 Agent 指令，不是后台调度器；需要可强制执行的超时/轮数时由用户运行 harness loop。
-5. 交付时提供任务 ID、变更/调研结论、检查证据、风险和未决问题。
+5. 交付前按 `required_evidence` 用 `task evidence <id> <key> --source <...> --summary <...>`
+   记录证据；需要独立审查的工作流先完成 review.md 和 collect。信息不足或出现升级条件时，
+   暂停并按 context_policy 处理。
+   交付时提供任务 ID、变更/调研结论、检查证据、风险和未决问题。
    checks_passed 后仍需负责人确认业务验收再 task finish，不擅自将机械检查通过视为已交付。
 
 流程摘要（详细约定按需读取工作流文件）：
@@ -297,8 +359,9 @@ TRAE 不同版本的 Rules / 自定义 Agent 接口可能不同，本工具不�
 def entry_block():
     return ("<!-- ai-harness:begin -->\n"
             f"## ai-harness-kit {__version__}\n\n"
-            "开始工程任务时读取 `.harness/CONTRACT.md`、`.harness/project.md`、"
-            "`.harness/profile.json` 及相关的 `.harness/analysis/` 主题。\n"
+            "开始工程任务时读取 `.harness/CONTRACT.md`，按当前 workflow 的 `context_policy` "
+            "用 `python3 .harness/run.py task context <id> --role <role>` 获取上下文入口；"
+            "不要默认加载全部分析或历史日志。\n"
             "任务入口：`python3 .harness/run.py --help`；版本检查：`python3 .harness/run.py status`。\n"
             "按需读取 `.harness/workflows/index.json` 与 `.harness/roles/index.json`（摘要及 prompt 路径）；遵循项目原有具体规则。\n"
             "<!-- ai-harness:end -->")

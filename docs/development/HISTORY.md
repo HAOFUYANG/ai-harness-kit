@@ -1,7 +1,7 @@
 # 开发历史
 
 这份文档按“问题 → 决策 → 改动 → 验证”记录迭代，而不是重复 CHANGELOG 的条目。
-当前记录截至 **v1.1.0**（2026-12-20），87 个测试通过。
+当前记录截至 **v1.2.0**（2026-12-20），93 个测试通过。
 
 ## 时间线总览
 
@@ -19,6 +19,7 @@
 | v1.0.0 | 首个正式版；整理名称 ai-harness-kit、文档与验证记录 | 84 | 用户发布 v1.0.0 |
 | v1.0.1 | 日志归档改为纯文本，不生成 zip/gzip/tar 文件 | 84 | 行内规范禁止压缩文件上传 GitLab |
 | v1.1.0 | 可读 task / run / subtask 名称；保留旧 ID 兼容 | 87 | 用户反馈任务目录名不友好 |
+| v1.2.0 | workflow 级 context_policy、task context/evidence/reclassify、finish 校验、loop 反馈预算 | 93 | 用户要求 quick/bugfix/complex 执行机制真正区分 |
 
 ## 1. 起点（v0.1–v0.3）
 
@@ -191,7 +192,17 @@
 - 显式 `--id`、旧任务 ID 和旧目录继续可用；不做自动批量重命名。
 - 新增 `tests/test_v11_naming.py`（3 tests），全量 87 tests 通过。
 
-## 14. 本轮“开发日志整合”
+## 14. v1.2.0：workflow 级上下文策略与证据
+
+- quick 变为 minimal-just-in-time，bugfix 为 evidence-first，complex 为 survey-then-decide；每个 workflow 有
+  `strategy`、`search_scope`、`analysis_topics`、`required_reads`、`deferred_reads`、`required_evidence`、`escalate_if`。
+- 所有角色不再统一要求读全部 analysis；需要先用 `task context <id> --role ...` 看 Context Pack。
+- `finish` 现在校验 required_evidence 和 complex 的独立 review 子任务；`task evidence` 记录来源证据；
+  `task reclassify` 允许 quick 扩大后切换 complex；loop 只回灌失败 gate 尾部（2k/gate、总 6k）。
+- 新测试 `tests/test_v12_context.py`；全量 93 tests 通过。
+- demo 三场景（quick 刷新按钮、bugfix 排行取消筛选、complex URL 状态同步）由 OpenCode 完成并验收，见 [v1.2-demo-validation.md](../v1.2-demo-validation.md)。
+
+## 15. 本轮“开发日志整合”
 
 根目录原有 PLAN/ANALYSIS/HARNESS-* 设计稿、审计稿、demo 引导手工文档已移入本节目录的
 `archive/`。根目录清理后只剩两个工程和一个 HTML 报告。迁移与清理记录见 `CLEANUP.md`。

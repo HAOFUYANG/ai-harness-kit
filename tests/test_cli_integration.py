@@ -42,6 +42,10 @@ class IntegrationTest(unittest.TestCase):
             self.assertFalse(baseline["passed"])
             result = command("loop", "addition", "--worker", json.dumps([sys.executable, "repair.py", "{prompt}"]))
             self.assertEqual(result["reason"], "checks_passed")
+            for key, summary in (("reproduction", "1 + 2 返回 -1"), ("root_cause", "加号写成减号"),
+                                 ("regression", "修复后 add(1, 2) == 3")):
+                command("task", "evidence", "addition", key,
+                        "--source", "repair.py", "--summary", summary)
             completed = command("task", "finish", "addition", "--summary", "复现失败并验证修复，符合验收")
             self.assertEqual(completed["status"], "done")
             command("upgrade", installed=False)

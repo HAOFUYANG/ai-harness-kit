@@ -1,16 +1,23 @@
 # 工程协作契约
 
-先阅读项目原有约定、`.harness/project.md`、`.harness/profile.json` 与相关的 `.harness/analysis/`；
-按任务需要读取角色和工作流，避免一次加载全部文件。
+先读项目原有约定，再按当前 workflow 的 `context_policy` 读取。
+上下文入口是 `python3 .harness/run.py task context <id> --role <role>`：它只做导航与摘要，
+不是事实源。quick 只做最小按需检索，bugfix 沿复现→日志→根因→回归，complex 先调查边界、
+架构、契约和风险再定向深读；出现升级条件时提示改用 complex；信息不足时补读原文并记录假设。
 项目已有具体规则优先于此通用模板。开始任务前明确目标、范围、可检验的验收和约束。
 
-项目中 `roles/index.json` 的 `context_topics` 指明本角色需要读哪些 analysis 主题；
-`workflows/index.json` 的 `roles` / `required_artifacts` 是工作流元数据。
+`roles/index.json` 的 `context_topics` 只是角色的可选主题，不是要求一次全读；
+`workflows/index.json` 的 `roles` / `required_artifacts` / `context_policy` 是工作流元数据。
 不要用 `analysis/notes.md` 或 `project.md` 的人工区替代 `check` 的真实检查证据。
 
 ## 执行与上下文
 - 快速任务直接实施并验证；复杂任务先维护 plan.md，逐阶段更新 context.md。
 - 每个任务位于 `.harness/tasks/<id>/`；读取 brief.md、task.json 和历史证据后继续。
+- 按 `context_policy` 阅读；摘要或补读提示不能替代验收原文、失败日志和真实源码。
+  quick 不因求快跳过验收/检查；信息不足时停下补读，不要用猜测填空。
+- workflow 的 `required_evidence` 必须在 finish 前用
+  `python3 .harness/run.py task evidence <id> <key> --source <...> --summary <...>` 记录；
+  review_required 的工作流必须完成带 review.md 的子任务并 collect。
 - 任务状态每次变化会自动刷新 `progress.auto.json`；用
   `python3 .harness/run.py task progress <id>` 查看派生进度、过期检查和下一步。
   它是 task.json 的投影，不是验收证据，不要把它当作完成证明。

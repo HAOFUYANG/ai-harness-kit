@@ -13,7 +13,7 @@ from harnesskit import SCHEMA_VERSION, __version__
 from harnesskit.cli import main, restore
 from harnesskit.install import doctor, install, status
 from harnesskit.storage import HarnessError, atomic, encoded, locked, read_json
-from harnesskit.tasks import accept, check, collect, delegate, finish, load_task, loop, new_task, task_path
+from harnesskit.tasks import (accept, check, collect, delegate, finish, load_task, loop, new_task, record_evidence, review_subtask, task_path)
 
 
 class ProjectTest(unittest.TestCase):
@@ -223,6 +223,7 @@ class ProjectTest(unittest.TestCase):
             collect(self.root, "demo", second["id"])
         atomic(self.root, task_path("demo", f"subtasks/{first['id']}/result.md"), b"design")
         collect(self.root, "demo", first["id"])
+        review_subtask(self.root, "demo", second["id"], "独立复核通过")
         collect(self.root, "demo", second["id"])
         check(self.root, "demo")
         atomic(self.root, second_result, b"changed evidence")
@@ -230,6 +231,8 @@ class ProjectTest(unittest.TestCase):
             finish(self.root, "demo", "已验证")
         collect(self.root, "demo", second["id"])
         check(self.root, "demo")
+        for key in ("requirements", "architecture", "risks"):
+            record_evidence(self.root, "demo", key, f"{key} evidence", "plan.md")
         self.assertEqual(finish(self.root, "demo", "验证所有角色产出")["status"], "done")
 
     def test_loop_executes_repair_then_quality_gate(self):
@@ -240,6 +243,8 @@ class ProjectTest(unittest.TestCase):
         result = loop(self.root, "demo", worker)
         self.assertEqual(result["reason"], "checks_passed")
         self.assertEqual(load_task(self.root, "demo")["status"], "checks_passed")
+        for key in ("reproduction", "root_cause", "regression"):
+            record_evidence(self.root, "demo", key, f"{key} evidence", "context.md")
         self.assertEqual(finish(self.root, "demo", "已复现并验证修复")["status"], "done")
 
     def test_loop_stagnation_and_feedback_prompt(self):

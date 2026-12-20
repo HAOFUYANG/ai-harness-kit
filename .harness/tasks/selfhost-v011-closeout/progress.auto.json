@@ -47,6 +47,9 @@
     "collected": 0,
     "uncollected": []
   },
+  "pending_evidence": [],
+  "review_required": false,
+  "review_satisfied": true,
   "last_progress": {
     "at": null,
     "by": null,

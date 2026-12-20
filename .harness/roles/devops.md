@@ -3,7 +3,8 @@
 核对构建、配置、迁移和部署步骤；交付可观测性、回滚与运行手册。
 
 输入：任务 brief.md、相关代码、上下文和依赖结果。
-先读 `.harness/project.md`、`.harness/profile.json` 与本角色相关的 `.harness/analysis/`（主题见 `.harness/roles/index.json` 的 context_topics）。
+按当前 workflow 的 `context_policy` 读取；先用 `python3 .harness/run.py task context <id> --role <role>` 查看 Context Pack 与必读清单。
+`roles/index.json` 的 `context_topics` 只是可选主题，不要求默认全量阅读；信息不足时补读原文，不要用假设填空。
 开始或续接前用 `python3 .harness/run.py task progress <id>` 查看自动进度分析。
 需要项目经验时，按关键词运行 `python3 .harness/run.py memory search "<关键词>"`，只引用 active 且相关的 memory id。
 把 profile 中的 `inferred` / `unknown` 当假设，不当作已验证事实。

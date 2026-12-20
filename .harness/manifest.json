@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "kit_version": "1.1.0",
+  "kit_version": "1.2.0",
   "installed_at": "2026-10-18T00:20:54.915852+00:00",
-  "updated_at": "2026-12-20T05:48:24.398542+00:00",
+  "updated_at": "2026-12-20T09:33:45.494202+00:00",
   "tools": [
     "claude",
     "codex",
@@ -12,67 +12,67 @@
   "files": {
     ".harness/CONTRACT.md": {
       "kind": "file",
-      "sha256": "274a6cabbd424a46d5b285c03e199bdff9754cb6d28adf8718fb6a854260d8f4",
+      "sha256": "170b567bb30e3788804beffabd047870cfa2fe5adb6ac6fc63b69b2a2f50eec6",
       "tier": "default"
     },
     ".claude/commands/harness-quick.md": {
       "kind": "file",
-      "sha256": "7d8b8479ce31278e2a7093f4bcbe59524b706630b717fcf4a6fc1768871785a6",
+      "sha256": "08bb2edc10d1f35384c136adcc6e6bc466fe04afe187fede4dc4c78eaa0e2103",
       "tier": "default"
     },
     ".opencode/commands/harness-quick.md": {
       "kind": "file",
-      "sha256": "f4b1ca38e06c107c1445325545951377116866062b61fde16e39bae673c1c404",
+      "sha256": "cde6d581236f7d38d5b6301cfd0ccf1d7a04df16c1919b892aad67b6430161d5",
       "tier": "default"
     },
     ".agents/skills/harness-quick/SKILL.md": {
       "kind": "file",
-      "sha256": "7a322ab1f04df2649a3cdbae3b869e0dee209ae7240000e319c2a753dc973d3e",
+      "sha256": "07be7eb74503147d45780abce857737b7ce7baa2aec512fd8471aadbe4309d00",
       "tier": "default"
     },
     ".claude/commands/harness-complex.md": {
       "kind": "file",
-      "sha256": "d27349857a38157d1f66e97e730298e9e2b4a96deb35199d02aea80b1bfc9cd5",
+      "sha256": "5fb4293fc6002d7ebc4c7d89d67575b70998a93c3d0a1653e4153dd706cb74bc",
       "tier": "default"
     },
     ".opencode/commands/harness-complex.md": {
       "kind": "file",
-      "sha256": "e2d1b0e1ebb9f353420be8093551f1ad9f5d42226316d98a4b31a8b589d203d1",
+      "sha256": "7c09a1fccb0d9415acc48d5f1fa535cc51223727c62ae1955f289be6cf808194",
       "tier": "default"
     },
     ".agents/skills/harness-complex/SKILL.md": {
       "kind": "file",
-      "sha256": "aba044e050bdf266de920f47198fbb0f290c9a09614bd4596541862c59bea900",
+      "sha256": "d8327a8f2ec577bddac679fb8d323e25a7497f7ea3aa480479a2c835adc7382f",
       "tier": "default"
     },
     ".claude/commands/harness-bugfix.md": {
       "kind": "file",
-      "sha256": "8e74b820c48430168a7e852996d7302b6a0aa99731babfff1fe2ef583c8d1c45",
+      "sha256": "c153b5bc4ee00fec91a2a772ca8e76071b6bc6d4d94d351daaccf930dfadfeb6",
       "tier": "default"
     },
     ".opencode/commands/harness-bugfix.md": {
       "kind": "file",
-      "sha256": "66555e78b72dc244a104ef884a46c8cc995d48121ea4bbed2dd5cedb8ce33fc6",
+      "sha256": "1d61e986e81df545462ddc3704a67d9ca30c919c0bd0e1804f0dd1d619c5a43f",
       "tier": "default"
     },
     ".agents/skills/harness-bugfix/SKILL.md": {
       "kind": "file",
-      "sha256": "42303a309ca11d740f5be1fac93b3e2f7e666d16e154b009f5775cb786c214d0",
+      "sha256": "7c6605793794c0ac4a9a1e0713455193de06c381cc64583109338978be53edcd",
       "tier": "default"
     },
     ".claude/commands/harness-research.md": {
       "kind": "file",
-      "sha256": "f03a3e35f1326bd0c767a73145c06ce545ef83f4afb64b0b2691649341ca9e73",
+      "sha256": "172a63646d175501febfb058b310fd27a9c6a77b7a28bdae8a8486c8a2a07e14",
       "tier": "default"
     },
     ".opencode/commands/harness-research.md": {
       "kind": "file",
-      "sha256": "6b876bd763f4e576007bdd557cace1b3e7e46c2eb0c7f46dcb6402cf7d0debee",
+      "sha256": "6bc6dba93fdb2c4061e8c36f168e35e3c20d9768eea047c379272dc380b3ba0e",
       "tier": "default"
     },
     ".agents/skills/harness-research/SKILL.md": {
       "kind": "file",
-      "sha256": "4ef05b7771067afa95b9f12c6bdd129dcb0706aa42b82627e2cbcf7159988a4f",
+      "sha256": "46ca137beb1d198ef80ce9eaf871c554bdb6c192f506d95a0d68dea0f8218bbe",
       "tier": "default"
     },
     ".claude/commands/harness-update.md": {
@@ -92,157 +92,157 @@
     },
     ".harness/roles/lead.md": {
       "kind": "file",
-      "sha256": "6476bbeb8e7f3477506050336cf6e9bd3374fca02722a03507ace0f51b9db432",
+      "sha256": "e38f89ae316be8c6c14a3fc09b1aa44e777325e8b230df6ad146ce8d613b4a31",
       "tier": "default"
     },
     ".harness/roles/product.md": {
       "kind": "file",
-      "sha256": "c400132041fc5d5a9b6c0cb59d820a93be84bdfc4785bf420f595c78c79db0b2",
+      "sha256": "22cdf1045d709c543f2ff93596cb38fc5599dcc6cac8c546a4fce84ae00b56bc",
       "tier": "default"
     },
     ".harness/roles/researcher.md": {
       "kind": "file",
-      "sha256": "1f281b56e0804fef025585f7b1d080b7a36e9fede3873fb18c97c510cba85086",
+      "sha256": "79e89c5a151638791b8869f03e97ff6ee808709241ab85132b361283db82414a",
       "tier": "default"
     },
     ".harness/roles/architect.md": {
       "kind": "file",
-      "sha256": "eded9b62649865e04abf50d11340f3f2e3b4b2f16dd0d230c675746c607b4675",
+      "sha256": "18173dc6193db49697604c29262b2268aaa1e354b18757a49d70203ec7701b58",
       "tier": "default"
     },
     ".harness/roles/frontend.md": {
       "kind": "file",
-      "sha256": "cfc57a09f463bf7dd09f38d4b3bfe42dd404ade5a7513927927e09c95b426422",
+      "sha256": "1f17307aebaa780de684eedaa2611175553ad01f3a1eb2633a60113859b56c70",
       "tier": "default"
     },
     ".harness/roles/backend.md": {
       "kind": "file",
-      "sha256": "86cb8b43a7768ad5c3c9c2783d208b61e2e955161a6c3d2dcee129843e737c91",
+      "sha256": "1164ffd1b0662556c85e419d8a7ae169c589f94381bed8448e9f904bf7a75c0d",
       "tier": "default"
     },
     ".harness/roles/qa.md": {
       "kind": "file",
-      "sha256": "34b18fc8ff635f5ac0d7418509df3713bd742f9bdbdc205ab33287aa597890ee",
+      "sha256": "0819197aec58390ba272f4dda2d23c7153e6d6f01962755cc009040e511bc11a",
       "tier": "default"
     },
     ".harness/roles/reviewer.md": {
       "kind": "file",
-      "sha256": "49b8353f5f7ab038022e4caab18c34a6976fe64a2bbfd81cbe8a554772943485",
+      "sha256": "f54e488ba1e55316ae8a975daad89924cc80a918a3eef7f1c51fe8299f230e08",
       "tier": "default"
     },
     ".harness/roles/devops.md": {
       "kind": "file",
-      "sha256": "10e6b110b6a57c014cf8e09631bda88512d8936ea3d7aeb8a773a1794965b9cb",
+      "sha256": "50d885190b7fa100b6995a3ae48ca7888438e49bfd5ec13375cd5a6fbfb9119e",
       "tier": "default"
     },
     ".harness/workflows/quick.md": {
       "kind": "file",
-      "sha256": "88b9c3bf299b56ace044b77d2edca5e9288206259a74166dc8019901802a990e",
+      "sha256": "ebd88cb60f8b0dbc7e34c93e49876f7de7f5db1989bd211ca0201fdc4b981738",
       "tier": "default"
     },
     ".harness/workflows/complex.md": {
       "kind": "file",
-      "sha256": "bad150f3d5e6ad7d0e9531b38a56a7467eff923247892d7d36bfd93ab787771c",
+      "sha256": "ddcad85c419ed9c4d9802985f706fdff5ef784ae7279e2504e2876cbf27a45ee",
       "tier": "default"
     },
     ".harness/workflows/bugfix.md": {
       "kind": "file",
-      "sha256": "eaa15deadafd0a66c84264fb9395ded041af563ff7e9e6ec78116af89049f3a0",
+      "sha256": "4fb6efe3db3ddac157d1746d44b6725bf987e28d27f5d75b9259ff6b600e060b",
       "tier": "default"
     },
     ".harness/workflows/research.md": {
       "kind": "file",
-      "sha256": "40a5aca36c0219af0e9005c076a076debef317e14fbebe4f5da90e705abad810",
+      "sha256": "ebcfc022cc0db3d389d6cd8b39f3748c5e0db8414ed65334e34a991bdc01ab7a",
       "tier": "default"
     },
     ".claude/agents/harness-lead.md": {
       "kind": "file",
-      "sha256": "fbf30de2c6bc92a66516e664b3f3ad34e3ce7aedd9c58645a3cd8319ec62ffd7",
+      "sha256": "fa998818ee7bb339f06291e56528e153922f9e4302a31865cad70d7bf00ae43c",
       "tier": "default"
     },
     ".claude/agents/harness-product.md": {
       "kind": "file",
-      "sha256": "9929678966b56b4af7d4161e9733dcf957dbabfabaccef0d38665cbd294bce7e",
+      "sha256": "8d35b9c464f9f27591d2e536cadc3f66ef3d26766b15efd44b2755209989ccef",
       "tier": "default"
     },
     ".claude/agents/harness-researcher.md": {
       "kind": "file",
-      "sha256": "3ebd74951af5225bd515d58fce766a753b651932103841fac4fa8bfdb3e8b89a",
+      "sha256": "708c05041182d774dfda3e50600356ebf20cb96403d347d2dc264d9433f3edf5",
       "tier": "default"
     },
     ".claude/agents/harness-architect.md": {
       "kind": "file",
-      "sha256": "7bcd86a13f75b34e5165a39064322a530c22e29a78df001c7c73d6cfae158cba",
+      "sha256": "d2807dd537ce9909de6d1fdaafd4242192515c2a3198576d9714a3d74729a7e2",
       "tier": "default"
     },
     ".claude/agents/harness-frontend.md": {
       "kind": "file",
-      "sha256": "aaa0e01e28c7b1930dc41fc3fa5b7b6740607455063cfa3b51ca897eca2b8ef8",
+      "sha256": "d835224cee3fdb9331d28986c946a0b4444e256187b904e00a24bf9bd915d23a",
       "tier": "default"
     },
     ".claude/agents/harness-backend.md": {
       "kind": "file",
-      "sha256": "9aa3cb3dd27273d9239ceea5e9049a05bce24f119b9a82609af859d2237113a9",
+      "sha256": "cb2653e09e0a366fe1d5d689021eb40e3d72aae5e2f6642988a13ffd2dad414e",
       "tier": "default"
     },
     ".claude/agents/harness-qa.md": {
       "kind": "file",
-      "sha256": "60a45dee79bad4282443bc3b9d32ba431be5fd46c1cd94b0a3e843c811cbdc45",
+      "sha256": "34c4615b9618939403aabe81af6585e14bfe615bcaef3a1e1e87e55197f36984",
       "tier": "default"
     },
     ".claude/agents/harness-reviewer.md": {
       "kind": "file",
-      "sha256": "f018f1fda9d59bf4fc9a52332ce173ad90142bd79ea3ca883c475c95ce6e1437",
+      "sha256": "89f7eea4a459c29c73198b0e837f44997a4b07e19d1c521ac56ab0c252c61563",
       "tier": "default"
     },
     ".claude/agents/harness-devops.md": {
       "kind": "file",
-      "sha256": "23c8ee276b3b981792756abfefff116d12dfbc0015a364b1fae96d9c75382b7b",
+      "sha256": "37a3e24237ceff84e09d74b300f55bb3f03a7f4fb62f5943b42e9ab256dec24d",
       "tier": "default"
     },
     ".opencode/agents/harness-lead.md": {
       "kind": "file",
-      "sha256": "20065b3bff5015d2434bd860fec58e10b589fe03fcca108f1afdca3165a7cfdf",
+      "sha256": "67992d6877e5838b275a6e7e443cb44a742d5e140199f6fb4819dc1d65fd63b1",
       "tier": "default"
     },
     ".opencode/agents/harness-product.md": {
       "kind": "file",
-      "sha256": "519cd1f9fd38b8543fb421006c6dcea2297c815ea240af02c7f0c47f256bce75",
+      "sha256": "ea0e93e03f25c35bb010a86cb2e3c9c9722c45b350b927c04042fd1c2591765e",
       "tier": "default"
     },
     ".opencode/agents/harness-researcher.md": {
       "kind": "file",
-      "sha256": "5fc07d9d960830af91ef29f42b6efa03d2c87b2b3f673f7302fde921ceddb36d",
+      "sha256": "436ca8711f192c7b68f7da1985da5ed9b16793a2cb65d3a620d2d713e42b18ec",
       "tier": "default"
     },
     ".opencode/agents/harness-architect.md": {
       "kind": "file",
-      "sha256": "8d7fed01fbb2b773f9f4bac5f2ad982e818f67a050efbbfbece5ac2912844a91",
+      "sha256": "23d1c3de1c9a10ba514686a0aa6f1c6a3e2601e3157b00a5f25730cace236587",
       "tier": "default"
     },
     ".opencode/agents/harness-frontend.md": {
       "kind": "file",
-      "sha256": "e320570ea354f5dc4046be971610cdf0c3e689e55dff6060759e844ad9366916",
+      "sha256": "9bdf429ff986b6085d344ae9af7adb645a1660fc533f6c0b2e96d9f428d05292",
       "tier": "default"
     },
     ".opencode/agents/harness-backend.md": {
       "kind": "file",
-      "sha256": "96f050da76d064bbdeaec50558246b7d4755462d7b85318bf771b05e53c8af3a",
+      "sha256": "13286bd0b54c59a7389415ea462814458b4042ff7f322a8afb684960bb98b9a4",
       "tier": "default"
     },
     ".opencode/agents/harness-qa.md": {
       "kind": "file",
-      "sha256": "57a2b8002dfb5341a8ad7d0fc2b30515a82aeae54f59d1ed621561eae6ffa821",
+      "sha256": "6cd4081b3f2e812c970fd907f60437ca899a86eed0696031bd96aaa92b9880fe",
       "tier": "default"
     },
     ".opencode/agents/harness-reviewer.md": {
       "kind": "file",
-      "sha256": "c42c3018008c500e7c3aec3e8a10deac42ff013d955bdead69a3d53feaf07bd9",
+      "sha256": "d2da7fe3b28c2a96cb3a9bbbaec347c9614083941438940de60ede01e0c82cbd",
       "tier": "default"
     },
     ".opencode/agents/harness-devops.md": {
       "kind": "file",
-      "sha256": "a2f7d128333aa4be7ad5a9e908920686c6fb2095ce8e610c4c00d18d897efed2",
+      "sha256": "fe04d133368cf5f112bb78ebaa4dbf2180d767a93a2bb1a92399fa5e09c976f6",
       "tier": "default"
     },
     ".harness/adapters/trae.md": {
@@ -252,7 +252,7 @@
     },
     ".harness/runtime/harnesskit/__init__.py": {
       "kind": "file",
-      "sha256": "6d4a3da57fecf040d2b37f5aea82025f8d80add4de7b36bbf0b5e24fc55de88c",
+      "sha256": "177e4b11d740a6647af34dfb7e26b1726b43fcefba51619d0e13c9fb398d5fc3",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/__main__.py": {
@@ -267,7 +267,7 @@
     },
     ".harness/runtime/harnesskit/cli.py": {
       "kind": "file",
-      "sha256": "2fb468d0cf542e42ee2418d56657104dd8728682eb1e2bd6a8b05e696a22c800",
+      "sha256": "cafbfa8221fbcf29e5d447f8758cdb3219a9f884c39bcbfd019d3de9f6c056c0",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/content.py": {
@@ -277,7 +277,7 @@
     },
     ".harness/runtime/harnesskit/definitions.py": {
       "kind": "file",
-      "sha256": "73854624c17fb7f5a28e58c72f9f8ac6ea33ebe43a34c451fb9b891723958a28",
+      "sha256": "0ddc04bf5bf67b79152249e2800383356500a8093a3bd4d832068fbc6f7059f3",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/events.py": {
@@ -302,7 +302,7 @@
     },
     ".harness/runtime/harnesskit/progress.py": {
       "kind": "file",
-      "sha256": "9d67e896a931864839de6087c7fb698d7c2be89a75637544cf9dff9f3c040361",
+      "sha256": "10137849e570b44117bf86305a1388ce2ad7b6620facb45ca52398171dc256c4",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/redact.py": {
@@ -322,12 +322,12 @@
     },
     ".harness/runtime/harnesskit/tasks.py": {
       "kind": "file",
-      "sha256": "0df42aa33e2c6a5fb487b55a17af030af850df94946b59db37126495a19239f3",
+      "sha256": "b9e5322b5671d40309b724d5f1bc75b7e1d47b82fa2b9c584361bf54bda7870c",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/templates.py": {
       "kind": "file",
-      "sha256": "a0b429fe13b46cde247eddd04b29228cba34f659100f022a493cf9f97297ef50",
+      "sha256": "8cd7cf0fc4772c0d96f69106df638e9908749e35d0c2176454a9a7aade8a3bf6",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/update.py": {
@@ -342,12 +342,12 @@
     },
     "AGENTS.md": {
       "kind": "block",
-      "sha256": "9d3691c53f571caac247c4093d60d5cb597fe9740957d7e2fbe6ae8d93a8fac8",
+      "sha256": "d95f31a35ec1450ade282e55f20dce9ad662de515162859a063e4de52d024c93",
       "tier": "default"
     },
     "CLAUDE.md": {
       "kind": "block",
-      "sha256": "9d3691c53f571caac247c4093d60d5cb597fe9740957d7e2fbe6ae8d93a8fac8",
+      "sha256": "d95f31a35ec1450ade282e55f20dce9ad662de515162859a063e4de52d024c93",
       "tier": "default"
     }
   },

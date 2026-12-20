@@ -24,6 +24,8 @@
 | D-018 | **step 的 uses 是声明，不是执行器** | step 支持结构化 `{id,title,description,roles,uses}`；引用 type 是开放命名空间（skill/mcp/doc/…）。Harness 只校验形状，不声称已调起 skill/MCP；执行由宿主授权。 |
 | D-019 | **升级前先做定义 catalog 检查** | 无效 JSON、ID 冲突、未知角色在写任何文件前报出；升级后重建合并后的 index。自定义文件与 protected data 均不可被升级改动。 |
 
+| D-020 | **上下文策略随 workflow，证据随任务** | quick 做 targeted just-in-time，bugfix 沿复现→日志→根因→回归，complex 先 survey 再定向深读。policy 是 prompt、task context 和 finish 校验的共同来源；证据必须带 source；摘要不是事实源，信息不足必须补读。 |
+
 ## 一直重申的边界
 
 - 不是完整的 workflow 调度器：`loop` 有界；`task delegate` 不会自动拉起 subagent。

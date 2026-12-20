@@ -38,7 +38,17 @@ CUSTOM_WORKFLOWS = f"{CUSTOM_ROOT}/workflows"
 
 _ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}")
 _REF_TYPE_RE = re.compile(r"[a-z][a-z0-9_-]{0,39}")
+_EVIDENCE_KEY_RE = re.compile(r"[a-z][a-z0-9_-]{0,39}")
 _DEFAULT_ARTIFACTS = ["brief.md", "plan.md", "context.md", "delivery.md"]
+_DEFAULT_CONTEXT_POLICY = {
+    "strategy": "targeted",
+    "search_scope": "targeted",
+    "analysis_topics": ["overview"],
+    "required_reads": [],
+    "deferred_reads": [],
+    "required_evidence": [],
+    "escalate_if": [],
+}
 
 
 def _issue(code: str, kind: str, ident: str, message: str, path: str | None = None) -> dict:
@@ -62,6 +72,35 @@ def _string_list(value: Any, label: str) -> list[str]:
     if not isinstance(value, list) or any(not isinstance(item, str) or not item.strip() for item in value):
         raise HarnessError(f"{label} 必须是非空字符串数组")
     return [item.strip() for item in value]
+
+
+def _normalize_context_policy(value: Any) -> dict:
+    """Normalize workflow-scoped context routing and completion evidence.
+
+    Older custom workflows may omit these fields.  They inherit a conservative
+    targeted policy instead of being rejected or silently reading everything.
+    """
+    if value is None:
+        value = {}
+    if not isinstance(value, dict):
+        raise HarnessError("workflow.context_policy 必须是对象")
+    result = dict(_DEFAULT_CONTEXT_POLICY)
+    for key in ("strategy", "search_scope"):
+        result[key] = _text(value.get(key, result[key]), f"workflow.context_policy.{key}")
+    for key in ("analysis_topics", "required_reads", "deferred_reads",
+                "required_evidence", "escalate_if"):
+        result[key] = _string_list(value.get(key, result[key]),
+                                   f"workflow.context_policy.{key}")
+    unknown_topics = sorted(set(result["analysis_topics"]) - set(ANALYSIS_TOPICS))
+    if unknown_topics:
+        raise HarnessError("workflow.context_policy.analysis_topics 包含未知主题："
+                           + ", ".join(unknown_topics))
+    for key in result["required_evidence"]:
+        if not _EVIDENCE_KEY_RE.fullmatch(key):
+            raise HarnessError("workflow.context_policy.required_evidence 的 key 必须是小写字母开头的 slug")
+    result["analysis_topics"] = list(dict.fromkeys(result["analysis_topics"]))
+    result["required_evidence"] = list(dict.fromkeys(result["required_evidence"]))
+    return result
 
 
 def normalize_references(value: Any) -> list[dict]:
@@ -163,6 +202,7 @@ def workflow_record(identifier: str, payload: dict, *, origin: str) -> dict:
         "required_artifacts": _string_list(payload.get("required_artifacts", _DEFAULT_ARTIFACTS),
                                             "workflow.required_artifacts"),
         "required_gates": _string_list(payload.get("required_gates", []), "workflow.required_gates"),
+        "context_policy": _normalize_context_policy(payload.get("context_policy")),
         "subagent_policy": {
             "allowed": True, "required": False, "review_required": False,
             **dict(payload.get("subagent_policy") or {}),

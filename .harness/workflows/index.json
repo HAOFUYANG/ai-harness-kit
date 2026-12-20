@@ -38,6 +38,32 @@
         "delivery.md"
       ],
       "required_gates": [],
+      "context_policy": {
+        "strategy": "minimal-just-in-time",
+        "search_scope": "targeted",
+        "analysis_topics": [
+          "overview"
+        ],
+        "required_reads": [
+          "验收标准原文",
+          "目标文件与直接调用方",
+          "最近的相关测试",
+          "目标文件附近的局部约定"
+        ],
+        "deferred_reads": [
+          "全量项目分析",
+          "全量 memory",
+          "历史 run 日志"
+        ],
+        "required_evidence": [],
+        "escalate_if": [
+          "跨模块改动",
+          "公共接口变更",
+          "数据库 schema / 数据迁移",
+          "安全或权限敏感",
+          "不可逆操作"
+        ]
+      },
       "subagent_policy": {
         "allowed": true,
         "required": false,
@@ -99,6 +125,35 @@
         "delivery.md"
       ],
       "required_gates": [],
+      "context_policy": {
+        "strategy": "survey-then-decide",
+        "search_scope": "broad-then-targeted",
+        "analysis_topics": [
+          "overview",
+          "architecture",
+          "conventions",
+          "ownership",
+          "risks",
+          "quality",
+          "glossary"
+        ],
+        "required_reads": [
+          "需求边界与验收原文",
+          "架构与接口/数据契约",
+          "依赖与文件所有权",
+          "风险、迁移与回滚",
+          "历史决策与相关 memory"
+        ],
+        "deferred_reads": [
+          "原始任务日志（按需定位）"
+        ],
+        "required_evidence": [
+          "requirements",
+          "architecture",
+          "risks"
+        ],
+        "escalate_if": []
+      },
       "subagent_policy": {
         "allowed": true,
         "required": false,
@@ -150,6 +205,38 @@
         "delivery.md"
       ],
       "required_gates": [],
+      "context_policy": {
+        "strategy": "evidence-first",
+        "search_scope": "failure-chain",
+        "analysis_topics": [
+          "overview",
+          "quality",
+          "risks"
+        ],
+        "required_reads": [
+          "环境、输入、预期与实际结果",
+          "最小复现步骤",
+          "失败日志的关键错误",
+          "相关调用链与最近改动",
+          "根因及验证证据",
+          "回归测试与相邻路径"
+        ],
+        "deferred_reads": [
+          "全仓架构调查",
+          "无关模块",
+          "全部历史日志"
+        ],
+        "required_evidence": [
+          "reproduction",
+          "root_cause",
+          "regression"
+        ],
+        "escalate_if": [
+          "影响多个模块",
+          "数据一致性或安全敏感",
+          "不可逆操作"
+        ]
+      },
       "subagent_policy": {
         "allowed": true,
         "required": false,
@@ -201,6 +288,27 @@
         "delivery.md"
       ],
       "required_gates": [],
+      "context_policy": {
+        "strategy": "sources-first",
+        "search_scope": "source-led",
+        "analysis_topics": [
+          "overview",
+          "glossary"
+        ],
+        "required_reads": [
+          "决策问题与比较维度",
+          "一手来源与日期",
+          "事实、推断与未知"
+        ],
+        "deferred_reads": [
+          "无关资料全文"
+        ],
+        "required_evidence": [
+          "sources",
+          "comparison"
+        ],
+        "escalate_if": []
+      },
       "subagent_policy": {
         "allowed": true,
         "required": false,

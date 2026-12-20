@@ -10,7 +10,8 @@ from .install import doctor, install, status
 from .storage import HarnessError, apply, digest, encoded, locked, read_bytes, read_json
 from .tasks import (
     accept, check, checkpoint_task, claim_task, collect, delegate, finish,
-    identifier, load_progress, load_task, loop, new_task, next_task, review_subtask,
+    identifier, load_progress, load_task, loop, new_task, next_task,
+    reclassify, record_evidence, review_subtask, task_context,
 )
 from .templates import TOOLS
 
@@ -117,6 +118,18 @@ def parser():
     subs.add_parser("next", help="按依赖/状态/优先级推荐下一个任务")
     progress = subs.add_parser("progress", help="读取任务 progress.json 与交接记录列表")
     progress.add_argument("id")
+    context = subs.add_parser("context", help="按 workflow/role 生成紧凑的 Context Pack 索引")
+    context.add_argument("id")
+    context.add_argument("--role")
+    evidence = subs.add_parser("evidence", help="记录任务完成所需的来源证据")
+    evidence.add_argument("id")
+    evidence.add_argument("key")
+    evidence.add_argument("--source", required=True)
+    evidence.add_argument("--summary", required=True)
+    reclass = subs.add_parser("reclassify", help="因范围扩大切换到更严格的工作流")
+    reclass.add_argument("id")
+    reclass.add_argument("kind")
+    reclass.add_argument("--reason", required=True)
     claimed = subs.add_parser("claim", help="记录任务的协作者 owner")
     claimed.add_argument("id")
     claimed.add_argument("--by", required=True)
@@ -275,6 +288,12 @@ def execute(args, root):
                           (root / f".harness/tasks/{args.id}/handoffs").glob("H-*.md"))
         return {"task_id": task["id"], "progress": load_progress(root, args.id),
                 "derived": build_task_progress(root, task), "handoffs": handoffs}
+    if args.task_command == "context":
+        return task_context(root, args.id, args.role)
+    if args.task_command == "evidence":
+        return record_evidence(root, args.id, args.key, args.summary, args.source)
+    if args.task_command == "reclassify":
+        return reclassify(root, args.id, args.kind, args.reason)
     if args.task_command == "claim":
         return claim_task(root, args.id, args.by, force=args.force)
     if args.task_command == "checkpoint":
@@ -307,7 +326,7 @@ def main(argv=None):
         args.command == "logs" and args.logs_command in ("summary", "show", "audit")) or (
         args.command == "logs" and args.logs_command == "sanitize" and args.dry_run) or (
         args.command == "logs" and args.logs_command == "archive" and args.dry_run) or (
-        args.command == "task" and args.task_command in ("show", "list", "next", "progress"))
+        args.command == "task" and args.task_command in ("show", "list", "next", "progress", "context"))
     try:
         if read_only or args.command == "update":
             # update invokes the new source's own CLI, which takes its own lock.

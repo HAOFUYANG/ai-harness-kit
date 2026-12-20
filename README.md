@@ -2,7 +2,16 @@
 
 面向 Claude Code、Codex、OpenCode、TRAE 的项目研发工程工具。通过一套轻量 Harness（上下文、规则、角色、工作流、验收门禁）和有界 Loop（执行、验证、反馈、再执行），让新项目和存量项目获得可续接、可审查的交付流程。
 
-当前版本 **1.1.0（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
+当前版本 **1.2.0（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
+
+## 1.2.0：按 workflow 区分上下文策略与证据
+
+- `quick` 只做最小按需读取；`bugfix` 沿复现、失败日志、根因、回归的证据链；`complex` 先调查架构、契约、风险和依赖再深读。
+- `workflows/index.json` 新增 `context_policy`；workflow prompt 会列出必读、暂缓读取、证据 key 和升级条件。
+- 新增 `task context <id> --role <role>` 生成紧凑 Context Pack；`task evidence` 记录必需证据，`finish` 会校验。
+- `complex` 的独立审查要求现在被强制执行：需要带 review.md 的 `--review-required` 子任务。
+- `task reclassify <id> <kind> --reason ...` 可把扩大的 quick 任务切换为 complex。
+- loop 只回灌失败 gate 的日志尾部；详见 [docs/v1.2.0.md](docs/v1.2.0.md)。
 
 ## 1.1.0：可读的 task / run / subtask 命名
 
@@ -123,7 +132,7 @@
 在业务项目目录中，一键安装 [HAOFUYANG/ai-harness-kit](https://github.com/HAOFUYANG/ai-harness-kit) 的固定版本：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/ai-harness-kit/v1.1.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/ai-harness-kit/v1.2.0/install.sh | sh
 ```
 
 脚本默认获取固定版本，自动执行 init 或 upgrade，安装项目规则、四类命令/技能和独立运行时；无需 sudo 或 pip。需要 Python 3.10+ 和 Git。安装源已预设为远程仓库，也可通过 `--repo` 显式选择其他 Git 仓库。
