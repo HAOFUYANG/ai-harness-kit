@@ -8,7 +8,9 @@ import signal
 import subprocess
 import sys
 import time
+import unicodedata
 import uuid
+from datetime import datetime, timezone
 
 from . import SCHEMA_VERSION, __version__
 from .events import append_event
@@ -99,9 +101,60 @@ def next_task(root):
 
 
 def identifier(value):
-    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}", value):
-        raise HarnessError("ID 只能包含字母、数字、下划线和连字符，长度 1–80")
+    if (not isinstance(value, str) or not 1 <= len(value) <= 80
+            or not value[0].isalnum()
+            or any(not (char.isalnum() or char in "-_") for char in value)):
+        raise HarnessError("ID 只能包含字母（含中文）、数字、下划线和连字符，长度 1–80")
     return value
+
+
+def _slugify(text, limit=32):
+    """Make a readable path component while retaining Chinese letters."""
+    normalized = unicodedata.normalize("NFKC", str(text or "")).casefold()
+    slug = re.sub(r"[\W_]+", "-", normalized).strip("-")
+    slug = re.sub(r"-{2,}", "-", slug)
+    if len(slug) > limit:
+        slug = slug[:limit].rstrip("-")
+    return slug or "task"
+
+
+def _new_task_id(root, kind, title):
+    """Zero-padded date + workflow + title slug + 4 random hex characters."""
+    date = datetime.now().strftime("%Y%m%d")
+    slug_limit = min(32, max(1, 80 - 15 - len(kind)))
+    for _ in range(20):
+        candidate = f"{date}-{kind}-{_slugify(title, slug_limit)}-{uuid.uuid4().hex[:4]}"
+        if read_bytes(root, task_path(candidate)) is None:
+            return candidate
+    raise HarnessError("无法生成唯一任务 ID，请稍后重试或显式使用 --id")
+
+
+def _new_subtask_id(root, task_id, task, role, title):
+    """Sequence + role + title slug + 4 random hex characters."""
+    seq = len(task["subtasks"]) + 1
+    for _ in range(20):
+        prefix = f"{seq:02d}-{_slugify(role, 24)}-"
+        suffix = f"-{uuid.uuid4().hex[:4]}"
+        slug = _slugify(title, max(1, 80 - len(prefix) - len(suffix)))
+        candidate = prefix + slug + suffix
+        folder = root / ".harness/tasks" / task_id / "subtasks" / candidate
+        if candidate not in task["subtasks"] and not folder.exists():
+            return candidate
+        seq += 1
+    raise HarnessError("无法生成唯一子任务 ID")
+
+
+def _new_run_id(root, task):
+    """Sequence + UTC timestamp + check + 4 random hex characters."""
+    seq = len(task.get("runs") or []) + 1
+    for _ in range(20):
+        candidate = (f"{seq:03d}-"
+                     f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-"
+                     f"check-{uuid.uuid4().hex[:4]}")
+        if not (root / ".harness/tasks" / task["id"] / "runs" / candidate).exists():
+            return candidate
+        seq += 1
+    raise HarnessError("无法生成唯一运行 ID")
 
 
 def task_path(task_id, name="task.json"):
@@ -180,7 +233,7 @@ def new_task(root, kind, title, task_id=None, acceptance=None,
     if workflow is None:
         available = ", ".join(sorted(catalog["workflows"]))
         raise HarnessError(f"未知工作流程：{kind}（可用：{available}）")
-    task_id = identifier(task_id or (kind + "-" + uuid.uuid4().hex[:10]))
+    task_id = identifier(task_id) if task_id else _new_task_id(root, kind, title)
     if read_bytes(root, task_path(task_id)) is not None:
         raise HarnessError(f"任务已存在：{task_id}")
     if priority not in {"high", "normal", "low"}:
@@ -220,7 +273,7 @@ def delegate(root, task_id, role, title, scope, dependencies, review_required=Fa
         available = ", ".join(sorted(catalog["roles"]))
         raise HarnessError(f"未知角色：{role}（可用：{available}）")
     _role, role_prompt = role_text_for(root, role)
-    child_id = role + "-" + uuid.uuid4().hex[:8]
+    child_id = _new_subtask_id(root, task_id, task, role, title)
     child = {"id": child_id, "role": role, "title": title, "scope": scope,
              "dependencies": dependencies, "status": "ready", "result_hash": None}
     if review_required:
@@ -506,7 +559,7 @@ def check(root, task_id, run_id=None):
     cfg = config(root)
     if not cfg["gates"]:
         raise HarnessError("没有质量门禁；请先在 .harness/config.json 配置真实 argv")
-    run_id = run_id or uuid.uuid4().hex[:12]
+    run_id = run_id or _new_run_id(root, task)
     before = evidence_fingerprint(root, task)
     task["status"] = "in_progress"
     task["last_check"] = None
@@ -559,8 +612,8 @@ def loop(root, task_id, worker, rounds=None, timeout=None):
     history = []
     reason = "max_rounds"
     for index in range(1, rounds + 1):
-        run_id = uuid.uuid4().hex[:12]
         task = load_task(root, task_id)
+        run_id = _new_run_id(root, task)
         prompt_name = task_path(task_id, f"runs/{run_id}/prompt.md")
         feedback = task.get("last_check")
         feedback_text = encoded(feedback).decode() if feedback else "尚无检查结果"

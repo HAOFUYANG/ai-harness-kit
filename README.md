@@ -2,7 +2,15 @@
 
 面向 Claude Code、Codex、OpenCode、TRAE 的项目研发工程工具。通过一套轻量 Harness（上下文、规则、角色、工作流、验收门禁）和有界 Loop（执行、验证、反馈、再执行），让新项目和存量项目获得可续接、可审查的交付流程。
 
-当前版本 **1.0.1（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
+当前版本 **1.1.0（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
+
+## 1.1.0：可读的 task / run / subtask 命名
+
+- 未指定 `--id` 时，任务目录自动使用 `YYYYMMDD-<workflow>-<slug>-<4hex>`，例如：
+  `20261220-complex-新增度量效能模块-7f3a`。slug 从标题生成，保留中文关键词。
+- run 目录：`<3位序号>-<UTC时间>-check-<4hex>`，如 `001-20261220T083012Z-check-a1b2`。
+- subtask 目录：`<2位序号>-<role>-<slug>-<4hex>`，如 `01-frontend-指标卡片-7f3a`。
+- 显式 `--id`、旧任务 ID 与旧目录继续有效；不会自动批量重命名。详见 [docs/v1.1.0.md](docs/v1.1.0.md)。
 
 ## 1.0.1：日志归档改为纯文本
 
@@ -115,7 +123,7 @@
 在业务项目目录中，一键安装 [HAOFUYANG/ai-harness-kit](https://github.com/HAOFUYANG/ai-harness-kit) 的固定版本：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/ai-harness-kit/v1.0.1/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/ai-harness-kit/v1.1.0/install.sh | sh
 ```
 
 脚本默认获取固定版本，自动执行 init 或 upgrade，安装项目规则、四类命令/技能和独立运行时；无需 sudo 或 pip。需要 Python 3.10+ 和 Git。安装源已预设为远程仓库，也可通过 `--repo` 显式选择其他 Git 仓库。
@@ -158,6 +166,8 @@ python3 .harness/run.py task new quick "为列表增加筛选" --id filter \
   --accept "筛选结果符合输入条件，清空后恢复全部结果"
 ```
 
+不指定 `--id` 时，任务 ID 会自动生成成 `20261220-quick-为列表增加筛选-7f3a` 这种可读格式；也仍可显式使用 `--id filter`。旧任务目录保留原名，不会自动迁移。
+
 把这段话交给当前 coding agent：
 
 > 读取 `.harness/CONTRACT.md`、`.harness/project.md` 和 `.harness/tasks/filter/brief.md`，调查项目现状，完成任务并验证。按需使用角色协助，将发现和续接信息写入 context.md。交付前运行质量门禁并核验验收标准。
@@ -181,15 +191,15 @@ python3 .harness/run.py task new quick "为列表增加筛选" --id filter \
 
 ```bash
 python3 .harness/run.py task delegate filter frontend "实现筛选交互" --scope "src/components/Filter.tsx"
-# 输出子任务 ID，例如 frontend-a1b2c3d4
+# 输出子任务 ID，例如 01-frontend-实现筛选交互-7f3a
 python3 .harness/run.py task delegate filter qa "验证筛选" \
-  --scope "tests/filter，其他目录只读" --depends-on frontend-a1b2c3d4
+  --scope "tests/filter，其他目录只读" --depends-on 01-frontend-实现筛选交互-7f3a
 ```
 
 将生成的 `subtasks/<id>/handoff.md` 交给对应 Agent。主 Agent 检查非空 `result.md` 后执行：
 
 ```bash
-python3 .harness/run.py task collect filter frontend-a1b2c3d4
+python3 .harness/run.py task collect filter 01-frontend-实现筛选交互-7f3a
 ```
 
 先收集依赖，再收集后续任务。实现角色在不同 worktree 或不重叠目录中工作，主 Agent 负责合并、审查和最终交付。范围与只读约束是协作约定，不能代替工具自身的权限隔离。

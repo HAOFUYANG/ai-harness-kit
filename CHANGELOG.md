@@ -1,5 +1,12 @@
 # 更新记录
 
+## 1.1.0 — 2026-12-20
+
+- 可读的自动命名：`task new` 未指定 `--id` 时生成 `<YYYYMMDD>-<workflow>-<slug>-<4hex>`（标题的中文关键词保留在 slug 中）；显式 `--id` 仍完全兼容。
+- run 目录改为 `<3位序号>-<UTC时间>-check-<4hex>`，subtask 目录改为 `<2位序号>-<role>-<slug>-<4hex>`；README 与命令模板同步。
+- `identifier` 现在允许 Unicode 字母（含中文）；旧 ID、旧任务目录与显式 ID 不做重命名。
+- 新增 `tests/test_v11_naming.py`，全量 87 个测试通过。
+
 ## 1.0.1 — 2026-12-20
 
 - 日志归档不再生成 `.tar.gz`、`.gz`、`.zip` 等压缩文件：`logs archive` 把旧 run 日志原样复制到 `.harness/logs/archive/<task>/<run-id>/`（纯文本目录归档，不压缩）。
