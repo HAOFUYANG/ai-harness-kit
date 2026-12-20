@@ -11,7 +11,7 @@
 3. [TODO.md](TODO.md) — 未实现项、设计缺口、下一步优先级。
 4. [archive/README.md](archive/README.md) — 历史 PLAN / ANALYSIS / 审计 / 设计原稿索引（原文保留）。
 5. 当前版本的用户文档：`docs/v0.4-preview.md` … `docs/v1.0.0.md`。
-6. 根目录 HTML 工程报告：[harness-report.html](../../../harness-report.html)（面向外部介绍）。
+6. HTML 产品报告：[docs/report/harness-report.html](../report/harness-report.html)（面向外部介绍）。
 
 ## 维护约定
 
