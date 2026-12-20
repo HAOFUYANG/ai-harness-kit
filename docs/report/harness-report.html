@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ai-harness-kit · 产品说明与使用指南 · v1.0.0</title>
+<title>ai-harness-kit · 产品说明与使用指南 · v1.0.1</title>
 <style>
 :root{
   --ink:#11222c;
@@ -313,7 +313,7 @@ footer code{font-size:10.5px}
   <div class="wrap">
     <div class="masthead-row">
       <a class="brand" href="#intro"><span class="brand-mark">H</span><span>ai-harness-kit</span></a>
-      <div class="mast-actions"><span class="version">v1.0.0 · 2026-12-20</span><button class="btn-print" type="button" onclick="window.print()">打印 / PDF</button></div>
+      <div class="mast-actions"><span class="version">v1.0.1 · 2026-12-20</span><button class="btn-print" type="button" onclick="window.print()">打印 / PDF</button></div>
     </div>
     <p class="hero-kicker">产品说明与使用指南</p>
     <h1>ai-harness-kit</h1>
@@ -376,7 +376,7 @@ footer code{font-size:10.5px}
     <div class="card soft"><span class="pill">update / restore</span><h3>更新与恢复</h3><p>manifest 记录版本与校验值；更新保留任务与记忆，restore 按备份哈希回滚。</p></div>
   </div>
 
-  <div class="note" style="margin-top:24px"><strong>验证记录：</strong><a href="../v0.11-demo-validation.md">演示项目验证</a> · <a href="../v0.11-selfhost-validation.md">ai-harness-kit 自举验证</a>。当前版本 v1.0.0，84 个自动化测试。
+  <div class="note" style="margin-top:24px"><strong>验证记录：</strong><a href="../v0.11-demo-validation.md">演示项目验证</a> · <a href="../v0.11-selfhost-validation.md">ai-harness-kit 自举验证</a>。当前版本 v1.0.1，84 个自动化测试。
   </div>
   <div class="note warn"><strong>当前范围：</strong>不内置 skill / MCP；workflow step 的 <code>uses</code> 只做声明校验，不会自动执行；尚未设计测试框架与跨机器锁；<code>update</code> 仅支持本地源码位置；日志脱敏是规则匹配，不保证覆盖所有格式。</div>
 </section>
@@ -397,7 +397,7 @@ footer code{font-size:10.5px}
     <article class="card cap"><div class="cap-top"><span class="cap-ico">07</span><span class="pill green">已实现</span></div><h3 class="cap-name">项目记忆 memory</h3><div class="mini"><span>add</span><i>→</i><span>candidate</span><i>→</i><span>approve</span><i>→</i><span>active</span></div><p class="desc">lesson / decision 从 candidate 到 active；检索默认只取 active，可标记 stale 或 supersede。</p><button class="cap-link" data-open-process="memory">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">08</span><span class="pill green">已实现</span></div><h3 class="cap-name">交接与自动进度</h3><div class="mini"><span>claim</span><i>→</i><span>checkpoint</span><i>→</i><span>progress.auto</span></div><p class="desc"><code>claim</code> / <code>checkpoint</code> / <code>handoff</code> 记录进展；<code>progress.auto.json</code> 自动生成状态与 next_actions。</p><button class="cap-link" data-open-process="handoff">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">09</span><span class="pill green">已实现</span></div><h3 class="cap-name">日志与脱敏 logs</h3><div class="mini"><span>runs</span><i>→</i><span>redact</span><i>→</i><span>audit</span></div><p class="desc">run 目录保存检查、提示词与日志；写入时脱敏常见敏感值，<code>logs audit</code> / <code>sanitize</code> 处理旧日志。</p><button class="cap-link" data-open-process="logs">查看流程 →</button></article>
-    <article class="card cap"><div class="cap-top"><span class="cap-ico">10</span><span class="pill green">已实现</span></div><h3 class="cap-name">日志归档 archive</h3><div class="mini"><span>select</span><i>→</i><span>tar.gz</span><i>→</i><span>archived.json</span></div><p class="desc"><code>logs archive</code> 将旧 run 日志压缩到 tar.gz；保留 <code>check.json</code> 与索引，保护最近运行。</p><button class="cap-link" data-open-process="archive">查看流程 →</button></article>
+    <article class="card cap"><div class="cap-top"><span class="cap-ico">10</span><span class="pill green">v1.0.1</span></div><h3 class="cap-name">日志归档 archive</h3><div class="mini"><span>select</span><i>→</i><span>plain files</span><i>→</i><span>archived.json</span></div><p class="desc"><code>logs archive</code> 把旧 run 日志原样移到 <code>.harness/logs/archive/&lt;task&gt;/&lt;run-id&gt;/</code>；不压缩，保留 <code>check.json</code> 与索引，保护最近运行。</p><button class="cap-link" data-open-process="archive">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">11</span><span class="pill green">已实现</span></div><h3 class="cap-name">安全更新 update</h3><div class="mini"><span>/harness-update</span><i>→</i><span>dry-run</span><i>→</i><span>snapshot</span><i>→</i><span>upgrade</span></div><p class="desc">预检、备份、调用新源 upgrade；<code>protected_snapshot</code> 必须前后一致，异常时返回 backup_id 与恢复提示。</p><button class="cap-link" data-open-process="update">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">12</span><span class="pill green">已实现</span></div><h3 class="cap-name">备份恢复 restore</h3><div class="mini"><span>backup_id</span><i>→</i><span>hash guard</span><i>→</i><span>revert</span></div><p class="desc"><code>restore</code> 按备份的 before/after 哈希校验后回退；恢复本身也会产生可撤销的备份。</p><button class="cap-link" data-open-process="restore">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">13</span><span class="pill green">已实现</span></div><h3 class="cap-name">状态与诊断 health</h3><div class="mini"><span>status</span><i>→</i><span>doctor</span><i>→</i><span>warnings</span></div><p class="desc"><code>status</code> 检查版本与 drift；<code>doctor</code> 汇总 gates、analysis 过期、memory、日志审计和定义问题。</p><button class="cap-link" data-open-process="health">查看流程 →</button></article>
@@ -483,7 +483,7 @@ python3 .harness/run.py logs summary</code></pre>
 python3 ../ai-harness-kit/harness.py \
   --project . init --tools opencode
 python3 .harness/run.py doctor</code></pre>
-      <p class="small">demo 已经装好，版本 v1.0.0。</p>
+      <p class="small">demo 已经装好，版本 v1.0.1。</p>
     </article>
     <article class="card manual-card">
       <span class="pill green">创建任务</span><h3>创建任务</h3>
@@ -582,7 +582,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
   </div>
 
   <div class="card tree-card" id="struct-source">
-    <div class="tree-head"><h3>ai-harness-kit /</h3><span>v1.0.0 · 84 个测试</span></div>
+    <div class="tree-head"><h3>ai-harness-kit /</h3><span>v1.0.1 · 84 个测试</span></div>
     <div class="tree">ai-harness-kit/
 ├─ <span class="d">harness.py</span>                   入口：python3 harness.py --project . &lt;命令&gt;
 ├─ <span class="d">harnesskit/</span>                   Harness 的全部程序（只用 Python 标准库）
@@ -604,14 +604,14 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
 │  └─ development/                   开发历史 / 决策 / 待办 / 原始资料
 ├─ <span class="d">tests/</span>                        84 个自动测试
 ├─ install.sh                      一键安装脚本
-├─ pyproject.toml                  版本 1.0.0；Python 3.10 以上
+├─ pyproject.toml                  版本 1.0.1；Python 3.10 以上
 ├─ README.md / CHANGELOG.md
 └─ .harness/ + .opencode/ 等        仓库自己示例用的 Harness 与工具入口
     </div>
   </div>
 
   <div class="card tree-card" id="struct-project" hidden>
-    <div class="tree-head"><h3>业务项目 / .harness</h3><span>demo: vue3-element-admin-master · v1.0.0</span></div>
+    <div class="tree-head"><h3>业务项目 / .harness</h3><span>demo: vue3-element-admin-master · v1.0.1</span></div>
     <div class="tree">.harness/
 ├─ <span class="u">manifest.json</span>                安装清单：版本、装了哪些工具、文件校验值
 ├─ <span class="u">run.py + runtime/</span>             项目里的 Harness 运行程序（可直接运行）
@@ -680,9 +680,11 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <li><h3>v0.6 <span>日志先遮敏感内容</span></h3><p>写入日志时自动把密码、token 等打码；能查看、审计和清洗旧日志。</p></li>
         <li><h3>v0.7 <span>学会做减法</span></h3><p>按要求移除了内置 skill 和 MCP；升级时清掉旧遗留；修好“项目摘要不刷新”。</p></li>
         <li><h3>v0.8 <span>进度自动写</span></h3><p>每次任务状态改变，自动生成当前阶段和下一步建议；旧的检查还作不作数也一眼能看到。</p></li>
-        <li><h3>v0.9 <span>旧日志有去处</span></h3><p>旧的大日志压缩收纳，关键检查记录保留；事件太多也会自动归档。</p></li>
+        <li><h3>v0.9 <span>旧日志有去处</span></h3><p>旧日志集中收纳，关键检查记录保留；v1.0.1 起改为纯文本目录与普通 JSONL，不再压缩。</p></li>
         <li><h3>v0.10 <span>安全升级</span></h3><p>升级前预演、升级后核对任务和记忆未变；出问题可根据备份编号恢复。</p></li>
         <li><h3>v0.11 <span>分好权，能扩展</span></h3><p>默认文件与用户文件分层；自定义角色/工作流合并进索引；步骤可以声明 skill、MCP 等引用。</p></li>
+        <li><h3>v1.0.0 <span>正式版</span></h3><p>整合 v0.4–v0.11 能力，统一产品名 ai-harness-kit，正式版发布。</p></li>
+        <li><h3>v1.0.1 <span>日志不压缩</span></h3><p>日志归档改为纯文本目录；events 轮转为普通 JSONL；不再生成 tar.gz/gzip/zip。</p></li>
       </ol>
     </div>
     <div>
@@ -1471,7 +1473,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
     "id": "archive",
     "name": "日志归档 logs archive",
     "kind": "logs archive",
-    "tagline": "老日志越来越多时，打包收起来；检查结果和任务本身都不受影响。",
+    "tagline": "旧日志归到纯文本目录；检查结果和任务本身都不受影响。",
     "steps": [
       {
         "kind": "read",
@@ -1491,27 +1493,27 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       },
       {
         "kind": "write",
-        "title": "压缩并留一张“已归档”的标签",
-        "desc": "把 `check.json` 以外的大日志压成 `.tar.gz` 放进 `logs/archive`，并在原处留下 `archived.json`（在哪、校验码、包含什么）。",
+        "title": "原样复制到纯文本归档目录",
+        "desc": "把 `check.json` 以外的日志原样复制到 `.harness/logs/archive/<task>/<run-id>/`；不压缩，不生成 zip / tar.gz / gz。在 `archived.json` 写入路径、文件 sha256、大小与 `format: plain-files`。",
         "outputs": [
-          "日志压缩包",
+          "logs/archive/<task>/<run-id>/",
           "archived.json"
         ]
       },
       {
         "kind": "write",
-        "title": "删除已打包的日志",
-        "desc": "只删已经打包的旧日志；`task.json` 的运行编号和检查结果都不变。",
+        "title": "写归档桩并删除原位置日志",
+        "desc": "原 run 目录只保留 `check.json` 与 `archived.json`；`task.json` 的运行编号和检查结果不变。",
         "outputs": [
           "archive/index.json"
         ]
       },
       {
         "kind": "write",
-        "title": "事件太多也会归档",
-        "desc": "`events.jsonl` 超过设定大小会压成一个 `.gz` 文件，然后继续记新的。",
+        "title": "events 超限时轮转",
+        "desc": "`events.jsonl` 超过设定大小时，把内容写成普通 `.jsonl` 文件再清空活动文件；不使用 gzip。",
         "outputs": [
-          "events-*.jsonl.gz"
+          "events-*.jsonl"
         ]
       },
       {
@@ -1525,7 +1527,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       }
     ],
     "notes": [
-      "只收纳，不删除证据；真正删除归档的 `logs prune` 还没实现。",
+      "归档不再压缩；占用空间不减少，但文件都是纯文本，避免产生被 GitLab 规则拒绝的压缩文件。",
       "`logs show` 能告诉你某次运行已被收纳，但已归档的 worker 详情目前无法直接读取。"
     ]
   },

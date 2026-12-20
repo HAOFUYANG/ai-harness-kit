@@ -1,10 +1,8 @@
 """Tests for run-log retention / archive and events rotation."""
-import gzip
 import io
 import json
 from pathlib import Path
 import sys
-import tarfile
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -32,9 +30,8 @@ class LogArchiveTest(unittest.TestCase):
         cfg["gates"] = [{"name": "ok", "argv": [sys.executable, "-c", "print('ok')"],
                          "timeout_seconds": 30}]
         cfg.setdefault("logging", {}).setdefault("retention", {}).update({
-            "enabled": False, "keep_latest_runs": 1, "compress_after_days": 999,
-            "keep_days": 999, "max_runs_per_task": 100, "max_total_mb": 200,
-            "max_events_mb": 5,
+            "enabled": False, "keep_latest_runs": 1, "archive_after_days": 999,
+            "max_runs_per_task": 100, "max_total_mb": 200, "max_events_mb": 5,
         })
         atomic(self.root, ".harness/config.json", encoded(cfg))
         new_task(self.root, "quick", "archive task", "archive", acceptance=["ok"])
@@ -47,7 +44,7 @@ class LogArchiveTest(unittest.TestCase):
         return all((self.run_dir(run_id) / "archived.json").exists() for run_id in self.run_ids)
 
     def test_dry_run_then_archive_protects_latest_and_keeps_check(self):
-        set_retention(self.root, compress_after_days=0, keep_days=0)
+        set_retention(self.root, archive_after_days=0)
         old_task = load_task(self.root, "archive")
         last_check = old_task["last_check"]
 
@@ -69,16 +66,18 @@ class LogArchiveTest(unittest.TestCase):
         self.assertFalse((latest / "archived.json").exists())
         self.assertTrue((latest / "gate-0.log").is_file())
 
-        # The archive contains the original logs, its sha is recorded in the stub.
+        # Plain-text directory archive: original log files are kept uncompressed.
         item = result["runs"][0]
         archive_path = self.root / item["archive"]
-        self.assertTrue(archive_path.is_file())
-        with tarfile.open(archive_path, "r:gz") as archive:
-            names = archive.getnames()
-        self.assertIn("gate-0.log", names)
+        self.assertTrue(archive_path.is_dir())
+        self.assertTrue((archive_path / "gate-0.log").is_file())
+        self.assertIn("ok", (archive_path / "gate-0.log").read_text(encoding="utf-8"))
+        self.assertFalse(list(archive_path.rglob("*.gz")))
+        self.assertFalse(list(archive_path.rglob("*.zip")))
         stub = read_json(self.root, task_path("archive", f"runs/{item['run_id']}/archived.json"))
         self.assertEqual(stub["sha256"], item["sha256"])
         self.assertIn("gate-0.log", stub["files"])
+        self.assertEqual(stub["format"], "plain-files")
         self.assertEqual(stub["kept"], ["check.json"])
 
         # task state remains untouched; last_check run is still protected/readable.
@@ -97,7 +96,7 @@ class LogArchiveTest(unittest.TestCase):
         self.assertEqual(sum(entry["type"] == "run" for entry in index["entries"]), 3)
 
     def test_max_runs_per_task_and_protection(self):
-        set_retention(self.root, compress_after_days=999, keep_days=999,
+        set_retention(self.root, archive_after_days=999,
                       max_runs_per_task=2)
         result = archive_logs(self.root)
         self.assertEqual(len(result["runs"]), 2)
@@ -107,7 +106,7 @@ class LogArchiveTest(unittest.TestCase):
             archive_logs(self.root, "archive", self.run_ids[-1])
 
     def test_max_total_mb_can_trigger_archive(self):
-        set_retention(self.root, compress_after_days=999, keep_days=999,
+        set_retention(self.root, archive_after_days=999,
                       max_runs_per_task=100, max_total_mb=0)
         result = archive_logs(self.root)
         self.assertTrue(result["runs"])
@@ -119,7 +118,8 @@ class LogArchiveTest(unittest.TestCase):
         self.assertTrue(out["events"]["rotated"], out)
         archive = self.root / out["events"]["archive"]
         self.assertTrue(archive.is_file())
-        original = gzip.decompress(archive.read_bytes()).decode("utf-8")
+        self.assertEqual(archive.suffix, ".jsonl")
+        original = archive.read_text(encoding="utf-8")
         self.assertIn("check.finished", original)
         self.assertEqual(read_json(self.root, ".harness/config.json")["schema_version"], 1)
         from harnesskit.events import read_events
@@ -127,7 +127,7 @@ class LogArchiveTest(unittest.TestCase):
         self.assertIn("logs.archived", [event.get("event") for event in active])
 
     def test_auto_after_check_respects_enabled(self):
-        set_retention(self.root, enabled=True, compress_after_days=0, keep_days=0)
+        set_retention(self.root, enabled=True, archive_after_days=0)
         result = check(self.root, "archive")
         self.assertTrue(result["passed"])
         self.assertTrue((self.run_dir(self.run_ids[0]) / "archived.json").is_file())
@@ -141,7 +141,7 @@ class LogArchiveTest(unittest.TestCase):
             retention_settings(self.root)
 
     def test_cli_logs_archive_dry_run_and_apply(self):
-        set_retention(self.root, compress_after_days=0, keep_days=0)
+        set_retention(self.root, archive_after_days=0)
         out = io.StringIO()
         with redirect_stdout(out):
             code = main(["--project", str(self.root), "logs", "archive", "--dry-run"])

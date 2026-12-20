@@ -1,13 +1,10 @@
 """Task run-log inspection, sharing safety audit, sanitization and retention."""
 from __future__ import annotations
 
-import gzip
 import hashlib
-import io
 import json
 from pathlib import Path
 from pathlib import PurePosixPath
-import tarfile
 import time
 import uuid
 from datetime import datetime, timezone
@@ -21,8 +18,7 @@ _LOG_SUFFIXES = {".log", ".json", ".md", ".txt"}
 _DEFAULT_RETENTION = {
     "enabled": True,
     "keep_latest_runs": 10,
-    "compress_after_days": 7,
-    "keep_days": 30,
+    "archive_after_days": 7,
     "max_runs_per_task": 100,
     "max_total_mb": 200,
     "max_events_mb": 5,
@@ -72,11 +68,16 @@ def retention_settings(root: Path) -> dict:
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             raise HarnessError(f"logging.retention.{key} 必须是非负整数")
         settings[key] = value
-    for key in ("compress_after_days", "keep_days", "max_total_mb", "max_events_mb"):
+    for key in ("archive_after_days", "max_total_mb", "max_events_mb"):
         value = retention.get(key, settings[key])
         if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
             raise HarnessError(f"logging.retention.{key} 必须是非负数")
         settings[key] = float(value)
+    for key in ("compress_after_days", "keep_days"):
+        if key in retention:
+            value = retention[key]
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+                raise HarnessError(f"logging.retention.{key} 必须是非负数")
     if "enabled" in retention:
         if not isinstance(retention["enabled"], bool):
             raise HarnessError("logging.retention.enabled 必须是布尔值")
@@ -86,7 +87,17 @@ def retention_settings(root: Path) -> dict:
     if parsed.is_absolute() or ".." in parsed.parts or not archive_dir.startswith(".harness/logs/"):
         raise HarnessError("logging.retention.archive_dir 必须是 .harness/logs/ 下的相对路径")
     settings["archive_dir"] = parsed.as_posix().rstrip("/")
-    settings["age_threshold_days"] = min(settings["compress_after_days"], settings["keep_days"])
+    # v1.0.1 renamed the old compress_after_days/keep_days pair.  Keep those
+    # keys as deprecated aliases so existing project configs still work without
+    # rewriting them.  New configurations use archive_after_days only.
+    if "archive_after_days" in retention:
+        settings["archive_after_days"] = float(retention["archive_after_days"])
+    else:
+        legacy = [float(retention[key]) for key in ("compress_after_days", "keep_days")
+                  if key in retention]
+        if legacy:
+            settings["archive_after_days"] = min(legacy)
+    settings["age_threshold_days"] = settings["archive_after_days"]
     settings["max_total_bytes"] = int(settings["max_total_mb"] * 1024 * 1024)
     settings["max_events_bytes"] = int(settings["max_events_mb"] * 1024 * 1024)
     return settings
@@ -219,29 +230,36 @@ def _archive_one_run(root: Path, settings: dict, info: dict, dry_run: bool) -> d
     )
     if not files:
         return None
-    archive_rel = f"{settings['archive_dir']}/{info['task_id']}/{info['run_id']}.tar.gz"
+    # Plain directory archive: every original log file is kept verbatim as a
+    # readable text/JSON file.  Do not generate tar/zip/gzip artifacts.
+    archive_rel = f"{settings['archive_dir']}/{info['task_id']}/{info['run_id']}"
     original_bytes = sum(path.stat().st_size for path in files)
+    manifest = [
+        {"name": path.name, "bytes": path.stat().st_size,
+         "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        for path in files
+    ]
+    checksum = hashlib.sha256(
+        json.dumps(manifest, ensure_ascii=False, sort_keys=True,
+                   separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
     if dry_run:
         return {
             "task_id": info["task_id"], "run_id": info["run_id"],
             "archive": archive_rel, "files": [path.name for path in files],
             "original_bytes": original_bytes, "archive_bytes": None,
-            "sha256": None, "dry_run": True,
+            "sha256": None, "dry_run": True, "format": "plain-files",
         }
 
-    buffer = io.BytesIO()
-    with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
-        for path in files:
-            archive.add(path, arcname=path.name)
-    archive_bytes = buffer.getvalue()
-    checksum = hashlib.sha256(archive_bytes).hexdigest()
     archived_at = datetime.now(timezone.utc).isoformat()
-    atomic(root, archive_rel, archive_bytes)
+    for path, meta in zip(files, manifest):
+        atomic(root, f"{archive_rel}/{path.name}", path.read_bytes())
     stub = {
         "schema_version": 1, "task_id": info["task_id"], "run_id": info["run_id"],
         "archived_at": archived_at, "archive": archive_rel,
         "sha256": checksum, "files": [path.name for path in files],
-        "original_bytes": original_bytes, "archive_bytes": len(archive_bytes),
+        "file_manifest": manifest, "format": "plain-files",
+        "original_bytes": original_bytes, "archive_bytes": original_bytes,
         "kept": ["check.json"],
     }
     atomic(root, f".harness/tasks/{info['task_id']}/runs/{info['run_id']}/archived.json",
@@ -254,8 +272,8 @@ def _archive_one_run(root: Path, settings: dict, info: dict, dry_run: bool) -> d
     return {
         "task_id": info["task_id"], "run_id": info["run_id"],
         "archive": archive_rel, "files": [path.name for path in files],
-        "original_bytes": original_bytes, "archive_bytes": len(archive_bytes),
-        "sha256": checksum, "dry_run": False,
+        "original_bytes": original_bytes, "archive_bytes": original_bytes,
+        "sha256": checksum, "dry_run": False, "format": "plain-files",
     }
 
 
@@ -269,13 +287,14 @@ def _rotate_events(root: Path, settings: dict, dry_run: bool) -> dict:
         return {"rotated": False, "bytes": size, "limit_bytes": limit}
     data = path.read_bytes()
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
-    archive_rel = f"{settings['archive_dir']}/events-{stamp}-{uuid.uuid4().hex[:6]}.jsonl.gz"
+    # Keep rotated events as ordinary JSONL text (no .gz / .zip files).
+    archive_rel = f"{settings['archive_dir']}/events-{stamp}-{uuid.uuid4().hex[:6]}.jsonl"
     result = {"rotated": True, "bytes": size, "limit_bytes": limit,
               "archive": archive_rel, "events_bytes": len(data),
-              "sha256": hashlib.sha256(data).hexdigest()}
+              "sha256": hashlib.sha256(data).hexdigest(), "format": "jsonl"}
     if dry_run:
         return result
-    atomic(root, archive_rel, gzip.compress(data))
+    atomic(root, archive_rel, data)
     atomic(root, ".harness/logs/events.jsonl", b"")
     result["archive_bytes"] = (root / archive_rel).stat().st_size
     return result

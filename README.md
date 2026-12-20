@@ -2,7 +2,14 @@
 
 面向 Claude Code、Codex、OpenCode、TRAE 的项目研发工程工具。通过一套轻量 Harness（上下文、规则、角色、工作流、验收门禁）和有界 Loop（执行、验证、反馈、再执行），让新项目和存量项目获得可续接、可审查的交付流程。
 
-当前版本 **1.0.0（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
+当前版本 **1.0.1（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
+
+## 1.0.1：日志归档改为纯文本
+
+- `logs archive` 不再生成 `.tar.gz` / `.gz` / `.zip`，旧 run 日志原样复制到 `.harness/logs/archive/<task>/<run-id>/`。
+- `events.jsonl` 超阈值时切为普通 `.jsonl` 文件；`archived.json` 记录 `plain-files` 与逐文件 sha256。
+- retention 使用 `archive_after_days`；旧 `compress_after_days` / `keep_days` 仍兼容读取。
+- 详见 [docs/v1.0.1.md](docs/v1.0.1.md)。
 
 ## 1.0.0 正式版
 
@@ -37,12 +44,12 @@
 
 详见 [docs/v0.10-harness-update.md](docs/v0.10-harness-update.md)。
 
-## 0.9.0 本地预览：日志轮转/归档
+## 0.9.0 本地预览：日志轮转/归档（v1.0.1 起纯文本）
 
-- `logs archive [--dry-run] [--task <id>] [--run <run-id>]`：把旧 run 日志压缩到 `.harness/logs/archive/<task>/<run>.tar.gz`，原 run 目录保留 `check.json` + `archived.json` 归档桩。
+- `logs archive [--dry-run] [--task <id>] [--run <run-id>]`：把旧 run 日志原样移到 `.harness/logs/archive/<task>/<run-id>/`（纯文本，不压缩）；原 run 目录保留 `check.json` + `archived.json` 归档桩。
 - 永远保护 `last_check.id` 与最新/`keep_latest_runs` 内 run；旧日志可追溯、`task.json.runs` 和验收状态不变。
-- `events.jsonl` 超过 `max_events_mb` 时 gzip 轮转；archive index 记录 sha256/清单。
-- 配置 `.harness/config.json` 的 `logging.retention`：`enabled / keep_latest_runs / compress_after_days / keep_days / max_runs_per_task / max_total_mb / max_events_mb / archive_dir`（有默认值）。
+- `events.jsonl` 超过 `max_events_mb` 时切成普通 `.jsonl` 文件（不压缩）；archive index 记录 sha256/清单。
+- 配置 `.harness/config.json` 的 `logging.retention`：`enabled / keep_latest_runs / archive_after_days / max_runs_per_task / max_total_mb / max_events_mb / archive_dir`（有默认值；旧 `compress_after_days` / `keep_days` 仍可读取）。
 - `check` 结束会自动尝试归档（`enabled=true` 时）；不改变 check 结果；`logs summary` 增加 `archived_run_count`，`logs show` 返回归档桩/文件列表。
 - 未实现：`logs prune`、archived events 查询、失败 run 更长保留、archive 写后完整性复验。
 
@@ -108,7 +115,7 @@
 在业务项目目录中，一键安装 [HAOFUYANG/ai-harness-kit](https://github.com/HAOFUYANG/ai-harness-kit) 的固定版本：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/ai-harness-kit/v1.0.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/ai-harness-kit/v1.0.1/install.sh | sh
 ```
 
 脚本默认获取固定版本，自动执行 init 或 upgrade，安装项目规则、四类命令/技能和独立运行时；无需 sudo 或 pip。需要 Python 3.10+ 和 Git。安装源已预设为远程仓库，也可通过 `--repo` 显式选择其他 Git 仓库。

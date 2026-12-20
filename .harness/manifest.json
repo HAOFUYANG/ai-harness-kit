@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "kit_version": "1.0.0",
+  "kit_version": "1.0.1",
   "installed_at": "2026-10-18T00:20:54.915852+00:00",
-  "updated_at": "2026-12-20T04:13:02.962653+00:00",
+  "updated_at": "2026-12-20T05:04:00.630392+00:00",
   "tools": [
     "claude",
     "codex",
@@ -252,7 +252,7 @@
     },
     ".harness/runtime/harnesskit/__init__.py": {
       "kind": "file",
-      "sha256": "67b8535e699969eda8083157ab96d3b7b99b58cb38180b1c825da1fc3809d1f6",
+      "sha256": "6613974caa675fe2b0a429c0b0a948c341cf609fcbdd9ce6a74ab4a08b3bec2b",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/__main__.py": {
@@ -292,7 +292,7 @@
     },
     ".harness/runtime/harnesskit/logs.py": {
       "kind": "file",
-      "sha256": "484304ce7e9b2e926fd39cd0bd914fd01d42d24e55ce1a6622d3828beb3a35d0",
+      "sha256": "8474932ce55b6c9090d949958f809a70a9e78b1eb45530033c38336897323bce",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/memory.py": {
@@ -342,12 +342,12 @@
     },
     "AGENTS.md": {
       "kind": "block",
-      "sha256": "6d86a5c6fac6d0cb4c277085a242f88d097295888857e6164ecb20243cc29930",
+      "sha256": "82c210a160efe3b8302a4072eec20a01ec9d2942afeff70b3e490e20c5cd9b27",
       "tier": "default"
     },
     "CLAUDE.md": {
       "kind": "block",
-      "sha256": "6d86a5c6fac6d0cb4c277085a242f88d097295888857e6164ecb20243cc29930",
+      "sha256": "82c210a160efe3b8302a4072eec20a01ec9d2942afeff70b3e490e20c5cd9b27",
       "tier": "default"
     }
   },

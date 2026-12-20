@@ -1,5 +1,12 @@
 # 更新记录
 
+## 1.0.1 — 2026-12-20
+
+- 日志归档不再生成 `.tar.gz`、`.gz`、`.zip` 等压缩文件：`logs archive` 把旧 run 日志原样复制到 `.harness/logs/archive/<task>/<run-id>/`（纯文本目录归档，不压缩）。
+- `events.jsonl` 超过大小阈值时轮转为普通 `.jsonl` 文件（不再 gzip）；`archived.json` 标明 `format: plain-files` 并记录每个文件的 sha256 / 字节数。
+- retention 配置将 `compress_after_days` / `keep_days` 统一为 `archive_after_days`；旧字段仍兼容读取。
+- 归档桩、archive index、logs summary/show 的字段语义保持兼容；`check.json` 仍不删除。
+
 ## 1.0.0 — 2026-12-20（正式版）
 
 - 首个正式版：整合从 v0.4 到 v0.11 的项目分析、任务协议、角色与工作流、质量门禁、受限循环、项目记忆、交接、日志脱敏/归档、安全更新与恢复。

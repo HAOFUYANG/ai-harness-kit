@@ -2,7 +2,7 @@
 # Project-local installer; also works via: curl .../install.sh | sh -s -- ...
 set -eu
 
-INSTALLER_VERSION=1.0.0
+INSTALLER_VERSION=1.0.1
 # Default repository; --repo and HARNESS_REPO can override it.
 DEFAULT_REPO=HAOFUYANG/ai-harness-kit
 repo=${HARNESS_REPO:-$DEFAULT_REPO}
@@ -23,7 +23,7 @@ ai-harness-kit installer
 
 Usage:
   sh install.sh [options]
-  curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/ai-harness-kit/v1.0.0/install.sh | sh
+  curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/ai-harness-kit/v1.0.1/install.sh | sh
 
 Options:
   --repo REPOSITORY     GitHub OWNER/REPO, HTTPS/SSH Git URL, or local Git path

@@ -1,7 +1,7 @@
 # 开发历史
 
 这份文档按“问题 → 决策 → 改动 → 验证”记录迭代，而不是重复 CHANGELOG 的条目。
-当前记录截至 **v1.0.0**（2026-12-20），84 个测试通过。
+当前记录截至 **v1.0.1**（2026-12-20），84 个测试通过。
 
 ## 时间线总览
 
@@ -17,6 +17,7 @@
 | v0.10.0 | `/harness-update`、`run.py update`、protected snapshot | 79 | 用户提出的更新机制问题 |
 | v0.11.0 | 文件归属层（core/default/custom）、自定义角色/工作流、step 引用 | 84 | 更新机制会影响后续角色/workflow 扩展 |
 | v1.0.0 | 首个正式版；整理名称 ai-harness-kit、文档与验证记录 | 84 | 用户发布 v1.0.0 |
+| v1.0.1 | 日志归档改为纯文本，不生成 zip/gzip/tar 文件 | 84 | 行内规范禁止压缩文件上传 GitLab |
 
 ## 1. 起点（v0.1–v0.3）
 
@@ -172,7 +173,16 @@
 - 更新版本号、CHANGELOG、README 与 docs；重命名引用与路径，保留历史验证日志里的旧路径证据。
 - 全量 84 tests 通过；demo 与 self-host `.harness` 均升级到 1.0.0，status.drift=[]。
 
-## 12. 本轮“开发日志整合”
+## 12. v1.0.1：日志归档改纯文本
+
+- 用户规范禁止 zip / gzip 等压缩文件上传 GitLab，旧 `logs archive` 的 tar.gz/.gz 设计不再使用。
+- 旧 run 日志原样复制到 `.harness/logs/archive/<task>/<run-id>/`，保留 check.json 与 archived.json 桩；
+  events.jsonl 超阈值时切成普通 `.jsonl` 文件。
+- retention 新字段 `archive_after_days`；旧 compress_after_days/keep_days 兼容读取。
+- 删除 `gzip` / `tarfile` 代码；重写 tests/test_log_archive.py 检查无 .gz/.zip 且 plain-files 可读。
+- 全量 84 tests 通过。
+
+## 13. 本轮“开发日志整合”
 
 根目录原有 PLAN/ANALYSIS/HARNESS-* 设计稿、审计稿、demo 引导手工文档已移入本节目录的
 `archive/`。根目录清理后只剩两个工程和一个 HTML 报告。迁移与清理记录见 `CLEANUP.md`。

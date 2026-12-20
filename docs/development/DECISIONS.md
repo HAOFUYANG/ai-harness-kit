@@ -13,7 +13,7 @@
 | D-007 | **自动任务进度是投影，不是证据** | `progress.auto.json` 随 `save_task` 自动更新，`state`/`next_actions` 是启发式。它不改变 validation status、不参与 `evidence_fingerprint`；`task progress` 按当前代码实时计算 `check_is_current`。 |
 | D-008 | **日志分两层，路径不搬** | task 内 `runs/<run-id>/` 保留原始证据；`.harness/logs/events.jsonl` append-only 跨任务事件只存元数据。两者都不是 task.json 状态源；不移动到 `logs/runs/`。 |
 | D-009 | **自动脱敏默认开启；脱敏不是绝对安全** | v0.6 写入时替换常见密码/token/private key/URL 密码/JWT/Bearer；`logs sanitize` 不留原文明文备份，防止二次泄漏。正则不是证明，仍要人工确认。 |
-| D-010 | **日志轮转不删除状态与证据索引** | v0.9 `logs archive` 仅压缩旧 run 的日志（保留 `check.json` 和 `archived.json` 桩）。保护 `last_check.id` 与最近 `keep_latest_runs` 个 run；events 超阈值 gzip 轮转。默认不删除归档（`logs prune` 尚未实现）。 |
+| D-010 | **日志轮转不删除状态与证据索引** | v1.0.1：`logs archive` 将旧 run 日志以纯文本目录归档（`.harness/logs/archive/<task>/<run-id>/`），events 轮转为普通 `.jsonl`；不生成 tar/zip/gzip。保留 `check.json` 与 `archived.json` 桩，保护 `last_check.id` 与最近 `keep_latest_runs` 个 run。默认不删除归档（`logs prune` 尚未实现）。 |
 | D-011 | **更新调用新源的 upgrade，不创造第二套 installer** | `/harness-update` → source `harness.py upgrade --dry-run` 预检 → 正式 upgrade；更新前后对 protected snapshot（tasks/memory/notes/events/project 人工区）比较必须一致。不自动 replace-modified/合并冲突；成功才写 source/last_update。 |
 | D-012 | **固定更新槽位，项目数据不碰** | `.harness/run.py`、`.harness/manifest.json`、`.harness/update.json`、`harness-update` 入口、runtime 的 update.py 是更新契约。`.harness/update.json` 是项目持久数据，不覆盖。受保护数据详见 v0.10 文档。 |
 | D-013 | **测试框架暂缓** | 用户明确尚未设计。demo 没有 test 脚本是已知 gap；doctor 如实提示，但不用它阻塞；`check` 只跑已配置 gates。 |

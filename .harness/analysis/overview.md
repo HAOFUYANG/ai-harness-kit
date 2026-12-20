@@ -5,7 +5,7 @@
 - **项目**：ai-harness-kit 
 - **类型**：unknown
 - **技术栈**：Python
-- **语言**：Python, JSON, YAML
+- **语言**：Python, HTML, JSON, YAML
 - **运行时**：（未发现）
 - **License**：MIT
 - **Git**：有
