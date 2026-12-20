@@ -603,8 +603,9 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
 │  ├─ scaffold.py                   项目里的 .harness 骨架
 │  ├─ events.py                     事件时间线
 │  └─ storage.py                    文件安全读写、安装清单、锁
-├─ <span class="d">docs/</span>                        给用户的说明 v0.4 → v0.11
-│  └─ development/                   开发历史 / 决策 / 待办 / 原始资料
+├─ <span class="d">docs/</span>                        给用户的说明（安装 / Loop / 版本管理）
+├─ <span class="d">development/</span>                 维护者开发记录、验证、报告、历史（不安装到用户项目）
+├─ <span class="d">standards/</span>                   可引用的企业规范包
 ├─ <span class="d">tests/</span>                        93 个自动测试
 ├─ install.sh                      一键安装脚本
 ├─ pyproject.toml                  版本 1.0.1；Python 3.10 以上
@@ -665,6 +666,26 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
     </div>
   </div>
   <div class="note" style="margin-top:18px"><strong>升级会改哪些、不会改哪些：</strong>Harness 程序（core）可直接替换；默认规则、角色、流程只在未被你修改时更新；<br>你的 <code>.harness/custom/</code> 定义、任务、验收、交接记录、经验、手写笔记和事件时间线不会被改，升级前后必须完全一致。派生索引会从默认 + 自定义重新生成。</div>
+  <div class="sec-head" style="margin-top:32px;margin-bottom:16px">
+    <div><p class="eyebrow">OWNERSHIP</p><h2 style="font-size:clamp(26px,3vw,36px)">用户可自定义的内容</h2></div>
+    <p>定制写到用户层；不要直接改默认定义、派生索引或 manifest。</p>
+  </div>
+  <div class="table-scroll">
+    <table class="cmdtable">
+      <thead><tr><th>想改什么</th><th>文件 / 目录</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>检查命令、Loop、日志保留</td><td><code>.harness/config.json</code></td><td><code>gates</code> / <code>loop</code> / <code>logging.retention</code></td></tr>
+        <tr><td>项目规则、团队约定</td><td><code>.harness/project.md</code> 的“人工补充区”</td><td><code>analyze</code> 不覆盖手写补充</td></tr>
+        <tr><td>项目备注</td><td><code>.harness/analysis/notes.md</code></td><td>自动分析不覆盖</td></tr>
+        <tr><td>自定义角色</td><td><code>.harness/custom/roles/&lt;id&gt;.json</code></td><td>新角色；覆盖内置同名 ID 时写 <code>"overrides"</code></td></tr>
+        <tr><td>自定义工作流</td><td><code>.harness/custom/workflows/&lt;id&gt;.json</code></td><td>步骤、角色、交付物和 <code>uses</code> 引用</td></tr>
+        <tr><td>自己的提示词 / 清单</td><td><code>.harness/custom/prompts/</code></td><td>可在 workflow step 里用 <code>doc:</code> 引用；不会自动执行</td></tr>
+        <tr><td>经验与决策</td><td><code>.harness/memory/</code></td><td>推荐用 <code>memory add/approve/search</code> 操作</td></tr>
+        <tr><td>任务目标、计划、续接内容</td><td><code>.harness/tasks/&lt;id&gt;/{brief,plan,context}.md</code></td><td>验收用 <code>task accept</code>；状态用 task 命令，不手改索引</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note" style="margin-top:14px"><strong>不要手改：</strong><code>manifest.json</code>、<code>runtime/</code>、<code>run.py</code>、内置 <code>roles/</code> 与 <code>workflows/</code>、自动生成的 <code>profile.json</code> / <code>analysis/</code>（<code>notes.md</code> 除外）、<code>roles/index.json</code>、<code>workflows/index.json</code>、<code>tasks/index.json</code> 和 <code>progress.auto.json</code>。要覆盖内置角色或工作流，使用 <code>.harness/custom/</code> 下同名 JSON 并显式写 <code>"overrides": "&lt;id&gt;"</code>。</div>
 </section>
 
 <!-- ======================= 06 ITERATION ======================= -->
