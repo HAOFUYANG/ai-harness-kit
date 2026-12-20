@@ -1,28 +1,17 @@
 # 更新记录
 
-## 1.2.0 — 2026-12-20
+## 1.0.1 — 2026-12-20（当前正式版）
 
-- workflow 新增 `context_policy`：`quick` 用 minimal-just-in-time 只读目标材料；`bugfix` 用 evidence-first 沿复现/日志/根因/回归链；`complex` 用 survey-then-decide 先调查再深读。
-- workflow prompt、CONTRACT 与角色共享指引改为先看当前任务 `task context` 和 policy，不再对所有角色统一要求全读 analysis；显式保留信息不足时补读原文的要求。
-- 新增 `task context <id> --role <role>`：输出 must_read、analysis topics、pending evidence、review 状态、最近检查与下一步。
-- 新增 `task evidence <id> <key> --source <...> --summary <...>`；`bugfix` 完成前需要 reproduction / root_cause / regression，`complex` 需要 requirements / architecture / risks，且必须有一个带 review.md 的 `--review-required` 子任务。
-- 新增 `task reclassify <id> <kind> --reason ...`：quick 范围扩大时保留目录与历史，切换为更严格的工作流并清空旧检查。
-- loop 上下文预算：只回灌失败 gate 的日志尾部（每个最多 2000 字符，总预算 6000），不把通过 gate 的原始日志塞进下一轮；完整日志仍在 runs 下。
-- 新增 `tests/test_v12_context.py`，全量 93 tests 通过。
+本版整合 v1.0.0 之后的全部改动（开发阶段曾用 1.1.0 / 1.2.0 编号）：
 
-## 1.1.0 — 2026-12-20
-
-- 可读的自动命名：`task new` 未指定 `--id` 时生成 `<YYYYMMDD>-<workflow>-<slug>-<4hex>`（标题的中文关键词保留在 slug 中）；显式 `--id` 仍完全兼容。
-- run 目录改为 `<3位序号>-<UTC时间>-check-<4hex>`，subtask 目录改为 `<2位序号>-<role>-<slug>-<4hex>`；README 与命令模板同步。
-- `identifier` 现在允许 Unicode 字母（含中文）；旧 ID、旧任务目录与显式 ID 不做重命名。
-- 新增 `tests/test_v11_naming.py`，全量 87 个测试通过。
-
-## 1.0.1 — 2026-12-20
-
-- 日志归档不再生成 `.tar.gz`、`.gz`、`.zip` 等压缩文件：`logs archive` 把旧 run 日志原样复制到 `.harness/logs/archive/<task>/<run-id>/`（纯文本目录归档，不压缩）。
-- `events.jsonl` 超过大小阈值时轮转为普通 `.jsonl` 文件（不再 gzip）；`archived.json` 标明 `format: plain-files` 并记录每个文件的 sha256 / 字节数。
-- retention 配置将 `compress_after_days` / `keep_days` 统一为 `archive_after_days`；旧字段仍兼容读取。
-- 归档桩、archive index、logs summary/show 的字段语义保持兼容；`check.json` 仍不删除。
+- workflow 新增 `context_policy`：`quick` 用 minimal-just-in-time，`bugfix` 用 evidence-first，`complex` 用 survey-then-decide。
+- workflow prompt、CONTRACT 与角色共享指引先看当前任务 `task context` 和 policy，不再对所有角色统一要求全读 analysis。
+- 新增 `task context`、`task evidence`、`task reclassify`；`finish` 校验 workflow 的 required_evidence 与 complex 的独立 review 要求。
+- loop 只回灌失败 gate 的日志尾部（每个最多 2000 字符，总预算 6000），完整日志仍在 runs 下。
+- 可读的自动命名：任务为 `<YYYYMMDD>-<workflow>-<slug>-<4hex>`，run 为 `<3位序号>-<UTC时间>-check-<4hex>`，subtask 为 `<2位序号>-<role>-<slug>-<4hex>`；显式/旧 ID 兼容。
+- 日志归档不再生成 `.tar.gz` / `.gz` / `.zip`：旧 run 日志原样复制到 `.harness/logs/archive/<task>/<run-id>/`，events 轮转成普通 `.jsonl`；retention 使用 `archive_after_days`。
+- 新增 `tests/test_v11_naming.py`、`tests/test_v12_context.py` 等测试，全量 93 tests 通过；OpenCode 三场景 demo 验证见 [v1.2-demo-validation.md](docs/v1.2-demo-validation.md)。
+- 新增显式 `--allow-downgrade`：默认仍拒绝降级；当前发布线重置为 1.0.1 时可在确认后备份并同步受管文件。
 
 ## 1.0.0 — 2026-12-20（正式版）
 

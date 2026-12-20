@@ -1,16 +1,16 @@
 # ai-harness-kit 开发资料
 
-更新时间：2026-12-20（v1.2.0 正式版）。
+更新时间：2026-12-20（v1.0.1 正式版）。
 这里记录**为什么这样设计、做过什么、接下来做什么**，不是逐字聊天记录。
 版本化的用户变更摘要仍在仓库根目录的 [CHANGELOG](../../CHANGELOG.md)。
 
 ## 阅读顺序
 
-1. [HISTORY.md](HISTORY.md) — 从 v0.1 到 v1.2 的迭代、问题、决策和验证数字。
+1. [HISTORY.md](HISTORY.md) — 从 v0.1 到当前版本的迭代、问题、决策和验证数字。
 2. [DECISIONS.md](DECISIONS.md) — 不随实现改变的约束/设计原则。
 3. [TODO.md](TODO.md) — 未实现项、设计缺口、下一步优先级。
 4. [archive/README.md](archive/README.md) — 历史 PLAN / ANALYSIS / 审计 / 设计原稿索引（原文保留）。
-5. 当前版本的用户文档：`docs/v0.4-preview.md` … `docs/v1.2.0.md`。
+5. 当前版本的用户文档：`docs/v1.0.1.md`；开发阶段细节：`docs/v1.1.0.md`、`docs/v1.2.0.md`。
 6. HTML 产品报告：[docs/report/harness-report.html](../report/harness-report.html)（面向外部介绍）。
 
 ## 维护约定
@@ -23,7 +23,7 @@
 
 ## 当前快照
 
-- 版本：`1.2.0`
+- 版本：`1.0.1`
 - 测试：93 个（原生 arm64 Python 3.11）通过
 - 内置 skill / MCP：v0.7.0 起不安装
 - 当前 demo：`vue3-element-admin-master`，其 `.harness` 已升级到 1.2.0；
@@ -31,5 +31,5 @@
   旧任务 `complex-34e64099b0` 仍为 `checks_passed`，但已被后续源码改动和新的 evidence/review 策略标为 stale/待补证据。
 - 日志能力：自动脱敏、`logs summary/show/audit/sanitize/archive`、events 轮转
 - 更新能力：`/harness-update` + `python3 .harness/run.py update [--source PATH] [--dry-run]`
-- 最新发布：`v1.2.0` 正式版，见 [v1.2.0.md](../v1.2.0.md)
+- 最新发布：`v1.0.1` 正式版，见 [v1.0.1.md](../v1.0.1.md)
 - 自定义能力：`.harness/custom/{roles,workflows}/*.json`，step `uses` 可声明 skill / mcp / doc 等引用（仅声明）

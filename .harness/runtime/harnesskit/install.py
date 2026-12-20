@@ -171,7 +171,8 @@ def validate_source(source):
     return source
 
 
-def install(root, selected, upgrade=False, dry_run=False, replace_modified=False, source=None):
+def install(root, selected, upgrade=False, dry_run=False, replace_modified=False, source=None,
+            allow_downgrade=False):
     source = validate_source(source)
     root.mkdir(parents=True, exist_ok=True) if not dry_run else None
     old_bytes = read_bytes(root, ".harness/manifest.json")
@@ -180,8 +181,9 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     if old_bytes is None and upgrade:
         raise HarnessError("项目尚未安装；请先 init")
     old = manifest(root) if old_bytes else {"files": {}, "tools": []}
-    if old_bytes and release(old["kit_version"]) > release(__version__):
-        raise HarnessError("拒绝降级；请使用不低于项目版本的安装器")
+    if (old_bytes and release(old["kit_version"]) > release(__version__)
+            and not allow_downgrade):
+        raise HarnessError("拒绝降级；请使用不低于项目版本的安装器，或显式 --allow-downgrade")
     tools = sorted(set(selected or old["tools"] or TOOLS) | set(old["tools"]))
     files = managed_files(tools)
     # Ship the entire small stdlib runtime, so the project works without this checkout.

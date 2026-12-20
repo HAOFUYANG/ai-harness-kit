@@ -9,7 +9,7 @@
 
 SemVer：修复兼容问题升 patch，新增兼容能力升 minor，破坏行为或格式变化升 major；0.x 阶段可能仍有接口调整，发布记录必须明确。禁止通过重新发布相同版本静默更换内容。install.sh 可从 Git 仓库获取固定版本并自动判断 init/upgrade；也支持下载/检出某版本工具之后显式 upgrade。
 
-`harnesskit/__init__.py`、`pyproject.toml` 和 install.sh 的 INSTALLER_VERSION 必须一致，测试校验这一要求。升级只接受 x.y.z 正式版本，不接受 prerelease 格式。未知 schema 不猜测迁移，明确报错；未来格式变更应增加独立、可测试的迁移步骤。
+`harnesskit/__init__.py`、`pyproject.toml` 和 install.sh 的 INSTALLER_VERSION 必须一致，测试校验这一要求。升级只接受 x.y.z 正式版本，不接受 prerelease 格式。默认拒绝降级；如确需版本回退，显式使用 `--allow-downgrade`，仍会先备份再同步受管文件。未知 schema 不猜测迁移，明确报错；未来格式变更应增加独立、可测试的迁移步骤。
 
 ## 发布流程
 
@@ -19,7 +19,7 @@ SemVer：修复兼容问题升 patch，新增兼容能力升 minor，破坏行�
 4. 创建对应 `vX.Y.Z` tag，按团队渠道分发该 tag 的源码或构建产物。
 5. 在业务项目用新发布的安装器执行 upgrade；提交业务项目 manifest 和 runtime 的改动，使工程能力版本随业务代码一起可追溯。
 
-源码仓库为 [HAOFUYANG/ai-harness-kit](https://github.com/HAOFUYANG/ai-harness-kit)，通过 Git tag 与 install.sh 分发，尚未上传 PyPI。当前版本是 1.2.0，初始版本为 0.1.0。
+源码仓库为 [HAOFUYANG/ai-harness-kit](https://github.com/HAOFUYANG/ai-harness-kit)，通过 Git tag 与 install.sh 分发，尚未上传 PyPI。当前版本是 1.0.1，初始版本为 0.1.0。
 
 ## 升级与回滚边界
 

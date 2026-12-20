@@ -115,6 +115,8 @@ class ProjectTest(unittest.TestCase):
         atomic(self.root, ".harness/manifest.json", encoded(value))
         with self.assertRaises(HarnessError):
             install(self.root, None, upgrade=True)
+        result = install(self.root, None, upgrade=True, allow_downgrade=True)
+        self.assertEqual(result["kit_version"], __version__)
         value["schema_version"] = 99
         atomic(self.root, ".harness/manifest.json", encoded(value))
         with self.assertRaises(HarnessError):

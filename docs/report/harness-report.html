@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ai-harness-kit · 产品说明与使用指南 · v1.2.0</title>
+<title>ai-harness-kit · 产品说明与使用指南 · v1.0.1</title>
 <style>
 :root{
   --ink:#11222c;
@@ -313,7 +313,7 @@ footer code{font-size:10.5px}
   <div class="wrap">
     <div class="masthead-row">
       <a class="brand" href="#intro"><span class="brand-mark">H</span><span>ai-harness-kit</span></a>
-      <div class="mast-actions"><span class="version">v1.2.0 · 2026-12-20</span><button class="btn-print" type="button" onclick="window.print()">打印 / PDF</button></div>
+      <div class="mast-actions"><span class="version">v1.0.1 · 2026-12-20</span><button class="btn-print" type="button" onclick="window.print()">打印 / PDF</button></div>
     </div>
     <p class="hero-kicker">产品说明与使用指南</p>
     <h1>ai-harness-kit</h1>
@@ -376,7 +376,7 @@ footer code{font-size:10.5px}
     <div class="card soft"><span class="pill">update / restore</span><h3>更新与恢复</h3><p>manifest 记录版本与校验值；更新保留任务与记忆，restore 按备份哈希回滚。</p></div>
   </div>
 
-  <div class="note" style="margin-top:24px"><strong>验证记录：</strong><a href="../v0.11-demo-validation.md">演示项目验证</a> · <a href="../v0.11-selfhost-validation.md">ai-harness-kit 自举验证</a> · <a href="../v1.2-demo-validation.md">v1.2 三场景验证</a>。当前版本 v1.2.0，93 个自动化测试。
+  <div class="note" style="margin-top:24px"><strong>验证记录：</strong><a href="../v0.11-demo-validation.md">演示项目验证</a> · <a href="../v0.11-selfhost-validation.md">ai-harness-kit 自举验证</a> · <a href="../v1.2-demo-validation.md">v1.0.1 三场景验证</a>。当前版本 v1.0.1，93 个自动化测试。
   </div>
   <div class="note warn"><strong>当前范围：</strong>不内置 skill / MCP；workflow step 的 <code>uses</code> 只做声明校验，不会自动执行；尚未设计测试框架与跨机器锁；<code>update</code> 仅支持本地源码位置；日志脱敏是规则匹配，不保证覆盖所有格式。</div>
 </section>
@@ -483,7 +483,7 @@ python3 .harness/run.py logs summary</code></pre>
 python3 ../ai-harness-kit/harness.py \
   --project . init --tools opencode
 python3 .harness/run.py doctor</code></pre>
-      <p class="small">demo 已经装好，版本 v1.2.0。</p>
+      <p class="small">demo 已经装好，版本 v1.0.1。</p>
     </article>
     <article class="card manual-card">
       <span class="pill green">创建任务</span><h3>创建任务</h3>
@@ -585,7 +585,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
   </div>
 
   <div class="card tree-card" id="struct-source">
-    <div class="tree-head"><h3>ai-harness-kit /</h3><span>v1.2.0 · 93 个测试</span></div>
+    <div class="tree-head"><h3>ai-harness-kit /</h3><span>v1.0.1 · 93 个测试</span></div>
     <div class="tree">ai-harness-kit/
 ├─ <span class="d">harness.py</span>                   入口：python3 harness.py --project . &lt;命令&gt;
 ├─ <span class="d">harnesskit/</span>                   Harness 的全部程序（只用 Python 标准库）
@@ -607,14 +607,14 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
 │  └─ development/                   开发历史 / 决策 / 待办 / 原始资料
 ├─ <span class="d">tests/</span>                        93 个自动测试
 ├─ install.sh                      一键安装脚本
-├─ pyproject.toml                  版本 1.2.0；Python 3.10 以上
+├─ pyproject.toml                  版本 1.0.1；Python 3.10 以上
 ├─ README.md / CHANGELOG.md
 └─ .harness/ + .opencode/ 等        仓库自己示例用的 Harness 与工具入口
     </div>
   </div>
 
   <div class="card tree-card" id="struct-project" hidden>
-    <div class="tree-head"><h3>业务项目 / .harness</h3><span>demo: vue3-element-admin-master · v1.2.0</span></div>
+    <div class="tree-head"><h3>业务项目 / .harness</h3><span>demo: vue3-element-admin-master · v1.0.1</span></div>
     <div class="tree">.harness/
 ├─ <span class="u">manifest.json</span>                安装清单：版本、装了哪些工具、文件校验值
 ├─ <span class="u">run.py + runtime/</span>             项目里的 Harness 运行程序（可直接运行）
@@ -687,15 +687,13 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <li><h3>v0.10 <span>安全升级</span></h3><p>升级前预演、升级后核对任务和记忆未变；出问题可根据备份编号恢复。</p></li>
         <li><h3>v0.11 <span>分好权，能扩展</span></h3><p>默认文件与用户文件分层；自定义角色/工作流合并进索引；步骤可以声明 skill、MCP 等引用。</p></li>
         <li><h3>v1.0.0 <span>正式版</span></h3><p>整合 v0.4–v0.11 能力，统一产品名 ai-harness-kit，正式版发布。</p></li>
-        <li><h3>v1.0.1 <span>日志不压缩</span></h3><p>日志归档改为纯文本目录；events 轮转为普通 JSONL；不再生成 tar.gz/gzip/zip。</p></li>
-        <li><h3>v1.1.0 <span>任务目录可读</span></h3><p>task 使用日期 + workflow + 中文标题 slug + 随机码；run 使用序号 + UTC 时间；subtask 使用序号 + role + slug。旧 ID 保持可用。</p></li>
-        <li><h3>v1.2.0 <span>按场景策略</span></h3><p>workflow 定义 context_policy；task context / evidence / reclassify 与 finish 校验；loop 只回灌失败 gate 尾部。</p></li>
+        <li><h3>v1.0.1 <span>正式细化</span></h3><p>日志纯文本归档；可读 task/run/subtask 命名；workflow context_policy、task context / evidence / reclassify、finish 校验与 loop 日志预算。</p></li>
       </ol>
     </div>
     <div>
       <div class="card chartbox">
         <h3>自动化测试数量</h3>
-        <div class="tests-chart" aria-label="自动测试数：从 v0.4 的 52 个增加到 v1.2 的 93 个">
+        <div class="tests-chart" aria-label="自动测试数：从 v0.4 的 52 个增加到 v1.0.1 的 93 个">
           <div><b style="--h:56%" data-total="52"></b><span>0.4</span></div>
           <div><b style="--h:62%" data-total="58"></b><span>0.5</span></div>
           <div><b style="--h:69%" data-total="64"></b><span>0.6</span></div>
@@ -704,8 +702,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
           <div><b style="--h:80%" data-total="74"></b><span>0.9</span></div>
           <div><b style="--h:85%" data-total="79"></b><span>0.10</span></div>
           <div><b style="--h:90%" data-total="84"></b><span>0.11</span></div>
-          <div><b style="--h:94%" data-total="87"></b><span>1.1</span></div>
-          <div><b style="--h:100%" data-total="93"></b><span>1.2</span></div>
+          <div><b style="--h:100%" data-total="93"></b><span>1.0.1</span></div>
         </div>
       </div>
       <div class="card" style="margin-top:16px">

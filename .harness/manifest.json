@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "kit_version": "1.2.0",
+  "kit_version": "1.0.1",
   "installed_at": "2026-10-18T00:20:54.915852+00:00",
-  "updated_at": "2026-12-20T09:33:45.494202+00:00",
+  "updated_at": "2026-12-20T11:37:10.257566+00:00",
   "tools": [
     "claude",
     "codex",
@@ -252,7 +252,7 @@
     },
     ".harness/runtime/harnesskit/__init__.py": {
       "kind": "file",
-      "sha256": "177e4b11d740a6647af34dfb7e26b1726b43fcefba51619d0e13c9fb398d5fc3",
+      "sha256": "6613974caa675fe2b0a429c0b0a948c341cf609fcbdd9ce6a74ab4a08b3bec2b",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/__main__.py": {
@@ -267,7 +267,7 @@
     },
     ".harness/runtime/harnesskit/cli.py": {
       "kind": "file",
-      "sha256": "cafbfa8221fbcf29e5d447f8758cdb3219a9f884c39bcbfd019d3de9f6c056c0",
+      "sha256": "0038f89f6ef7dff43c1b93af59888b6a830ef198f581efc894bb89f8874e785d",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/content.py": {
@@ -287,7 +287,7 @@
     },
     ".harness/runtime/harnesskit/install.py": {
       "kind": "file",
-      "sha256": "81e80ec44a3f0c94a64c0ef7dd4decbd4fb6d9220bc0dd0dc8f66bbcc3937d0e",
+      "sha256": "47c1840127019f36ee5c584aa21a59c2207c820b2533cf6db4d5a7fcef24130c",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/logs.py": {
@@ -342,12 +342,12 @@
     },
     "AGENTS.md": {
       "kind": "block",
-      "sha256": "d95f31a35ec1450ade282e55f20dce9ad662de515162859a063e4de52d024c93",
+      "sha256": "a988b78349ae4e2030b870bb2e09b4dd16e1b2107f82381c439b584fbc68846d",
       "tier": "default"
     },
     "CLAUDE.md": {
       "kind": "block",
-      "sha256": "d95f31a35ec1450ade282e55f20dce9ad662de515162859a063e4de52d024c93",
+      "sha256": "a988b78349ae4e2030b870bb2e09b4dd16e1b2107f82381c439b584fbc68846d",
       "tier": "default"
     }
   },

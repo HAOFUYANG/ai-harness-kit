@@ -27,6 +27,8 @@ def parser():
         command.add_argument("--dry-run", action="store_true")
         command.add_argument("--source", type=json.loads, help="安装脚本提供的 Git 来源 JSON（repository/ref/commit）")
         command.add_argument("--replace-modified", action="store_true", help="显式覆盖冲突的受管内容，先备份")
+        command.add_argument("--allow-downgrade", action="store_true",
+                             help="显式允许安装低于项目 manifest 的版本（会先备份）")
     commands.add_parser("status", help="查看 CLI/项目版本及受管文件变更")
     commands.add_parser("doctor", help="检查配置、门禁与工具可用性")
     analyze = commands.add_parser("analyze", help="只读扫描当前项目并生成 project profile / analysis")
@@ -189,7 +191,8 @@ def restore(root, backup_id):
 
 def execute(args, root):
     if args.command in ("init", "upgrade"):
-        return install(root, args.tools, args.command == "upgrade", args.dry_run, args.replace_modified, args.source)
+        return install(root, args.tools, args.command == "upgrade", args.dry_run,
+                       args.replace_modified, args.source, allow_downgrade=args.allow_downgrade)
     if args.command == "restore":
         return restore(root, args.backup_id)
     if args.command == "status":

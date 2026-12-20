@@ -12,7 +12,7 @@
 
 
 <!-- ai-harness:begin -->
-## ai-harness-kit 1.2.0
+## ai-harness-kit 1.0.1
 
 开始工程任务时读取 `.harness/CONTRACT.md`，按当前 workflow 的 `context_policy` 用 `python3 .harness/run.py task context <id> --role <role>` 获取上下文入口；不要默认加载全部分析或历史日志。
 任务入口：`python3 .harness/run.py --help`；版本检查：`python3 .harness/run.py status`。

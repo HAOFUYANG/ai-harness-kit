@@ -2,31 +2,21 @@
 
 面向 Claude Code、Codex、OpenCode、TRAE 的项目研发工程工具。通过一套轻量 Harness（上下文、规则、角色、工作流、验收门禁）和有界 Loop（执行、验证、反馈、再执行），让新项目和存量项目获得可续接、可审查的交付流程。
 
-当前版本 **1.2.0（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
+当前版本 **1.0.1（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
 
-## 1.2.0：按 workflow 区分上下文策略与证据
+## 1.0.1 正式版
 
-- `quick` 只做最小按需读取；`bugfix` 沿复现、失败日志、根因、回归的证据链；`complex` 先调查架构、契约、风险和依赖再深读。
-- `workflows/index.json` 新增 `context_policy`；workflow prompt 会列出必读、暂缓读取、证据 key 和升级条件。
-- 新增 `task context <id> --role <role>` 生成紧凑 Context Pack；`task evidence` 记录必需证据，`finish` 会校验。
-- `complex` 的独立审查要求现在被强制执行：需要带 review.md 的 `--review-required` 子任务。
-- `task reclassify <id> <kind> --reason ...` 可把扩大的 quick 任务切换为 complex。
-- loop 只回灌失败 gate 的日志尾部；详见 [docs/v1.2.0.md](docs/v1.2.0.md)。
+本版整合 v1.0.0 之后的改动（开发阶段曾用 1.1.0 / 1.2.0 编号）：
 
-## 1.1.0：可读的 task / run / subtask 命名
+- `quick`、`bugfix`、`complex` 使用不同的 `context_policy`：最小按需、证据优先、先调查后决策；
+- `task context` 输出紧凑 Context Pack；`task evidence` 记录带来源证据；`finish` 校验证据与复杂任务独立审查；
+- `task reclassify` 支持任务范围扩大后切换 workflow；loop 仅回灌失败 gate 的日志尾部（总量 6000 字符预算）；
+- 新任务/运行/子任务使用可读目录名（中文 slug 保留），旧 ID 与显式 `--id` 兼容；
+- 日志归档改为纯文本目录与 `.jsonl` 轮转，不生成 zip / gzip / tar；
+- 93 个自动化测试通过；三场景 demo 验证见 [docs/v1.2-demo-validation.md](docs/v1.2-demo-validation.md)。
 
-- 未指定 `--id` 时，任务目录自动使用 `YYYYMMDD-<workflow>-<slug>-<4hex>`，例如：
-  `20261220-complex-新增度量效能模块-7f3a`。slug 从标题生成，保留中文关键词。
-- run 目录：`<3位序号>-<UTC时间>-check-<4hex>`，如 `001-20261220T083012Z-check-a1b2`。
-- subtask 目录：`<2位序号>-<role>-<slug>-<4hex>`，如 `01-frontend-指标卡片-7f3a`。
-- 显式 `--id`、旧任务 ID 与旧目录继续有效；不会自动批量重命名。详见 [docs/v1.1.0.md](docs/v1.1.0.md)。
-
-## 1.0.1：日志归档改为纯文本
-
-- `logs archive` 不再生成 `.tar.gz` / `.gz` / `.zip`，旧 run 日志原样复制到 `.harness/logs/archive/<task>/<run-id>/`。
-- `events.jsonl` 超阈值时切为普通 `.jsonl` 文件；`archived.json` 记录 `plain-files` 与逐文件 sha256。
-- retention 使用 `archive_after_days`；旧 `compress_after_days` / `keep_days` 仍兼容读取。
-- 详见 [docs/v1.0.1.md](docs/v1.0.1.md)。
+设计说明见 [docs/v1.0.1.md](docs/v1.0.1.md)；开发阶段的细化记录保留在
+[docs/v1.1.0.md](docs/v1.1.0.md)、[docs/v1.2.0.md](docs/v1.2.0.md)。
 
 ## 1.0.0 正式版
 
@@ -132,7 +122,7 @@
 在业务项目目录中，一键安装 [HAOFUYANG/ai-harness-kit](https://github.com/HAOFUYANG/ai-harness-kit) 的固定版本：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/ai-harness-kit/v1.2.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/ai-harness-kit/v1.0.1/install.sh | sh
 ```
 
 脚本默认获取固定版本，自动执行 init 或 upgrade，安装项目规则、四类命令/技能和独立运行时；无需 sudo 或 pip。需要 Python 3.10+ 和 Git。安装源已预设为远程仓库，也可通过 `--repo` 显式选择其他 Git 仓库。
