@@ -156,7 +156,7 @@ def resolve_update_source(root: Path, explicit: str | None = None) -> Path:
     if source:
         return source
     raise HarnessError(
-        "没有更新源。传 `--source /path/to/Harness-Script`，"
+        "没有更新源。传 `--source /path/to/ai-harness-kit`，"
         "或设置 HARNESS_UPDATE_SOURCE，或在 .harness/update.json 写 source"
     )
 

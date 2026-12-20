@@ -5,7 +5,7 @@
 > **2026-12-19 更新：** v0.5.0 已新增 `task claim / checkpoint / handoff / progress`、
 > owner / branch / commit 字段，以及结构化 `progress.json` + 只追加 `handoffs/H-*.md`。
 > 下文“尚无”的字段中 owner/分支/commit 已通过 v0.5 的 checkpoint 记录，但跨机器锁/自动 claim 仍无。
-> 当前用法见 `Harness-Script/docs/v0.5-memory.md`。
+> 当前用法见 `ai-harness-kit/docs/v0.5-memory.md`。
 
 **当前设计的基础答案：任务状态不是存在聊天或某个模型上下文里，而是存在仓库的 `.harness/tasks/<id>/` 里。**
 只要把任务目录和代码一起提交，B 就能读出来并续接。

@@ -1,12 +1,12 @@
-# 项目上下文（AI Harness 自动摘要）
+# 项目上下文（ai-harness-kit 自动摘要）
 
 > 本文件是可人工维护的一页入口；详细事实在 `profile.json` 与 `analysis/`。
-> 自动快照 `input_digest`：`sha256:c2e1f211c8f046b15d7e2cb5df2faac3916cca5dbb3b8b6576ae10cb3f2353d7`。
+> 自动快照 `input_digest`：`sha256:4160bf7dea9dbf1103b393ed7a8a605741f6a565f7bc4b6c7729a41fee094855`。
 > 命令是否通过仍须看 `check/runs` 的真实证据，不要只看本页。
 
 ## 项目
 
-- **名称**：Harness-Script 
+- **名称**：ai-harness-kit 
 - **类型**：unknown
 - **技术栈**：Python
 - **运行时**：（未发现）

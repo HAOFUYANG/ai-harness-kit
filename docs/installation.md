@@ -4,28 +4,28 @@
 
 前提：Python 3.10+、Git；使用 macOS、Linux 或 WSL 的 POSIX shell。curl 用于取得脚本，安装器用 Git 下载指定源。原生 Windows 可继续使用 Python 入口；PowerShell 安装器暂未实现。
 
-公开仓库：[ilovn/Harness-Script](https://github.com/ilovn/Harness-Script)。安装到当前业务项目：
+公开仓库：[ilovn/ai-harness-kit](https://github.com/ilovn/ai-harness-kit)。安装到当前业务项目：
 
 ```bash
 cd /path/to/business-project
-curl -fsSL https://raw.githubusercontent.com/ilovn/Harness-Script/v1.0.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ilovn/ai-harness-kit/v1.0.0/install.sh | sh
 ```
 
 这条命令默认安装当前脚本对应的固定版本 v1.0.0。目标项目未初始化时执行 init，已初始化时执行 upgrade；不需要保留源码 checkout，不需要 sudo、pip 或修改 PATH。
 
-install.sh 已预设 `DEFAULT_REPO=ilovn/Harness-Script`，无需用户重复提供仓库地址。需要选择工具或目标项目时可附加参数：
+install.sh 已预设 `DEFAULT_REPO=ilovn/ai-harness-kit`，无需用户重复提供仓库地址。需要选择工具或目标项目时可附加参数：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ilovn/Harness-Script/v1.0.0/install.sh \
+curl -fsSL https://raw.githubusercontent.com/ilovn/ai-harness-kit/v1.0.0/install.sh \
   | sh -s -- --project /path/to/project --tools codex,claude
 ```
 
 也可以先下载审阅，再运行：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ilovn/Harness-Script/v1.0.0/install.sh -o /tmp/ai-harness-install.sh
-sh /tmp/ai-harness-install.sh --repo ilovn/Harness-Script --project /path/to/project --dry-run
-sh /tmp/ai-harness-install.sh --repo ilovn/Harness-Script --project /path/to/project --tools codex,claude
+curl -fsSL https://raw.githubusercontent.com/ilovn/ai-harness-kit/v1.0.0/install.sh -o /tmp/ai-harness-install.sh
+sh /tmp/ai-harness-install.sh --repo ilovn/ai-harness-kit --project /path/to/project --dry-run
+sh /tmp/ai-harness-install.sh --repo ilovn/ai-harness-kit --project /path/to/project --tools codex,claude
 ```
 
 ## 参数与版本
@@ -47,7 +47,7 @@ sh /tmp/ai-harness-install.sh --repo ilovn/Harness-Script --project /path/to/pro
 例如安装到含空格的路径：
 
 ```bash
-sh install.sh --repo ilovn/Harness-Script --version v0.3.0 \
+sh install.sh --repo ilovn/ai-harness-kit --version v0.3.0 \
   --project '/path/to/my project' --tools codex,opencode
 ```
 
@@ -60,8 +60,8 @@ sh install.sh --repo ilovn/Harness-Script --version v0.3.0 \
 维护者发布 v0.4.0 后，用户可执行（此版本仅为说明格式，当前尚未发布）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ilovn/Harness-Script/v0.4.0/install.sh \
-  | sh -s -- --repo ilovn/Harness-Script --version 0.4.0
+curl -fsSL https://raw.githubusercontent.com/ilovn/ai-harness-kit/v0.4.0/install.sh \
+  | sh -s -- --repo ilovn/ai-harness-kit --version 0.4.0
 ```
 
 开发测试也可以显式 `--ref main` 或使用完整 commit。分支和 tag 可能被移动；manifest 的 source.commit 记录本次实际检出的完整 commit，不把分支名当作唯一版本证据。需要不可变复现时使用完整 commit。
@@ -77,7 +77,7 @@ python3 .harness/run.py status
   "kit_version": "0.3.0",
   "project_version": "0.3.0",
   "source": {
-    "repository": "https://github.com/ilovn/Harness-Script.git",
+    "repository": "https://github.com/ilovn/ai-harness-kit.git",
     "ref": "v0.3.0",
     "commit": "完整的 Git commit 哈希"
   }

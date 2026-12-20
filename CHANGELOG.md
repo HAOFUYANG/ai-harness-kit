@@ -5,7 +5,7 @@
 - 首个正式版：整合从 v0.4 到 v0.11 的项目分析、任务协议、角色与工作流、质量门禁、受限循环、项目记忆、交接、日志脱敏/归档、安全更新与恢复。
 - 包含文件归属分层（core / default / custom）、`.harness/custom/` 自定义角色与工作流、结构化 step `uses` 引用（仅声明，不自动执行）。
 - 兼容 v0.11.0 的文件格式与命令语义；84 个自动化测试通过；自举验证用 Harness 自身完成了升级、bugfix、gates 与交付。
-- 包名 `ai-harness-kit` 与 CLI `ai-harness` 保持不变；工程名与源码目录为 `Harness-Script`。
+- 包名 `ai-harness-kit` 与 CLI `ai-harness` 保持不变；工程名与源码目录为 `ai-harness-kit`。
 
 ## 0.11.0 — 2026-12-20（本地预览）
 

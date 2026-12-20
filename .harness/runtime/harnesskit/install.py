@@ -406,9 +406,9 @@ def doctor(root):
         }
         if result["analysis"]["stale"]:
             warnings.append("analysis 可能已过期；可运行 analyze --refresh")
-        from .analysis import PROJECT_MD_START
+        from .analysis import LEGACY_PROJECT_MD_START, PROJECT_MD_START
         project_text = (read_bytes(root, ".harness/project.md") or b"").decode("utf-8", errors="replace")
-        if (project_text.startswith(PROJECT_MD_START)
+        if (project_text.startswith((PROJECT_MD_START, LEGACY_PROJECT_MD_START))
                 and result["analysis"].get("input_digest") not in project_text):
             result["analysis"]["project_summary_stale"] = True
             warnings.append("project.md 摘要不是最新分析；可运行 analyze --refresh")

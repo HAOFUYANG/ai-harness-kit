@@ -11,6 +11,7 @@ license = {text = "MIT"}
 dependencies = []
 
 [project.scripts]
+ai-harness-kit = "harnesskit.cli:main"
 ai-harness = "harnesskit.cli:main"
 
 [tool.setuptools]

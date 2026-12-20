@@ -538,7 +538,7 @@ def build_analysis(root: Path) -> dict[str, Any]:
     gates_show = "\n".join(
         f"- `{g['name']}`: `{' '.join(g['argv'])}`（candidate）" for g in gates
     ) or "- 未配置候选 gate"
-    project_md = f"""# 项目上下文（AI Harness 自动摘要）
+    project_md = f"""# 项目上下文（ai-harness-kit 自动摘要）
 
 > 本文件是可人工维护的一页入口；详细事实在 `profile.json` 与 `analysis/`。
 > 自动快照 `input_digest`：`{profile['input_digest']}`。
@@ -578,7 +578,8 @@ def build_analysis(root: Path) -> dict[str, Any]:
             "index": index}
 
 
-PROJECT_MD_START = "# 项目上下文（AI Harness 自动摘要）"
+PROJECT_MD_START = "# 项目上下文（ai-harness-kit 自动摘要）"
+LEGACY_PROJECT_MD_START = "# 项目上下文（AI Harness 自动摘要）"
 PROJECT_MANUAL_HEADING = "## 人工补充区（自动分析不覆盖）"
 
 
@@ -590,7 +591,7 @@ def merge_project_md(current_text: str | None, generated: str) -> str | None:
     """
     if current_text is None or current_text == OLD_PROJECT_PLACEHOLDER:
         return generated
-    if not current_text.startswith(PROJECT_MD_START):
+    if not current_text.startswith((PROJECT_MD_START, LEGACY_PROJECT_MD_START)):
         return None
     if PROJECT_MANUAL_HEADING not in current_text or PROJECT_MANUAL_HEADING not in generated:
         return None

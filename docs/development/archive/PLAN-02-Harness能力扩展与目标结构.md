@@ -4,7 +4,7 @@
 
 > 承接：[方案 1](PLAN-01-项目感知Harness初始化.md)、[方案 1 的参考分析](PLAN-01-参考优秀实践分析.md)  
 > 日期：2026-12-18  
-> 范围：在 AI Harness Kit（0.3.1）基础上，围绕 **task 管理 / 记忆管理 / 日志管理 / Workflow / subAgent / 角色 prompt** 做能力扩展，并预留 repo-wiki 等后续扩展。
+> 范围：在 ai-harness-kit（0.3.1）基础上，围绕 **task 管理 / 记忆管理 / 日志管理 / Workflow / subAgent / 角色 prompt** 做能力扩展，并预留 repo-wiki 等后续扩展。
 >
 > 本文件是设计稿，不修改当前 install。
 
@@ -12,7 +12,7 @@
 
 ## 0. 设计结论（先看这一页）
 
-对 AI Harness Kit 的核心判断：
+对 ai-harness-kit 的核心判断：
 
 - 现在它是 **“通用角色 + 任务文件 + 简单 Loop”** 的轻量脚手架；
 - 缺的不是“更多的 prompt”，而是 **分层、状态、索引、生命周期**：
@@ -38,7 +38,7 @@
 
 ## 1. 参考仓库对本方案的直接输入
 
-| 能力 | 主要参考 | 吸收的具体机制 | 对 AI Harness Kit 的落地 |
+| 能力 | 主要参考 | 吸收的具体机制 | 对 ai-harness-kit 的落地 |
 |---|---|---|---|
 | **task 管理** | Task Master | `tasks.json` 的 id/status/dependencies/priority/subtasks/testStrategy/metadata；`next` | `tasks/index.json`、`task.json` 增加 `depends_on`、稳定验收 ID、next/关系图 |
 | | BMAD v7 | Ticket Tree、`tickets.toml` 的 after/covers/verify/hitl/risk、plan frontmatter status | `task.json` 状态机与依赖字段；STORY/子任务不要照搬多层级 |

@@ -21,7 +21,7 @@ bash /Users/haofuyang/Desktop/Harness/demo-user-init.sh
 
 ```bash
 cd /Users/haofuyang/Desktop/Harness/vue3-element-admin-master
-python3 ../Harness-Script/harness.py --project . init --tools opencode
+python3 ../ai-harness-kit/harness.py --project . init --tools opencode
 python3 .harness/run.py status
 python3 .harness/run.py doctor
 ```

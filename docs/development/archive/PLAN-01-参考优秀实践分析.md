@@ -1,7 +1,7 @@
 # 方案 1 的参考分析：哪些开源 Harness 思路值得借
 
 > 配套文档：[PLAN-01-项目感知Harness初始化.md](PLAN-01-项目感知Harness初始化.md)  
-> 目的：从之前对比过的开源项目中，筛选出适合 AI Harness Kit「项目感知的 init / analyze」的工程结构、角色、prompt、门禁和记忆设计。  
+> 目的：从之前对比过的开源项目中，筛选出适合 ai-harness-kit「项目感知的 init / analyze」的工程结构、角色、prompt、门禁和记忆设计。  
 > 日期：2026-12-18  
 > 原则：借“机制”，不借“仪式”；借“约束”，不借“体量”。
 
@@ -293,7 +293,7 @@ reviewer     无写权限；只读 + 出评审        全仓只读
 - **BMAD**：只有覆盖层的优先级（base → team → personal）；不要覆盖用户自定义。
 - **OpenSpec**：`--scope project/global` 显式，避免“以为写进仓库其实只装到用户目录”。→ 我们的 init 分析永远写项目 `.harness`（不是全局）。
 - **Spec Kit**：`init --here --force` 在已有仓库有冲突处理；`--dry-run` 先看。
-- **AI Harness Kit 现有**：manifest 哈希、backup/restore、managed block 合并。方案 1 应保持这些；分析文件不加入 manifest。
+- **ai-harness-kit 现有**：manifest 哈希、backup/restore、managed block 合并。方案 1 应保持这些；分析文件不加入 manifest。
 
 **建议的 manifest / upgrade 规则**：
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 模拟用户：在干净的 vue3-element-admin-master 上初始化 AI Harness Kit v0.4。
+# 模拟用户：在干净的 vue3-element-admin-master 上初始化 ai-harness-kit v0.4。
 # 只做 init；不安装依赖、不启动 opencode、不改业务源码。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEMO="$ROOT/vue3-element-admin-master"
-KIT="$ROOT/Harness-Script/harness.py"
+KIT="$ROOT/ai-harness-kit/harness.py"
 
 if [ ! -f "$KIT" ]; then
   echo "找不到 harness 源码: $KIT" >&2

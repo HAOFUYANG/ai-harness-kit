@@ -1,13 +1,13 @@
 # 这些 Harness 安装到业务仓库后的目录结构
 
-> 核对日期：2026-12-18。依据各项目官方 README / 文档与（AI Harness Kit、Spec Kitty、Agent OS、OpenSpec、GSD、Compound 等）实际文件结构。  
+> 核对日期：2026-12-18。依据各项目官方 README / 文档与（ai-harness-kit、Spec Kitty、Agent OS、OpenSpec、GSD、Compound 等）实际文件结构。  
 > 说明：不同版本和不同工具集成（Claude Code / Codex / OpenCode / Cursor 等）会略改路径；下面是安装后**项目根目录**的主形态。`~` 表示用户目录，不是业务仓库。
 
 ## 一张总表
 
 | 项目 | 业务仓库里新增的核心目录 / 文件 |
 |---|---|
-| **AI Harness Kit** | `.harness/` + `CLAUDE.md`、`AGENTS.md`、`.claude/`、`.agents/skills/`、`.opencode/` |
+| **ai-harness-kit** | `.harness/` + `CLAUDE.md`、`AGENTS.md`、`.claude/`、`.agents/skills/`、`.opencode/` |
 | **Spec Kit** | `.specify/` + `specs/<feature>/` + 各工具的 skill/命令目录（如 `.claude/skills/speckit-*`、`.agents/skills/speckit-*`） |
 | **OpenSpec** | `openspec/`；项目级 skills 装在 `.agents/skills/openspec-*`（默认是全局 `~/.agents/skills/`） |
 | **BMAD-METHOD v7** | `_bmad/` + `_bmad-output/` + `.claude/skills/bmad-*` 或 `.agents/skills/bmad-*` 等 |
@@ -22,7 +22,7 @@
 
 ---
 
-## 1. AI Harness Kit（本次参考的基线）
+## 1. ai-harness-kit（本次参考的基线）
 
 实际 `init --tools claude codex opencode trae` 的 dry-run 结果确认：
 
@@ -286,7 +286,7 @@ your-project/
 ```
 
 - 默认推荐是**全局**（`~/.claude/...`）安装；`/plan`、skills、agents、rules、hooks 很多是用户级共用。
-- 项目局部装时会把上述组件放到项目目录中。它更接近“agent 性能优化组件套装”，不是 AI Harness Kit 那种单点 scaffold。
+- 项目局部装时会把上述组件放到项目目录中。它更接近“agent 性能优化组件套装”，不是 ai-harness-kit 那种单点 scaffold。
 
 ---
 
@@ -328,7 +328,7 @@ your-project/
 
 ## 读图要点
 
-1. **有统一项目内任务目录且持续更新状态**：AI Harness Kit、BMAD v7、GSD Core、Spec Kitty、Spec Kit、OpenSpec、Task Master。
+1. **有统一项目内任务目录且持续更新状态**：ai-harness-kit、BMAD v7、GSD Core、Spec Kitty、Spec Kit、OpenSpec、Task Master。
 2. **只有计划文档 / 记忆，没有持续任务状态**：Superpowers、Compound Engineering、ECC。
 3. **插件级、不复制项目脚手架**：Superpowers、Compound Engineering、ECC。
 4. **平台数据库而非 repo 文件**：LoopForge。
@@ -338,7 +338,7 @@ your-project/
 
 ## 参考来源
 
-- AI Harness Kit：<https://github.com/ilovn/Harness-Script>（本地 clone 的 `README.md` 与 `harness.py --dry-run` 清单）
+- ai-harness-kit：<https://github.com/ilovn/ai-harness-kit>（本地 clone 的 `README.md` 与 `harness.py --dry-run` 清单）
 - Spec Kit：<https://github.github.io/spec-kit/cheat-sheet.html>、<https://github.github.io/spec-kit/installation.html>、<https://github.github.io/spec-kit/workflows/overview.html>
 - OpenSpec：<https://openspec.dev/docs/setup>、<https://github.com/Fission-AI/OpenSpec>
 - BMAD：<https://docs.bmad-method.org/reference/ticket-tree/>、<https://docs.bmad-method.org/reference/configuration/>、<https://github.com/bmad-code-org/BMAD-METHOD>

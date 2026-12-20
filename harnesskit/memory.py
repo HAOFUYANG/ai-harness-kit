@@ -1,4 +1,4 @@
-"""Durable, evidence-bearing memory for AI Harness Kit.
+"""Durable, evidence-bearing memory for ai-harness-kit.
 
 Memory is not task state and not an analysis fact.  It is a small curated set of
 project decisions / lessons which can be retrieved when relevant.  New entries

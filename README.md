@@ -1,4 +1,4 @@
-# Harness-Script
+# ai-harness-kit
 
 面向 Claude Code、Codex、OpenCode、TRAE 的项目研发工程工具。通过一套轻量 Harness（上下文、规则、角色、工作流、验收门禁）和有界 Loop（执行、验证、反馈、再执行），让新项目和存量项目获得可续接、可审查的交付流程。
 
@@ -8,8 +8,8 @@
 
 - 首个正式版，整合 v0.4–v0.11 的能力：项目分析、任务协议、角色/工作流、质量门禁、受限循环、记忆、交接、日志脱敏/归档、安全更新与恢复。
 - 保留 v0.11.0 的文件格式与命令语义；文件归属分层（core/default/custom）与自定义角色/工作流为后续扩展入口。
-- 84 个自动化测试通过；包含 demo 场景验证与 Harness-Script 自举验证。
-- 分发包名 `ai-harness-kit` 与 CLI `ai-harness` 保持不变；工程名为 `Harness-Script`。
+- 84 个自动化测试通过；包含 demo 场景验证与 ai-harness-kit 自举验证。
+- 工程目录、分发包名与 CLI 均为 `ai-harness-kit`；`ai-harness` 保留为兼容别名。
 - 详细发布说明见 [docs/v1.0.0.md](docs/v1.0.0.md)。
 
 ## 0.11.0 本地预览：文件归属层与自定义角色/工作流
@@ -105,10 +105,10 @@
 
 ## 1. 给存量项目快速建立能力
 
-在业务项目目录中，一键安装 [ilovn/Harness-Script](https://github.com/ilovn/Harness-Script) 的固定版本：
+在业务项目目录中，一键安装 [ilovn/ai-harness-kit](https://github.com/ilovn/ai-harness-kit) 的固定版本：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ilovn/Harness-Script/v1.0.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ilovn/ai-harness-kit/v1.0.0/install.sh | sh
 ```
 
 脚本默认获取固定版本，自动执行 init 或 upgrade，安装项目规则、四类命令/技能和独立运行时；无需 sudo 或 pip。需要 Python 3.10+ 和 Git。安装源已预设为公开仓库，也可通过 `--repo` 显式选择其他 Git 仓库。
@@ -157,7 +157,7 @@ python3 .harness/run.py task new quick "为列表增加筛选" --id filter \
 
 首次接入请填写 `.harness/project.md`，在 `.harness/config.json` 配置项目真实的测试、lint、构建命令。缺少门禁时，工具会拒绝将检查判为通过。
 
-也支持安装为命令：`python3 -m pip install /path/to/harness-script`，随后使用 `ai-harness --project /path/to/project status`。无需 pip 时，始终可用 `python3 /path/to/harness-script/harness.py ...`。
+也支持安装为命令：`python3 -m pip install /path/to/ai-harness-kit`，随后使用 `ai-harness-kit --project /path/to/project status`。无需 pip 时，始终可用 `python3 /path/to/ai-harness-kit/harness.py ...`。
 
 ## 2. 工具适配与角色协作
 

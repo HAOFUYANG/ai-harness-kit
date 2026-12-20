@@ -16,7 +16,7 @@
 该演示验证框架的真实执行链路；worker 是固定修复程序，不是 AI。建议在临时项目中操作。
 
 ```bash
-python3 /path/to/harness-script/harness.py --project /tmp/harness-demo init --tools codex
+python3 /path/to/ai-harness-kit/harness.py --project /tmp/harness-demo init --tools codex
 cd /tmp/harness-demo
 python3 .harness/run.py task new bugfix "修复示例加法" --id addition --accept "add(1, 2) 等于 3"
 ```

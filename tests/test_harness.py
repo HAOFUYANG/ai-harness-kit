@@ -73,7 +73,7 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(status(self.root)["drift"], [])
         self.assertEqual(install(self.root, None, upgrade=True)["changed"], [])
         agents.write_bytes(agents.read_bytes().replace(
-            f"AI Harness {__version__}".encode(), b"AI Harness customized", 1))
+            f"ai-harness-kit {__version__}".encode(), b"ai-harness-kit customized", 1))
         self.assertEqual(len(status(self.root)["drift"]), 1)
         with self.assertRaises(HarnessError):
             install(self.root, None, upgrade=True)
@@ -132,7 +132,7 @@ class ProjectTest(unittest.TestCase):
         text = agents.read_text()
         self.assertIn("前置自定义", text)
         self.assertIn("后置自定义", text)
-        self.assertIn(f"AI Harness {next_version}", text)
+        self.assertIn(f"ai-harness-kit {next_version}", text)
 
     def test_broken_markers_refuse_install(self):
         (self.root / "AGENTS.md").write_text("<!-- ai-harness:begin -->")

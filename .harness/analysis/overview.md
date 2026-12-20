@@ -2,7 +2,7 @@
 
 > 由 `.harness/analyze` 生成。机器事实以 `profile.json` 为准；本文件是便于阅读的摘要。没有证据的地方不要当成事实。
 
-- **项目**：Harness-Script 
+- **项目**：ai-harness-kit 
 - **类型**：unknown
 - **技术栈**：Python
 - **语言**：Python, JSON, YAML
