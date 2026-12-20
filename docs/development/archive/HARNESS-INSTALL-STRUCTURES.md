@@ -338,7 +338,7 @@ your-project/
 
 ## 参考来源
 
-- ai-harness-kit：<https://github.com/ilovn/ai-harness-kit>（本地 clone 的 `README.md` 与 `harness.py --dry-run` 清单）
+- ai-harness-kit：<https://github.com/HAOFUYANG/ai-harness-kit>（本地 clone 的 `README.md` 与 `harness.py --dry-run` 清单）
 - Spec Kit：<https://github.github.io/spec-kit/cheat-sheet.html>、<https://github.github.io/spec-kit/installation.html>、<https://github.github.io/spec-kit/workflows/overview.html>
 - OpenSpec：<https://openspec.dev/docs/setup>、<https://github.com/Fission-AI/OpenSpec>
 - BMAD：<https://docs.bmad-method.org/reference/ticket-tree/>、<https://docs.bmad-method.org/reference/configuration/>、<https://github.com/bmad-code-org/BMAD-METHOD>

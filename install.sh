@@ -3,8 +3,8 @@
 set -eu
 
 INSTALLER_VERSION=1.0.0
-# Public default; --repo and HARNESS_REPO can override it.
-DEFAULT_REPO=ilovn/ai-harness-kit
+# Default repository; --repo and HARNESS_REPO can override it.
+DEFAULT_REPO=HAOFUYANG/ai-harness-kit
 repo=${HARNESS_REPO:-$DEFAULT_REPO}
 project=$PWD
 version=$INSTALLER_VERSION
@@ -23,11 +23,11 @@ ai-harness-kit installer
 
 Usage:
   sh install.sh [options]
-  curl -fsSL https://raw.githubusercontent.com/ilovn/ai-harness-kit/v1.0.0/install.sh | sh
+  curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/ai-harness-kit/v1.0.0/install.sh | sh
 
 Options:
   --repo REPOSITORY     GitHub OWNER/REPO, HTTPS/SSH Git URL, or local Git path
-                       Default: ilovn/ai-harness-kit (or HARNESS_REPO)
+                       Default: HAOFUYANG/ai-harness-kit (or HARNESS_REPO)
   --version X.Y.Z       Fetch tag vX.Y.Z and verify the source version
                        Default: the version of this installer
   --ref REF             Fetch a branch, tag or full commit instead of --version
