@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "analysis_version": 1,
+  "generated": {
+    "by": "ai-harness/analyze",
+    "kit_version": "1.0.0"
+  },
+  "input_digest": "sha256:c2e1f211c8f046b15d7e2cb5df2faac3916cca5dbb3b8b6576ae10cb3f2353d7",
+  "project": {
+    "name": "Harness-Script",
+    "version": null,
+    "license": "MIT",
+    "kind": [
+      "unknown"
+    ],
+    "git": true
+  },
+  "runtime": {},
+  "stacks": [
+    {
+      "id": "python",
+      "name": "Python",
+      "declared": null,
+      "source": "pyproject.toml"
+    }
+  ],
+  "languages": [
+    "Python",
+    "JSON",
+    "YAML"
+  ],
+  "modules": [
+    {
+      "path": "docs",
+      "role": "architect"
+    },
+    {
+      "path": "tests",
+      "role": "qa"
+    }
+  ],
+  "commands": {},
+  "gates": [],
+  "gaps": [
+    {
+      "id": "G-001",
+      "kind": "no-gates",
+      "severity": "warning",
+      "detail": "未发现可用的候选质量门禁；check/loop/finish 无法通过。"
+    },
+    {
+      "id": "G-002",
+      "kind": "missing-test",
+      "severity": "warning",
+      "detail": "未发现 test 脚本或可确认的测试命令；不要宣称已有自动化测试。"
+    }
+  ],
+  "risks": [],
+  "unknowns": [
+    {
+      "id": "U-001",
+      "question": "真实模块依赖方向尚未静态分析；architecture.md 只映射目录。",
+      "source": "architecture"
+    },
+    {
+      "id": "U-002",
+      "question": "各目录的长期所有权（CODEOWNERS 等）未提供。",
+      "source": "ownership"
+    }
+  ],
+  "detected_configs": [],
+  "facts": [
+    {
+      "id": "F-001",
+      "text": "项目名称为 Harness-Script",
+      "source": "package.json#name",
+      "confidence": "verified"
+    },
+    {
+      "id": "F-004",
+      "text": "Python",
+      "source": "pyproject.toml",
+      "confidence": "verified"
+    }
+  ],
+  "documents": [
+    {
+      "topic": "overview",
+      "path": ".harness/analysis/overview.md",
+      "load_for": [
+        "architect",
+        "backend",
+        "devops",
+        "frontend",
+        "lead",
+        "product",
+        "qa",
+        "researcher",
+        "reviewer"
+      ]
+    },
+    {
+      "topic": "architecture",
+      "path": ".harness/analysis/architecture.md",
+      "load_for": [
+        "architect",
+        "backend",
+        "devops",
+        "frontend"
+      ]
+    },
+    {
+      "topic": "conventions",
+      "path": ".harness/analysis/conventions.md",
+      "load_for": [
+        "backend",
+        "frontend",
+        "reviewer"
+      ]
+    },
+    {
+      "topic": "quality",
+      "path": ".harness/analysis/quality.md",
+      "load_for": [
+        "backend",
+        "devops",
+        "frontend",
+        "lead",
+        "qa",
+        "reviewer"
+      ]
+    },
+    {
+      "topic": "ownership",
+      "path": ".harness/analysis/ownership.md",
+      "load_for": [
+        "architect",
+        "backend",
+        "frontend",
+        "lead"
+      ]
+    },
+    {
+      "topic": "risks",
+      "path": ".harness/analysis/risks.md",
+      "load_for": [
+        "architect",
+        "devops",
+        "qa",
+        "reviewer"
+      ]
+    },
+    {
+      "topic": "glossary",
+      "path": ".harness/analysis/glossary.md",
+      "load_for": [
+        "product",
+        "researcher"
+      ]
+    }
+  ]
+}

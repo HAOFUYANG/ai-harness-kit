@@ -1,0 +1,80 @@
+# TODO / 待办与未实现边界
+
+最后更新：2026-12-20（v1.0.0）。
+只列需要继续设计或实现的事项；“当前不做的”也明确写出，避免以后重复讨论。
+
+## P1 — 下一阶段优先设计
+
+- [ ] **测试框架设计**（用户明确暂缓，尚未设计）
+  - 当前 demo 无 test 脚本；`doctor` 会一直提示 `missing-test`。不要把它当已解决。
+  - 设计时要先决定：选型、初始测试、进入 gates 的方式、如何避免破坏现有门禁。
+- [ ] **证据指纹与 harness 自身文件边界**
+  - 现在 `source_fingerprint` 会包含 `.opencode/` 入口、`AGENTS.md` 等受管文件；
+    每次 upgrade 修改 prompt/入口后，旧 `last_check` 会变 stale（demo 已多次重跑 check）。
+  - 待决定：是否将 harness-owned 的 prompts/入口/AGENTS 排除出 source_fingerprint，同时保留业务代码/配置/验收的严格校验。
+- [ ] **跨机协作与 owner 可信度**
+  - `task claim` 只写 owner，没有 lock/lease/强校验；多人并发写 task.json / events.jsonl 冲突靠 Git 人工解。
+  - 待设计：claim/lease 的有效期、branch 绑定、冲突时拒绝或 rebase 策略。
+- [ ] **Workflow/SubAgent 真正调度**
+  - `task delegate` 当前只写 handoff，不会启动外部 agent；`loop` 也不管理 subagent。
+  - 待设计：宿主能力抽象、并发/隔离（worktree）、结果校验、取消与回收。
+- [ ] **Memory 的自动召回与沉淀**
+  - 目前角色 prompt 指导“按需 memory search”；没有自动召回、从 finish 自动生成候选、embedding/语义检索。
+  - 待设计：retrieval 评分、context budget、source/stale 过期策略、自动候选审核流程。
+- [ ] **日志轮转后续**
+  - 已实现：`logs archive`、`events` 轮转、retention 配置、`archived_run_count`。
+  - 待实现：`logs prune`（真正删除旧归档）、archived events 查询、`logs tail/follow`、失败 run 更长保留、archive 写后完整性复验与崩溃残留清理。
+  - 进一步：`logs show` 目前无法直接读取被归档的 `worker.json`（`worker` 返回 null）、`check.json.gates[].log` 仍指向被归档的日志。
+- [ ] **`/harness-update` 的远程更新**
+  - 当前只支持本地 `--source` checkout；未实现 Git URL/自动下载/版本 channel。
+  - 可加 `--check`（只预检）、对 protected diff 给出具体路径、自动回滚辅助。
+- [ ] **能力引用（uses）的解析与宿主执行**
+  - v0.11 已支持 step `uses` 的 shape 校验与声明（skill/mcp/doc/…），但未验证外部能力是否存在，也没有自动执行、权限或结果回收。
+  - 待设计：宿主 capability 发现、授权/确认、引用解析失败时的降级、结果证据如何进入 check。
+- [ ] **自定义 workflow 的自动入口**
+  - 自定义 workflow 可通过 `task new <id>` 使用；尚未自动生成 `.opencode/.claude/.agents` 的 `/harness-<id>` 命令/agent 文件。
+- [ ] **旧自定义文件的迁移**
+  - v0.10 以前手放在 `.harness/roles/`、`.harness/workflows/` 的非内置文件目前只是保留，并不会自动进入合并索引；需提示用户迁到 `.harness/custom/*.json`。
+- [ ] **日志脱敏范围**
+  - 目前仅 run 目录写入/清洗；`context.md`、`task.json.last_check`（旧数据）、memory、handoffs 等可能含敏感文本的文档不自动脱敏。
+  - `logs audit` 不扫描 archive 内容；不保证漏报率。
+
+## P2 — 后续能力
+
+- [ ] repo-wiki / `extensions/` 扩展执行模型：目前仅骨架，未实现索引、引用、stale。
+- [ ] `check.started` / `run.started` 事件；run 对比与失败原因聚合。
+- [ ] `task next` 的调度更强（按 `check_is_current`/owner/任务依赖）；目前是简单依赖+优先级启发式。
+- [ ] 日志/报告中的 `worker` 工具调用与 token 使用——当前不记录，且需要隐私与成本权衡。
+- [ ] 更完整的内存索引检索（tag/path/status 之外的全文/语义，以及 database 化）。
+- [ ] `analysis` 输入 digest 不含 `AGENTS.md` / `CLAUDE.md`（有意排除以避免安装时 stale）；
+  项目规则改动后需人工 `analyze --refresh` 才反映。
+- [ ] 文档中的历史版本发布 URL 仍可能是旧 tag；发布流程需要更新。
+- [ ] Windows/跨平台路径与日志归档测试覆盖（当前核心测试在 macOS arm64 Python 3.11 跑）。
+
+## 明确暂不做（本阶段）
+
+- 内置 skill 与内置 MCP（v0.7 起移除；若恢复，需要重新设计并显式 opt-in）。
+- 测试框架（用户尚未设计）。
+- 自动调用付费模型。
+- 自动合并冲突、自动 `--replace-modified`。
+- 自动删除 archive 中的证据（没有 `prune` 前）。
+
+## 已完成（别重复做）
+
+- v0.4 项目分析/索引、任务依赖/优先级/审查。
+- v0.5 memory 生命周期；claim/checkpoint/handoff/progress。
+- v0.6 自动脱敏；logs 查看/审计/清洗；.harness/.gitignore。
+- v0.7 移除内置 skill/MCP；project.md 摘要刷新修复。
+- v0.8 progress.auto.json 自动进度；task progress derived。
+- v0.9 logs archive/events 轮转。
+- v0.10 `/harness-update` 本地 source 更新与 protected snapshot。
+- v0.11 文件归属层（manifest tier）、`.harness/custom/` 自定义角色/工作流、step `uses` 引用、合并索引、自定义定义校验与 doctor definitions。
+
+## 关联文档
+
+- [HISTORY.md](HISTORY.md)、[DECISIONS.md](DECISIONS.md)
+- [HARNESS-AUDIT-v07.md](archive/HARNESS-AUDIT-v07.md)（审计发现）
+- [HARNESS-LOGGING-DESIGN.md](archive/HARNESS-LOGGING-DESIGN.md)、
+  [v0.9-log-rotation.md](../v0.9-log-rotation.md)
+- [v0.10-harness-update.md](../v0.10-harness-update.md)
+- [v0.11-update-layers.md](../v0.11-update-layers.md)

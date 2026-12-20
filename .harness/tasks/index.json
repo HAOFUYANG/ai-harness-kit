@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "tasks": [
+    {
+      "id": "selfhost-v011",
+      "title": "自举验证：手动配置 gates 后 doctor 仍误报无门禁/无测试",
+      "kind": "bugfix",
+      "status": "done",
+      "priority": "normal",
+      "depends_on": [],
+      "tags": [
+        "self-hosting"
+      ],
+      "updated_at": "2026-12-19T23:32:05.150898+00:00",
+      "owner": "ai-harness-self",
+      "last_progress_at": "2026-12-19T23:30:29.101481+00:00",
+      "next_steps": [
+        "运行 check selfhost-v011",
+        "人工验收 finish"
+      ]
+    },
+    {
+      "id": "selfhost-v011-closeout",
+      "title": "自举验证收尾：文档定稿后再次通过三 gates",
+      "kind": "quick",
+      "status": "done",
+      "priority": "normal",
+      "depends_on": [],
+      "tags": [
+        "self-hosting"
+      ],
+      "updated_at": "2026-12-19T23:33:12.338649+00:00",
+      "owner": "ai-harness-self",
+      "last_progress_at": null,
+      "next_steps": []
+    }
+  ]
+}

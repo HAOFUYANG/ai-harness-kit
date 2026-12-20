@@ -38,19 +38,41 @@ WORKFLOWS = {
 
 CONTRACT = """# 工程协作契约
 
-先阅读项目原有约定及 `.harness/project.md`；按任务需要读取角色和工作流，避免一次加载全部文件。
+先阅读项目原有约定、`.harness/project.md`、`.harness/profile.json` 与相关的 `.harness/analysis/`；
+按任务需要读取角色和工作流，避免一次加载全部文件。
 项目已有具体规则优先于此通用模板。开始任务前明确目标、范围、可检验的验收和约束。
+
+项目中 `roles/index.json` 的 `context_topics` 指明本角色需要读哪些 analysis 主题；
+`workflows/index.json` 的 `roles` / `required_artifacts` 是工作流元数据。
+不要用 `analysis/notes.md` 或 `project.md` 的人工区替代 `check` 的真实检查证据。
 
 ## 执行与上下文
 - 快速任务直接实施并验证；复杂任务先维护 plan.md，逐阶段更新 context.md。
 - 每个任务位于 `.harness/tasks/<id>/`；读取 brief.md、task.json 和历史证据后继续。
+- 任务状态每次变化会自动刷新 `progress.auto.json`；用
+  `python3 .harness/run.py task progress <id>` 查看派生进度、过期检查和下一步。
+  它是 task.json 的投影，不是验收证据，不要把它当作完成证明。
 - Loop：Observe → Plan → Act → Verify → Review。每轮记录假设、动作、证据、下一步。
 - checks 通过表示机械检查通过，不等于业务验收；只有人工核验验收、交付物及子任务后才能 finish。
 - Bug 修复先复现、定位根因；调研保留来源及日期，区分事实、推断和未知。
 - 不把测试跳过、进程退出 0 或 Agent 自述作为交付成功的充分证据。
+- 更新 Harness 自身用 `/harness-update` 或 `python3 .harness/run.py update ...`；不要手改
+  `.harness/tasks`、`.harness/memory` 或受管文件解决冲突。升级后的 `protected_unchanged` 必须为 true。
+
+## 记忆与交接
+- 项目记忆在 `.harness/memory/`，它不是事实源，只是决策/教训上下文；引用时带 memory id。
+- 开始任务按需运行 `python3 .harness/run.py memory search "<关键词>"`（默认只返回 active）；
+  不要把整个 memory 一次加载。新经验用 `memory add` 进 candidate，确认后再 `memory approve`。
+- 任务中断或换人时用 `task checkpoint <id> --summary ... --next ...` 写结构化进度；
+  `task handoff <id> --by <你> --to <接手人> ...` 会追加 `handoffs/H-*.md` 并设置 owner。
+- `progress.auto.json` 自动写入 state/next_actions；人工补充的 checkpoint 与它分开保存。
+- `progress.json` / `handoffs/` 只是进度，不是通过证明；验证仍以 `check` 的 runs/last_check 为准。
 
 ## 角色与子 Agent
-- 角色定义在 `.harness/roles/`，按 `.harness/workflows/` 选择任务流程。
+- 内置角色在 `.harness/roles/`，内置工作流在 `.harness/workflows/`；用户新增或覆盖的定义在
+  `.harness/custom/{roles,workflows}/`。以 `roles/index.json` 与 `workflows/index.json` 的 `prompt` 为准。
+- 工作流步骤可以用 `uses` 声明 skill、mcp、doc 等引用；这些只是引用声明，不是自动执行。
+  宿主工具是否具备该 capability、是否允许调用，仍需按实际环境确认。
 - 子任务必须写明目标、输入、依赖、负责文件、验收、输出路径；主 Agent 负责整合和复核。
 - 并行修改使用独立 worktree 或互不重叠的文件所有权；不覆盖他人未提交改动。
 - 原生子 Agent 仅在当前工具已支持、已启用且本次任务授权范围内调用。
@@ -66,18 +88,62 @@ CONTRACT = """# 工程协作契约
 """
 
 
-def role_text(key):
-    title, goal = ROLES[key]
-    return f"# {title} ({key})\n\n{goal}\n\n输入：任务 brief.md、相关代码、上下文和依赖结果。\n仅操作分配的范围；发现范围外问题交回主 Agent。\n输出：成果、证据（命令/链接/日期）、风险、未决问题和下一步。\n不得虚构已执行的检查；没有证据时明确标记待验证。\n"
+COMMON_ROLE_GUIDANCE = (
+    "先读 `.harness/project.md`、`.harness/profile.json` 与本角色相关的 "
+    "`.harness/analysis/`（主题见 `.harness/roles/index.json` 的 context_topics）。\n"
+    "开始或续接前用 `python3 .harness/run.py task progress <id>` 查看自动进度分析。\n"
+    "需要项目经验时，按关键词运行 `python3 .harness/run.py memory search \"<关键词>\"`，"
+    "只引用 active 且相关的 memory id。\n"
+    "把 profile 中的 `inferred` / `unknown` 当假设，不当作已验证事实。\n"
+    "仅操作分配的范围；发现范围外问题交回主 Agent。\n"
+    "输出：成果、证据（命令/链接/日期）、风险、未决问题和下一步。\n"
+    "不得虚构已执行的检查；没有证据时明确标记待验证。\n"
+)
 
 
-def workflow_text(key):
-    workflow = WORKFLOWS[key]
-    steps = "\n".join(f"{i}. {step}" for i, step in enumerate(workflow["steps"], 1))
+def role_text(key, role=None):
+    if role is None:
+        title, goal = ROLES[key]
+    else:
+        title, goal = role["title"], role["description"]
+    return (
+        f"# {title} ({key})\n\n{goal}\n\n"
+        "输入：任务 brief.md、相关代码、上下文和依赖结果。\n"
+        + COMMON_ROLE_GUIDANCE
+    )
+
+
+def _step_for_text(step, index):
+    """Render both legacy string steps and structured v0.11 steps."""
+    if isinstance(step, str):
+        return f"{index}. {step}"
+    title = str(step.get("title") or step.get("name") or "").strip()
+    description = str(step.get("description") or "").strip()
+    line = f"{index}. {title}"
+    if description:
+        line += f" — {description}"
+    refs = []
+    for ref in step.get("uses") or []:
+        if isinstance(ref, dict):
+            target = str(ref.get("target") or ref.get("id") or "")
+            suffix = ("." + str(ref["tool"])) if ref.get("tool") else ""
+            refs.append(f"{ref.get('type', 'reference')}:{target}{suffix}")
+        else:
+            refs.append(str(ref))
+    if refs:
+        line += "\n   - 建议引用（声明，不是自动执行）：" + "、".join(refs)
+    if step.get("roles"):
+        line += "\n   - 参与角色：" + ", ".join(str(role) for role in step["roles"])
+    return line
+
+
+def workflow_text(key, workflow=None):
+    if workflow is None:
+        workflow = WORKFLOWS[key]
+    steps = "\n".join(_step_for_text(step, i) for i, step in enumerate(workflow["steps"], 1))
     return (f"# {workflow['title']}\n\n建议角色：{', '.join(workflow['roles'])}\n\n"
             f"{steps}\n\n交付物：{'；'.join(workflow['deliverables'])}。\n"
             "每一步必须有可追溯证据；失败回到相关步骤，范围变化更新 brief 和 plan。\n")
-
 
 
 def task_entrypoints(tools):
@@ -97,6 +163,61 @@ def task_entrypoints(tools):
     return entries
 
 
+def update_entrypoints(tools):
+    """The separate /harness-update entrypoint (not a task workflow)."""
+    entries = []
+    if "claude" in tools:
+        entries.append({"tool": "claude", "invoke": "/harness-update",
+                        "path": ".claude/commands/harness-update.md"})
+    if "opencode" in tools:
+        entries.append({"tool": "opencode", "invoke": "/harness-update",
+                        "path": ".opencode/commands/harness-update.md"})
+    if "codex" in tools:
+        entries.append({"tool": "codex", "invoke": "$harness-update",
+                        "path": ".agents/skills/harness-update/SKILL.md"})
+    return entries
+
+
+def update_command_text(tool):
+    description = "安全更新当前项目的 AI Harness，保护已存在的 task/memory 等存量数据"
+    if tool == "codex":
+        header = f"---\nname: harness-update\ndescription: {description}。\n---\n"
+        request = "更新源路径来自本次用户消息中随技能提供的描述；如果消息里没有路径，就读取 `.harness/update.json` 的 source，仍没有则询问用户。"
+    else:
+        hint = "argument-hint: [新的 harness 源路径，可空]\n" if tool == "claude" else ""
+        header = f"---\ndescription: {description}\n{hint}---\n"
+        request = ("用户提供的更新源（可空；作为路径文本，不直接作为 shell 代码）：\n\n"
+                   "$ARGUMENTS")
+    return header + f"""
+# Harness 更新入口
+
+{request}
+
+这是更新 Harness 自身能力的入口，不是业务功能任务，不要用 `task new` 创建任务。
+不要手删、重置或改写 `.harness/tasks`、`.harness/memory`、`.harness/analysis/notes.md`、
+`.harness/logs/events.jsonl` 或 `.harness/project.md` 的人工补充区。
+
+1. 在项目根目录读取 `.harness/manifest.json` 与 `.harness/update.json`。确认项目已经初始化。
+2. 预检：用户提供了更新源时先运行
+   `python3 .harness/run.py update --dry-run --source "<路径>"`；
+   没有提供、但 `.harness/update.json` 或 HARNESS_UPDATE_SOURCE 有源时运行
+   `python3 .harness/run.py update --dry-run`。
+   若完全没有更新源，询问用户要 Harness-Script 的本地 checkout 路径；不要猜。
+3. 读取预检 JSON：若命令失败、`conflicts_replaced` 非空或预检没有通过，立即停止并报告，
+   不要自动使用 `--replace-modified`，也不要手动合并受管文件。
+4. 预检通过后，去掉 `--dry-run` 运行同一条 `python3 .harness/run.py update ...` 命令。
+   更新由新源自己的 `harness.py upgrade` 完成；它会在写前备份并检查受保护内容。
+   返回中 `protected_unchanged` 必须为 true；报告 from_version、to_version、backup_id、
+   changed/removed 数量。若为 false，立即停止，按 `rollback_hint`/backup_id 处理，
+   不要继续改写 task 或 memory。
+5. 更新完成后运行 `python3 .harness/run.py status` 与 `doctor`；提醒用户重新打开会话，
+   让新的命令/角色生效。不要声称未实际执行的验证。
+
+受保护数据包括任务状态/验收/交接、memory 条目、analysis/notes.md、logs/events.jsonl
+与 project.md 的人工补充区；`runs/` 日志可被安全脱敏/轮转，自动派生文件可刷新。
+"""
+
+
 def task_command_text(kind, tool):
     workflow = WORKFLOWS[kind]
     name = f"harness-{kind}"
@@ -114,7 +235,9 @@ def task_command_text(kind, tool):
 {request}
 
 1. 定位当前项目根目录，读取 `.harness/CONTRACT.md`、`.harness/project.md` 与
-   `.harness/workflows/{kind}.md`。如果没有安装 Harness，说明需先 init，不自行修改全局配置。
+   `.harness/workflows/index.json` 中 `{kind}` 的 `prompt`；
+   内置流程对应 `.harness/workflows/{kind}.md`，若被用户覆盖则按索引里的路径读取。
+   如果没有安装 Harness，说明需先 init，不自行修改全局配置。
 2. 根据用户描述确定目标和可观察的验收；有足够信息就直接执行，缺少任务目标时询问目标。
    从项目根目录调用 `python3 .harness/run.py task new {kind} <标题> --accept <验收标准>`。
    使用真实参数安全传递用户文本，避免把需求中的反引号、美元符号或换行当作 shell 代码。
@@ -139,6 +262,8 @@ def managed_files(tools):
     files = {".harness/CONTRACT.md": CONTRACT}
     for entry in task_entrypoints(tools):
         files[entry["path"]] = task_command_text(entry["kind"], entry["tool"])
+    for entry in update_entrypoints(tools):
+        files[entry["path"]] = update_command_text(entry["tool"])
     for key in ROLES:
         files[f".harness/roles/{key}.md"] = role_text(key)
     for key in WORKFLOWS:
@@ -170,7 +295,8 @@ TRAE 不同版本的 Rules / 自定义 Agent 接口可能不同，本工具不�
 def entry_block():
     return ("<!-- ai-harness:begin -->\n"
             f"## AI Harness {__version__}\n\n"
-            "开始工程任务时读取 `.harness/CONTRACT.md` 与 `.harness/project.md`。\n"
+            "开始工程任务时读取 `.harness/CONTRACT.md`、`.harness/project.md`、"
+            "`.harness/profile.json` 及相关的 `.harness/analysis/` 主题。\n"
             "任务入口：`python3 .harness/run.py --help`；版本检查：`python3 .harness/run.py status`。\n"
-            "按需读取 `.harness/workflows/` 和 `.harness/roles/`；遵循项目原有具体规则。\n"
+            "按需读取 `.harness/workflows/index.json` 与 `.harness/roles/index.json`（摘要及 prompt 路径）；遵循项目原有具体规则。\n"
             "<!-- ai-harness:end -->")

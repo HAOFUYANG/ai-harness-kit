@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "id": "selfhost-v011-closeout",
+  "kind": "quick",
+  "title": "自举验证收尾：文档定稿后再次通过三 gates",
+  "kit_version": "0.11.0",
+  "status": "done",
+  "created_at": "2026-12-19T23:32:56.617819+00:00",
+  "acceptance": [
+    "文档定稿后运行 analyze --refresh，analysis.stale=false 且 doctor 仅保留真实 TRAE 提醒",
+    "self repo 的 unit-tests / byte-compile / cli-help 三个 gates 全部 passed=true",
+    "完成记录写入任务并 task finish，check_is_current=true"
+  ],
+  "subtasks": {},
+  "runs": [
+    "84e527db98d7"
+  ],
+  "last_check": {
+    "id": "84e527db98d7",
+    "at": "2026-12-19T23:33:12.260274+00:00",
+    "passed": true,
+    "source_unchanged": true,
+    "fingerprint": "9b550f14af3457e43afeb8bbf7e3592f22fbb8bc3c77951598461ce36eff2152",
+    "gates": [
+      {
+        "argv": [
+          "python3.11",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-q"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "log": ".harness/tasks/selfhost-v011-closeout/runs/84e527db98d7/gate-0.log",
+        "seconds": 13.4,
+        "redactions": 0,
+        "name": "unit-tests"
+      },
+      {
+        "argv": [
+          "python3.11",
+          "-m",
+          "compileall",
+          "-q",
+          "harnesskit"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "log": ".harness/tasks/selfhost-v011-closeout/runs/84e527db98d7/gate-1.log",
+        "seconds": 0.048,
+        "redactions": 0,
+        "name": "byte-compile"
+      },
+      {
+        "argv": [
+          "python3.11",
+          "harness.py",
+          "--help"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "log": ".harness/tasks/selfhost-v011-closeout/runs/84e527db98d7/gate-2.log",
+        "seconds": 0.044,
+        "redactions": 0,
+        "name": "cli-help"
+      }
+    ],
+    "redactions": 0
+  },
+  "depends_on": [],
+  "priority": "normal",
+  "tags": [
+    "self-hosting"
+  ],
+  "workflow": {
+    "id": "quick",
+    "version": 1
+  },
+  "updated_at": "2026-12-19T23:33:12.338649+00:00",
+  "owner": "ai-harness-self",
+  "claimed_at": "2026-12-19T23:32:56.682974+00:00"
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "task_id": "selfhost-v011",
+  "as_of": "2026-12-19T23:32:05.150898+00:00",
+  "title": "自举验证：手动配置 gates 后 doctor 仍误报无门禁/无测试",
+  "kind": "bugfix",
+  "status": "done",
+  "owner": "ai-harness-self",
+  "acceptance": [
+    "config.gates 非空时，doctor 不再出现‘未发现可用的候选质量门禁；check/loop/finish 无法通过’警告",
+    "配置中有明确测试 gate（名称或 argv 含 test/unittest/pytest）时，doctor 不再出现 missing-test 警告",
+    "没有配置 gates，或只有非测试 gate 时，原有警告仍保留",
+    "新增回归测试覆盖上述正反情况，完整 unittest 通过",
+    "self repo 的 .harness gates（unit-tests / byte-compile / cli-help）全部通过"
+  ],
+  "last_check": {
+    "id": "6edda842b7e8",
+    "at": "2026-12-19T23:32:02.292818+00:00",
+    "passed": true,
+    "source_unchanged": true,
+    "gates": [
+      {
+        "name": "unit-tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 13.352
+      },
+      {
+        "name": "byte-compile",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 0.05
+      },
+      {
+        "name": "cli-help",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 0.05
+      }
+    ]
+  },
+  "check_is_current": false,
+  "runs": {
+    "total": 3,
+    "latest": "6edda842b7e8"
+  },
+  "subtasks": {
+    "total": 2,
+    "collected": 2,
+    "uncollected": []
+  },
+  "last_progress": {
+    "at": "2026-12-19T23:30:29.101481+00:00",
+    "by": "ai-harness-self",
+    "summary": "自举验证修复完成，两条 doctor 误报消除；独立复核通过，准备跑 self gates"
+  },
+  "last_handoff": ".harness/tasks/selfhost-v011/handoffs/H-0001.md",
+  "next_steps": [
+    "运行 check selfhost-v011",
+    "人工验收 finish"
+  ],
+  "blockers": [],
+  "state": "done",
+  "summary": "状态：done；最近 check：通过 (3/3 gates)；检查结果已过期；子任务 2/2 已 collect",
+  "next_actions": [
+    "任务已完成，无需继续"
+  ]
+}

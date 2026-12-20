@@ -1,5 +1,84 @@
 # 更新记录
 
+## 1.0.0 — 2026-12-20（正式版）
+
+- 首个正式版：整合从 v0.4 到 v0.11 的项目分析、任务协议、角色与工作流、质量门禁、受限循环、项目记忆、交接、日志脱敏/归档、安全更新与恢复。
+- 包含文件归属分层（core / default / custom）、`.harness/custom/` 自定义角色与工作流、结构化 step `uses` 引用（仅声明，不自动执行）。
+- 兼容 v0.11.0 的文件格式与命令语义；84 个自动化测试通过；自举验证用 Harness 自身完成了升级、bugfix、gates 与交付。
+- 包名 `ai-harness-kit` 与 CLI `ai-harness` 保持不变；工程名与源码目录为 `Harness-Script`。
+
+## 0.11.0 — 2026-12-20（本地预览）
+
+- 引入文件归属分层：manifest 的每个记录新增 `tier: core | default`；core（runtime/run.py）可安全替换，默认内容文件被改仍会冲突保护。
+- 新增 `.harness/custom/` 用户定义层：`roles/*.json`、`workflows/*.json` 由 `load_catalog` 合并进 `roles/index.json` / `workflows/index.json`；覆盖内置同名 ID 必须写 `"overrides": "<id>"`，否则作为冲突并在升级前阻止写入。
+- 工作流步骤改为结构化 `{id,title,description,uses}`（默认步骤也自动补 id）；`uses` 支持 `skill:foo` / `mcp:foo` / 对象引用，引用类型为开放命名空间，当前只校验声明、不自动执行。
+- 新 `roles/index.json` 和 `workflows/index.json` 带 `origin`（builtin/custom）与 `overrides`；自定义角色可通过 `task delegate` 使用，自定义工作流可通过 `task new <id>` 使用。
+- install/upgrade 先校验自定义定义（非法 JSON、ID 冲突、未知角色等）；doctor 新增 `definitions` 摘要与问题提醒；分析 topics 的 load_for 会包含自定义角色。
+- 新增 `.harness/custom/README.md` 模板说明；更新 README/docs 与 4 个新测试。
+- 自举验证发现并修复 doctor 对手工配置 gates 的误报：config.gates 已有时不再提示 no-gates；有测试 gate（按名称/argv 识别）时不再提示 missing-test；新增 `tests/test_v011_selfhosting.py`（总 84）。
+
+## 0.10.0 — 2026-12-19（本地预览）
+
+- 新增 `/harness-update` 命令入口（OpenCode/Claude command、Codex skill）和 `run.py update [--source] [--dry-run]`。
+- 新增安全更新编排：新源 upgrade dry-run 预检 → 正式升级 → protected_snapshot 前后对比 → source/last_update 记录。
+- 保护 tasks/memory/notes/events/project 人工补充区；失败/受保护内容变化时不保存 source 并返回 backup_id/rollback_hint。
+- 新增 `.harness/update.json` 与 `.harness/update/README.md` 固定槽位；doctor 增加 update_commands 状态。
+- 暂不支持远程 git 源，仅本地 source checkout；新增 5 个 update 测试（总 79），全量通过。
+
+
+## 0.9.0 — 2026-12-19（本地预览）
+
+- 实现日志轮转：`logs archive [--dry-run] [--task] [--run]`，旧 run 日志压缩为 `.harness/logs/archive/<task>/<run>.tar.gz`，保留 `check.json` 与 `archived.json` 桩及 archive index。
+- 保留规则：保护 `last_check.id`、最新/`keep_latest_runs` 内 run；支持 `compress_after_days / keep_days / max_runs_per_task / max_total_mb / max_events_mb / enabled / archive_dir` 配置。
+- `events.jsonl` 超过大小阈值自动 gzip 轮转；`check` 结束自动尝试归档，幂等且不改变 check 结果。
+- `logs summary` 增加 `archived_run_count`；`logs show` 返回 `archived` 桩与 `archived_files`。
+- 新增 7 个归档测试（总 74）；设计文档更新为已实现版 `docs/v0.9-log-rotation.md`。
+
+## 0.8.0 — 2026-12-19（本地预览）
+
+- 新增自动任务进度分析 `progress.auto.json`：任务状态写入后自动刷新，含 latest check、check_is_current、子任务、最近 checkpoint/阻塞和 `next_actions`。
+- `task progress <id>` 新增 `derived` 现场派生分析；contract/role prompt 提醒 Agent 使用它，避免依赖手工更新 `context.md`。
+- `save_task` 自动写进度，upgrade 会为旧任务补齐；`progress.auto.json` 排除出 evidence fingerprint（不改变 check 有效性）。
+- 新增 3 个测试（总 67）；新增日志轮转设计文档（尚未实现）。
+
+## 0.7.0 — 2026-12-19（本地预览）
+
+- 按用户要求移除内置 skill 与内置 MCP：不再生成 `.opencode/skills/harness-*`、`.opencode/opencode.jsonc`、`.harness/skills/index.json`、`.harness/mcp/index.json`。
+- 删除 `harnesskit/mcp_server.py` 与 `mcp-server` CLI；doctor 不再输出 `skills` / `mcp_config_present`。
+- v0.4–v0.6 升级时自动移除旧内置文件（保留未识别的用户自定义 skill/MCP 配置）；`manifest` 不再管理这些路径。
+- 原有 v0.3 任务入口（OpenCode commands/agents、Codex `.agents/skills/harness-*`）保留。
+- 记忆、日志脱敏、logs CLI、checkpoint/handoff 等其他 v0.4–v0.6 能力不受影响；64 个测试通过。
+- 修复 analyze/upgrade 后 `.harness/project.md` 的自动摘要（含 input_digest）不更新：现在刷新自动区并保留人工补充区；doctor 会提示摘要过期。
+
+
+## 0.6.0 — 2026-12-19（本地预览）
+
+- gate 日志、worker.log、prompt.md、check.json、worker.json 写入时自动脱敏常见敏感值（password/token/API keys/private key/URL 密码/Bearer/JWT 等）。
+- 新增 `logs summary / show / audit / sanitize` CLI；doctor 增加日志安全审计统计与 warning；MCP 增加 `harness_logs_summary`。
+- init/upgrade 生成 `.harness/.gitignore`（忽略 backups/ 与 .lock/）；升级和 upgrade 自动清洗旧 run 日志，且 sanitize 不保留含原始秘密的备份。
+- 更新 .harness/logs/README.md（旧默认文档会安全迁移）；`check.json` 记录 `redactions` 计数。
+- 新增 6 个日志脱敏测试（总 64），全量测试通过。
+
+## 0.5.0 — 2026-12-19（本地预览）
+
+- 新增实际可用的项目记忆：`memory add/list/search/show/approve/supersede/stale`；支持 lesson / decision、candidate → active 生命周期、按 tag/status 过滤和关键词检索。
+- 新增内置 `harness-memory` skill（共 7 个）；CONTRACT/角色 prompt 增加按需检索与引用规则。
+- 内置 MCP 新增只读 `harness_memory_search`、`harness_memory_get`、`harness_task_progress_get`。
+- 新增 `task claim / checkpoint / handoff / progress`：`progress.json` + 只追加 `handoffs/H-*.md`，记录 owner、branch/commit、done/verified/not_done/blockers/next_steps。
+- `progress.json`、`handoffs/` 排除出 `evidence_fingerprint`；checkpoint 不改 validation status。
+- `doctor` 新增 `memory` 统计、candidate/stale 警告和 `task_count`；任务索引补充 owner、last_progress_at、next_steps。
+- 修复 `doctor` 内部变量遮蔽并补充 6 个新测试；全量 58 个测试通过。
+
+## 0.4.0 — 2026-12-19（本地预览）
+
+- 新增只读项目分析：`analyze` / `init` 生成 `.harness/profile.json`、`.harness/analysis/*.md` 和项目专属 `project.md` 摘要。
+- 识别 Node/TypeScript 等 manifest 的 stacks、runtime、scripts，自动挑出不会改源码的 gates；明确列出无测试、无 git、未实测等 gaps。
+- 新增 `roles/index.json`、`workflows/index.json`、`tasks/index.json` 与 `logs/events.jsonl`；任务支持 `depends_on` / `priority` / `tags` / `workflow` 与 `task next`。
+- 新增 `memory/`、`prompts/`、`extensions/`、`wiki/` 的项目内骨架；`analysis`、`memory`、`logs` 不进入 manifest 受管哈希。
+- OpenCode 模式新增 6 个内置 skill 到 `.opencode/skills/harness-*/SKILL.md`，并新增内置 `harness` stdio MCP server（只读工具）及 `.opencode/opencode.jsonc` 注册。
+- 支持 `task delegate --review-required`、`task review` 及 `collect` 审查校验；`tasks/<id>/runs/` 位置不变。
+- 仍为 Python 标准库运行时；v0.3.1 的项目数据保持可读，`upgrade` 重写旧占位 `project.md`，不覆盖人工内容。
+
 ## 0.3.1 — 2026-10-18
 
 - 修复 Windows 下 CRLF 换行导致托管规则误报冲突的问题，并保持原有换行风格。

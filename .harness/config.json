@@ -1,6 +1,40 @@
 {
   "schema_version": 1,
-  "gates": [],
+  "gates": [
+    {
+      "name": "unit-tests",
+      "argv": [
+        "python3.11",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "byte-compile",
+      "argv": [
+        "python3.11",
+        "-m",
+        "compileall",
+        "-q",
+        "harnesskit"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "cli-help",
+      "argv": [
+        "python3.11",
+        "harness.py",
+        "--help"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
   "loop": {
     "max_rounds": 5,
     "timeout_seconds": 300,

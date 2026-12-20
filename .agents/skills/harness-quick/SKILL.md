@@ -8,7 +8,9 @@ description: 在已安装 Harness 的项目中创建并执行快速研发任务�
 任务需求取自本次用户消息中随技能提供的描述；不要期待参数占位符替换。
 
 1. 定位当前项目根目录，读取 `.harness/CONTRACT.md`、`.harness/project.md` 与
-   `.harness/workflows/quick.md`。如果没有安装 Harness，说明需先 init，不自行修改全局配置。
+   `.harness/workflows/index.json` 中 `quick` 的 `prompt`；
+   内置流程对应 `.harness/workflows/quick.md`，若被用户覆盖则按索引里的路径读取。
+   如果没有安装 Harness，说明需先 init，不自行修改全局配置。
 2. 根据用户描述确定目标和可观察的验收；有足够信息就直接执行，缺少任务目标时询问目标。
    从项目根目录调用 `python3 .harness/run.py task new quick <标题> --accept <验收标准>`。
    使用真实参数安全传递用户文本，避免把需求中的反引号、美元符号或换行当作 shell 代码。

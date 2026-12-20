@@ -1,0 +1,15 @@
+{"at": "2026-12-19T23:29:38.392258+00:00", "event": "task.created", "kind": "bugfix", "task_id": "selfhost-v011", "title": "自举验证：手动配置 gates 后 doctor 仍误报无门禁/无测试"}
+{"at": "2026-12-19T23:29:38.596141+00:00", "event": "task.claimed", "owner": "ai-harness-self", "task_id": "selfhost-v011"}
+{"at": "2026-12-19T23:29:40.989706+00:00", "event": "subtask.created", "role": "qa", "subtask_id": "qa-2431766a", "task_id": "selfhost-v011"}
+{"at": "2026-12-19T23:29:49.194717+00:00", "event": "subtask.collected", "subtask_id": "qa-2431766a", "task_id": "selfhost-v011"}
+{"at": "2026-12-19T23:30:24.313781+00:00", "event": "subtask.created", "role": "reviewer", "subtask_id": "reviewer-3f6825c3", "task_id": "selfhost-v011"}
+{"at": "2026-12-19T23:30:28.930219+00:00", "event": "subtask.collected", "subtask_id": "reviewer-3f6825c3", "task_id": "selfhost-v011"}
+{"at": "2026-12-19T23:30:29.107187+00:00", "by": "ai-harness-self", "event": "task.checkpoint", "handoff": ".harness/tasks/selfhost-v011/handoffs/H-0001.md", "handoff_to": null, "task_id": "selfhost-v011"}
+{"at": "2026-12-19T23:30:39.300506+00:00", "event": "check.finished", "gates": 3, "passed": false, "run_id": "e0a26f25a337", "task_id": "selfhost-v011"}
+{"at": "2026-12-19T23:31:11.567695+00:00", "event": "check.finished", "gates": 3, "passed": false, "run_id": "3ec66230bbc2", "task_id": "selfhost-v011"}
+{"at": "2026-12-19T23:32:02.300106+00:00", "event": "check.finished", "gates": 3, "passed": true, "run_id": "6edda842b7e8", "task_id": "selfhost-v011"}
+{"at": "2026-12-19T23:32:05.159133+00:00", "event": "task.finished", "task_id": "selfhost-v011"}
+{"at": "2026-12-19T23:32:56.620173+00:00", "event": "task.created", "kind": "quick", "task_id": "selfhost-v011-closeout", "title": "自举验证收尾：文档定稿后再次通过三 gates"}
+{"at": "2026-12-19T23:32:56.684728+00:00", "event": "task.claimed", "owner": "ai-harness-self", "task_id": "selfhost-v011-closeout"}
+{"at": "2026-12-19T23:33:12.266441+00:00", "event": "check.finished", "gates": 3, "passed": true, "run_id": "84e527db98d7", "task_id": "selfhost-v011-closeout"}
+{"at": "2026-12-19T23:33:12.345294+00:00", "event": "task.finished", "task_id": "selfhost-v011-closeout"}

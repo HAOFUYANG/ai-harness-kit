@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "input_digest": "sha256:c2e1f211c8f046b15d7e2cb5df2faac3916cca5dbb3b8b6576ae10cb3f2353d7",
+  "documents": [
+    {
+      "topic": "overview",
+      "path": ".harness/analysis/overview.md",
+      "load_for": [
+        "architect",
+        "backend",
+        "devops",
+        "frontend",
+        "lead",
+        "product",
+        "qa",
+        "researcher",
+        "reviewer"
+      ]
+    },
+    {
+      "topic": "architecture",
+      "path": ".harness/analysis/architecture.md",
+      "load_for": [
+        "architect",
+        "backend",
+        "devops",
+        "frontend"
+      ]
+    },
+    {
+      "topic": "conventions",
+      "path": ".harness/analysis/conventions.md",
+      "load_for": [
+        "backend",
+        "frontend",
+        "reviewer"
+      ]
+    },
+    {
+      "topic": "quality",
+      "path": ".harness/analysis/quality.md",
+      "load_for": [
+        "backend",
+        "devops",
+        "frontend",
+        "lead",
+        "qa",
+        "reviewer"
+      ]
+    },
+    {
+      "topic": "ownership",
+      "path": ".harness/analysis/ownership.md",
+      "load_for": [
+        "architect",
+        "backend",
+        "frontend",
+        "lead"
+      ]
+    },
+    {
+      "topic": "risks",
+      "path": ".harness/analysis/risks.md",
+      "load_for": [
+        "architect",
+        "devops",
+        "qa",
+        "reviewer"
+      ]
+    },
+    {
+      "topic": "glossary",
+      "path": ".harness/analysis/glossary.md",
+      "load_for": [
+        "product",
+        "researcher"
+      ]
+    }
+  ]
+}

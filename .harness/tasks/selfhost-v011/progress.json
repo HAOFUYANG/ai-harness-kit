@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "selfhost-v011",
+  "updated_at": "2026-12-19T23:30:29.101481+00:00",
+  "updated_by": "ai-harness-self",
+  "status": "in_progress",
+  "summary": "自举验证修复完成，两条 doctor 误报消除；独立复核通过，准备跑 self gates",
+  "done": [
+    "复现、根因、修复、回归测试"
+  ],
+  "verified": [
+    "84 tests passed before check; reviewer 通过"
+  ],
+  "not_done": [],
+  "blockers": [],
+  "next_steps": [
+    "运行 check selfhost-v011",
+    "人工验收 finish"
+  ],
+  "branch": null,
+  "head_commit": null
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "task_id": "selfhost-v011-closeout",
+  "as_of": "2026-12-19T23:33:12.338649+00:00",
+  "title": "自举验证收尾：文档定稿后再次通过三 gates",
+  "kind": "quick",
+  "status": "done",
+  "owner": "ai-harness-self",
+  "acceptance": [
+    "文档定稿后运行 analyze --refresh，analysis.stale=false 且 doctor 仅保留真实 TRAE 提醒",
+    "self repo 的 unit-tests / byte-compile / cli-help 三个 gates 全部 passed=true",
+    "完成记录写入任务并 task finish，check_is_current=true"
+  ],
+  "last_check": {
+    "id": "84e527db98d7",
+    "at": "2026-12-19T23:33:12.260274+00:00",
+    "passed": true,
+    "source_unchanged": true,
+    "gates": [
+      {
+        "name": "unit-tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 13.4
+      },
+      {
+        "name": "byte-compile",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 0.048
+      },
+      {
+        "name": "cli-help",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 0.044
+      }
+    ]
+  },
+  "check_is_current": false,
+  "runs": {
+    "total": 1,
+    "latest": "84e527db98d7"
+  },
+  "subtasks": {
+    "total": 0,
+    "collected": 0,
+    "uncollected": []
+  },
+  "last_progress": {
+    "at": null,
+    "by": null,
+    "summary": null
+  },
+  "last_handoff": null,
+  "next_steps": [],
+  "blockers": [],
+  "state": "done",
+  "summary": "状态：done；最近 check：通过 (3/3 gates)；检查结果已过期",
+  "next_actions": [
+    "任务已完成，无需继续"
+  ]
+}

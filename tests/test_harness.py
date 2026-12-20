@@ -72,7 +72,8 @@ class ProjectTest(unittest.TestCase):
         agents.write_bytes(data + b"\r\n\xe5\x9b\xa2\xe9\x98\x9f\xe8\xa7\x84\xe5\x88\x99\r\n")
         self.assertEqual(status(self.root)["drift"], [])
         self.assertEqual(install(self.root, None, upgrade=True)["changed"], [])
-        agents.write_bytes(agents.read_bytes().replace(b"AI Harness 0.3.1", b"AI Harness customized", 1))
+        agents.write_bytes(agents.read_bytes().replace(
+            f"AI Harness {__version__}".encode(), b"AI Harness customized", 1))
         self.assertEqual(len(status(self.root)["drift"]), 1)
         with self.assertRaises(HarnessError):
             install(self.root, None, upgrade=True)
@@ -123,13 +124,15 @@ class ProjectTest(unittest.TestCase):
         self.setup_project()
         agents = self.root / "AGENTS.md"
         agents.write_text("前置自定义\n" + agents.read_text() + "\n后置自定义")
-        with patch("harnesskit.install.__version__", "0.4.0"), patch("harnesskit.templates.__version__", "0.4.0"):
+        major, minor, patch_level = (int(part) for part in __version__.split("."))
+        next_version = f"{major}.{minor}.{patch_level + 1}"
+        with patch("harnesskit.install.__version__", next_version), patch("harnesskit.templates.__version__", next_version):
             result = install(self.root, None, upgrade=True)
-        self.assertEqual(result["kit_version"], "0.4.0")
+        self.assertEqual(result["kit_version"], next_version)
         text = agents.read_text()
         self.assertIn("前置自定义", text)
         self.assertIn("后置自定义", text)
-        self.assertIn("AI Harness 0.4.0", text)
+        self.assertIn(f"AI Harness {next_version}", text)
 
     def test_broken_markers_refuse_install(self):
         (self.root / "AGENTS.md").write_text("<!-- ai-harness:begin -->")

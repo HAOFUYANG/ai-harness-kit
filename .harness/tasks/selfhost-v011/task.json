@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "id": "selfhost-v011",
+  "kind": "bugfix",
+  "title": "自举验证：手动配置 gates 后 doctor 仍误报无门禁/无测试",
+  "kit_version": "0.11.0",
+  "status": "done",
+  "created_at": "2026-12-19T23:29:38.383707+00:00",
+  "acceptance": [
+    "config.gates 非空时，doctor 不再出现‘未发现可用的候选质量门禁；check/loop/finish 无法通过’警告",
+    "配置中有明确测试 gate（名称或 argv 含 test/unittest/pytest）时，doctor 不再出现 missing-test 警告",
+    "没有配置 gates，或只有非测试 gate 时，原有警告仍保留",
+    "新增回归测试覆盖上述正反情况，完整 unittest 通过",
+    "self repo 的 .harness gates（unit-tests / byte-compile / cli-help）全部通过"
+  ],
+  "subtasks": {
+    "qa-2431766a": {
+      "id": "qa-2431766a",
+      "role": "qa",
+      "title": "复现 doctor 在手工配置 gates 后的误报",
+      "scope": "只读：.harness/config.json、.harness/profile.json、doctor 输出",
+      "dependencies": [],
+      "status": "collected",
+      "result_hash": "a77ae641932ea6102eaa0fa5a0cfadf1f54465659aa405ecf048f654b751dc5d",
+      "collected_at": "2026-12-19T23:29:49.192400+00:00"
+    },
+    "reviewer-3f6825c3": {
+      "id": "reviewer-3f6825c3",
+      "role": "reviewer",
+      "title": "独立审查 doctor gap 过滤修复",
+      "scope": "只读：harnesskit/install.py、tests/test_v011_selfhosting.py、qa result",
+      "dependencies": [
+        "qa-2431766a"
+      ],
+      "status": "collected",
+      "result_hash": "650d9210c744926fe3a0136d6af2f97e9f1d56ae4808a0b0cfa563f1d6f36ed1",
+      "collected_at": "2026-12-19T23:30:28.927612+00:00"
+    }
+  },
+  "runs": [
+    "e0a26f25a337",
+    "3ec66230bbc2",
+    "6edda842b7e8"
+  ],
+  "last_check": {
+    "id": "6edda842b7e8",
+    "at": "2026-12-19T23:32:02.292818+00:00",
+    "passed": true,
+    "source_unchanged": true,
+    "fingerprint": "326cee5caede143170562f353bd394426b9bcad5aa7ed61eb40e2c0453e8f97a",
+    "gates": [
+      {
+        "argv": [
+          "python3.11",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-q"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "log": ".harness/tasks/selfhost-v011/runs/6edda842b7e8/gate-0.log",
+        "seconds": 13.352,
+        "redactions": 0,
+        "name": "unit-tests"
+      },
+      {
+        "argv": [
+          "python3.11",
+          "-m",
+          "compileall",
+          "-q",
+          "harnesskit"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "log": ".harness/tasks/selfhost-v011/runs/6edda842b7e8/gate-1.log",
+        "seconds": 0.05,
+        "redactions": 0,
+        "name": "byte-compile"
+      },
+      {
+        "argv": [
+          "python3.11",
+          "harness.py",
+          "--help"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "log": ".harness/tasks/selfhost-v011/runs/6edda842b7e8/gate-2.log",
+        "seconds": 0.05,
+        "redactions": 0,
+        "name": "cli-help"
+      }
+    ],
+    "redactions": 0
+  },
+  "depends_on": [],
+  "priority": "normal",
+  "tags": [
+    "self-hosting"
+  ],
+  "workflow": {
+    "id": "bugfix",
+    "version": 1
+  },
+  "updated_at": "2026-12-19T23:32:05.150898+00:00",
+  "owner": "ai-harness-self",
+  "claimed_at": "2026-12-19T23:29:38.594043+00:00",
+  "last_progress_at": "2026-12-19T23:30:29.101481+00:00",
+  "last_progress_by": "ai-harness-self",
+  "last_progress_summary": "自举验证修复完成，两条 doctor 误报消除；独立复核通过，准备跑 self gates",
+  "next_steps": [
+    "运行 check selfhost-v011",
+    "人工验收 finish"
+  ],
+  "blockers": [],
+  "last_handoff": ".harness/tasks/selfhost-v011/handoffs/H-0001.md"
+}

@@ -1,0 +1,34 @@
+# 关键设计决策（ADR 摘要）
+
+状态：生效中，除特别标注外。每次重大取舍都应先更新这里，再改代码/文档。
+
+| 编号 | 决策 | 原因 / 后果 |
+|---|---|---|
+| D-001 | **加法优先，旧路径与数据语义不变** | 存量项目已经在用 `tasks/<id>/task.json`、`roles/*.md`、`workflows/*.md`、`tasks/<id>/runs/`、`subtasks/<id>/{handoff,result}.md` 等；规划初稿中移动 `runs`/新增 `subtask.json` 的提议被废弃。任何新能力只能新加文件/字段。 |
+| D-002 | **`task.json` 是唯一的任务状态源** | `tasks/index.json`、`progress.auto.json`、`analysis` 均为派生文件，可重建。不要手写索引。 |
+| D-003 | **证据先于自述：`check` + fingerprint** | 每个 gate 真实子进程运行，stdout/stderr 落入 run 目录；`check.json` 记录 exit_code/timed_out/seconds/fingerprint。`finish` 校验 fingerprint 仍有效。通过机械检查也不等于业务验收。 |
+| D-004 | **项目分析是可重算的派生事实，不是猜测** | `analyze` 只读、不安装依赖、不执行项目命令。每个事实带 source/confidence；无测试/无 git/未实测列为 gaps，不把候选 gate 说成已验证。 |
+| D-005 | **记忆与事实分离** | `analysis` 是项目事实/可重算；`memory` 是带证据的决策/教训，可替代（supersede）而不删除；新添默认 candidate，批准后才 active。search 默认只搜 active。 |
+| D-006 | **当前不内置 skill / MCP**（v0.7 起） | 用户要求。v0.4–v0.6 的 `.opencode/skills/harness-*`、`.opencode/opencode.jsonc`、`.harness/skills|mcp/index.json`、`mcp_server.py` 已移除。v0.3 原有 OpenCode commands/agents 与 Codex 任务入口保留。未来若恢复，只能是显式 opt-in 的新设计。 |
+| D-007 | **自动任务进度是投影，不是证据** | `progress.auto.json` 随 `save_task` 自动更新，`state`/`next_actions` 是启发式。它不改变 validation status、不参与 `evidence_fingerprint`；`task progress` 按当前代码实时计算 `check_is_current`。 |
+| D-008 | **日志分两层，路径不搬** | task 内 `runs/<run-id>/` 保留原始证据；`.harness/logs/events.jsonl` append-only 跨任务事件只存元数据。两者都不是 task.json 状态源；不移动到 `logs/runs/`。 |
+| D-009 | **自动脱敏默认开启；脱敏不是绝对安全** | v0.6 写入时替换常见密码/token/private key/URL 密码/JWT/Bearer；`logs sanitize` 不留原文明文备份，防止二次泄漏。正则不是证明，仍要人工确认。 |
+| D-010 | **日志轮转不删除状态与证据索引** | v0.9 `logs archive` 仅压缩旧 run 的日志（保留 `check.json` 和 `archived.json` 桩）。保护 `last_check.id` 与最近 `keep_latest_runs` 个 run；events 超阈值 gzip 轮转。默认不删除归档（`logs prune` 尚未实现）。 |
+| D-011 | **更新调用新源的 upgrade，不创造第二套 installer** | `/harness-update` → source `harness.py upgrade --dry-run` 预检 → 正式 upgrade；更新前后对 protected snapshot（tasks/memory/notes/events/project 人工区）比较必须一致。不自动 replace-modified/合并冲突；成功才写 source/last_update。 |
+| D-012 | **固定更新槽位，项目数据不碰** | `.harness/run.py`、`.harness/manifest.json`、`.harness/update.json`、`harness-update` 入口、runtime 的 update.py 是更新契约。`.harness/update.json` 是项目持久数据，不覆盖。受保护数据详见 v0.10 文档。 |
+| D-013 | **测试框架暂缓** | 用户明确尚未设计。demo 没有 test 脚本是已知 gap；doctor 如实提示，但不用它阻塞；`check` 只跑已配置 gates。 |
+| D-014 | **标准库运行时，不代替用户调模型** | 无第三方 Python 依赖、无 API Key 必需；harness 不自行调用付费模型。原生 subagent/外部调度需要宿主能力，当前 `task delegate` 仅产出 handoff，不自动启动进程。 |
+| D-015 | **失败不隐藏** | 冲突时停止并备份；gate 失败保留证据；日志写失败不让操作失败；更新失败留下 backup_id/rollback_hint；未执行/未验证必须明确说明。 |
+| D-016 | **文件按归属分层，不把所有安装文件当一类** | `tier: core` 的 runtime 可替换；`default` 是可升级的只读默认、改过仍冲突；`custom` 用户所有、只增不删；`derived` 每次从源重算。这给后续角色/工作流能力新增留出稳定边界。 |
+| D-017 | **自定义用单独目录和显式覆盖** | `.harness/custom/{roles,workflows}/*.json`；与内置同名必须 `"overrides": "<id>"`，没有标记就是冲突。默认文件路径为了兼容不搬家。 |
+| D-018 | **step 的 uses 是声明，不是执行器** | step 支持结构化 `{id,title,description,roles,uses}`；引用 type 是开放命名空间（skill/mcp/doc/…）。Harness 只校验形状，不声称已调起 skill/MCP；执行由宿主授权。 |
+| D-019 | **升级前先做定义 catalog 检查** | 无效 JSON、ID 冲突、未知角色在写任何文件前报出；升级后重建合并后的 index。自定义文件与 protected data 均不可被升级改动。 |
+
+## 一直重申的边界
+
+- 不是完整的 workflow 调度器：`loop` 有界；`task delegate` 不会自动拉起 subagent。
+- 不是跨机器锁：`owner` 只是协作约定。
+- 不是语义记忆：`memory search` 是标准库关键词匹配，没有 embedding。
+- 不是“绝对安全”：日志脱敏是正则安全网；不要提交 `.env`/密钥/私有客户数据。
+- 不包含 repo-wiki / 扩展执行引擎；`extensions/`、`wiki/` 目前是骨架/预留。
+- 不把 `progress.auto.json`、`analysis` 或 memory 当作业务验收的充分证据。
