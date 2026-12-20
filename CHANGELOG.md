@@ -10,7 +10,7 @@
 - loop 只回灌失败 gate 的日志尾部（每个最多 2000 字符，总预算 6000），完整日志仍在 runs 下。
 - 可读的自动命名：任务为 `<YYYYMMDD>-<workflow>-<slug>-<4hex>`，run 为 `<3位序号>-<UTC时间>-check-<4hex>`，subtask 为 `<2位序号>-<role>-<slug>-<4hex>`；显式/旧 ID 兼容。
 - 日志归档不再生成 `.tar.gz` / `.gz` / `.zip`：旧 run 日志原样复制到 `.harness/logs/archive/<task>/<run-id>/`，events 轮转成普通 `.jsonl`；retention 使用 `archive_after_days`。
-- 新增 `tests/test_v11_naming.py`、`tests/test_v12_context.py` 等测试，全量 93 tests 通过；OpenCode 三场景 demo 验证见 [v1.2-demo-validation.md](docs/v1.2-demo-validation.md)。
+- 新增 `tests/test_v11_naming.py`、`tests/test_v12_context.py` 等测试，全量 93 tests 通过；OpenCode 三场景 demo 验证见 [v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
 - 新增显式 `--allow-downgrade`：默认仍拒绝降级；当前发布线重置为 1.0.1 时可在确认后备份并同步受管文件。
 
 ## 1.0.0 — 2026-12-20（正式版）
@@ -45,7 +45,7 @@
 - 保留规则：保护 `last_check.id`、最新/`keep_latest_runs` 内 run；支持 `compress_after_days / keep_days / max_runs_per_task / max_total_mb / max_events_mb / enabled / archive_dir` 配置。
 - `events.jsonl` 超过大小阈值自动 gzip 轮转；`check` 结束自动尝试归档，幂等且不改变 check 结果。
 - `logs summary` 增加 `archived_run_count`；`logs show` 返回 `archived` 桩与 `archived_files`。
-- 新增 7 个归档测试（总 74）；设计文档更新为已实现版 `docs/v0.9-log-rotation.md`。
+- 新增 7 个归档测试（总 74）；设计文档更新为已实现版 `development/releases/v0.9-log-rotation.md`。
 
 ## 0.8.0 — 2026-12-19（本地预览）
 

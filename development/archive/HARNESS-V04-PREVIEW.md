@@ -35,7 +35,7 @@
 - 任务索引：`.harness/tasks/index.json`
 - 角色/流程元数据：`.harness/roles/index.json`、`.harness/workflows/index.json`
 - 内置 skill/MCP 索引：`.harness/skills/index.json`、`.harness/mcp/index.json`
-- 设计说明与使用：`ai-harness-kit/docs/v0.4-preview.md`
+- 设计说明与使用：`ai-harness-kit/development/releases/v0.4-preview.md`
 
 ## 主要新能力（已实现）
 

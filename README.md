@@ -4,6 +4,15 @@
 
 当前版本 **1.0.1（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
 
+
+## 目录边界
+
+- `harnesskit/`、`harness.py`、`install.sh`、`pyproject.toml`：用户安装和运行 Harness 的代码。
+- `docs/`：只放用户使用说明。
+- `development/`：只放 Harness 维护者自用的开发记录、验证、报告和历史归档，不安装到业务项目。
+- `standards/`：供用户项目引用的规范包。
+- `.harness/`：本仓库自身运行 Harness 的状态。
+
 ## 1.0.1 正式版
 
 本版整合 v1.0.0 之后的改动（开发阶段曾用 1.1.0 / 1.2.0 编号）：
@@ -13,10 +22,10 @@
 - `task reclassify` 支持任务范围扩大后切换 workflow；loop 仅回灌失败 gate 的日志尾部（总量 6000 字符预算）；
 - 新任务/运行/子任务使用可读目录名（中文 slug 保留），旧 ID 与显式 `--id` 兼容；
 - 日志归档改为纯文本目录与 `.jsonl` 轮转，不生成 zip / gzip / tar；
-- 93 个自动化测试通过；三场景 demo 验证见 [docs/v1.2-demo-validation.md](docs/v1.2-demo-validation.md)。
+- 93 个自动化测试通过；三场景 demo 验证见 [development/validation/v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
 
-设计说明见 [docs/v1.0.1.md](docs/v1.0.1.md)；开发阶段的细化记录保留在
-[docs/v1.1.0.md](docs/v1.1.0.md)、[docs/v1.2.0.md](docs/v1.2.0.md)。
+设计说明见 [development/releases/v1.0.1.md](development/releases/v1.0.1.md)；开发阶段的细化记录保留在
+[development/releases/v1.1.0.md](development/releases/v1.1.0.md)、[development/releases/v1.2.0.md](development/releases/v1.2.0.md)。
 
 ## 1.0.0 正式版
 
@@ -24,7 +33,7 @@
 - 保留 v0.11.0 的文件格式与命令语义；文件归属分层（core/default/custom）与自定义角色/工作流为后续扩展入口。
 - 84 个自动化测试通过；包含 demo 场景验证与 ai-harness-kit 自举验证。
 - 工程目录、分发包名与 CLI 均为 `ai-harness-kit`；`ai-harness` 保留为兼容别名。
-- 详细发布说明见 [docs/v1.0.0.md](docs/v1.0.0.md)。
+- 详细发布说明见 [development/releases/v1.0.0.md](development/releases/v1.0.0.md)。
 
 ## 0.11.0 本地预览：文件归属层与自定义角色/工作流
 
@@ -35,10 +44,10 @@
 - 升级先校验自定义定义、比较旧/新默认清单与 ID 冲突；core 文件被本地改过时会备份后还原并报告 `core_files_restored`。自定义文件永不删除。
 - `doctor` 新增 `definitions` 摘要；`customization` 统计会出现在 install/upgrade/update 结果中。
 
-详见 [docs/v0.11-update-layers.md](docs/v0.11-update-layers.md)。
+详见 [development/releases/v0.11-update-layers.md](development/releases/v0.11-update-layers.md)。
 
-在 demo 上的需求开发、更新冲突和 core drift 验证见 [docs/v0.11-demo-validation.md](docs/v0.11-demo-validation.md)。
-自举验证（用本仓库自己的 Harness 管理自身升级、bugfix、gates 与验收）见 [docs/v0.11-selfhost-validation.md](docs/v0.11-selfhost-validation.md)。
+在 demo 上的需求开发、更新冲突和 core drift 验证见 [development/validation/v0.11-demo-validation.md](development/validation/v0.11-demo-validation.md)。
+自举验证（用本仓库自己的 Harness 管理自身升级、bugfix、gates 与验收）见 [development/validation/v0.11-selfhost-validation.md](development/validation/v0.11-selfhost-validation.md)。
 
 ## 0.10.0 本地预览：/harness-update 安全更新入口
 
@@ -49,7 +58,7 @@
 - 不自动 `--replace-modified`，不自动合并冲突；成功后才记住 source。
 - v0.10 仅支持本地 source checkout；远程 git/自动下载留后续。
 
-详见 [docs/v0.10-harness-update.md](docs/v0.10-harness-update.md)。
+详见 [development/releases/v0.10-harness-update.md](development/releases/v0.10-harness-update.md)。
 
 ## 0.9.0 本地预览：日志轮转/归档（v1.0.1 起纯文本）
 
@@ -67,7 +76,7 @@
 - 任务创建/claim/checkpoint/handoff/delegate/collect/accept/check/loop/finish 及 upgrade 都会刷新自动进度；对老任务也生效。
 - 自动进度是 `task.json` 的投影，不是验证证据；`progress.auto.json` 不参与 `evidence_fingerprint`。
 - 它是“任务状态变化时刷新”的；若只改源码没触发任何 task 命令，文件 `as_of` 会保留上次时间。要看实时真伪，使用 `task progress`（会比对当前指纹）。
-- 日志轮转在 v0.9.0 实现，见 [docs/v0.9-log-rotation.md](docs/v0.9-log-rotation.md)。
+- 日志轮转在 v0.9.0 实现，见 [development/releases/v0.9-log-rotation.md](development/releases/v0.9-log-rotation.md)。
 
 ## 0.7.0 本地预览：先不内置 skill / MCP
 
@@ -85,7 +94,7 @@
 - 新增 `logs summary / show / audit / sanitize`：一条命令看最近检查；旧日志可 `logs sanitize`，升级安装时也会自动脱敏旧 run 日志（不带明文备份）。
 - `doctor` 新增 `logs` 审计统计与疑似敏感值 warning；MCP 新增只读 `harness_logs_summary`。
 - 新增 `.harness/.gitignore` 默认忽略 `backups/` 和 `.lock/`（避免把未脱敏的本地快照提交）。
-- 脱敏是**尽力而为的安全网**，不是绝对保证；使用教程见 [docs/v0.6-logs.md](docs/v0.6-logs.md)。
+- 脱敏是**尽力而为的安全网**，不是绝对保证；使用教程见 [development/releases/v0.6-logs.md](development/releases/v0.6-logs.md)。
 
 ## 0.5.0 本地预览：可用的项目记忆 + 跨人交接
 
@@ -97,7 +106,7 @@
 - `progress.json`/`handoffs/` 不计入 `evidence_fingerprint`；checkpoint 不会让已有 check 证据失效，也不会伪装成 `checks_passed`。
 - 没有 embedding/语义搜索：当前 `memory search` 是标准库关键词匹配（title/tag/path/body）。
 
-详见 [docs/v0.5-memory.md](docs/v0.5-memory.md)。
+详见 [development/releases/v0.5-memory.md](development/releases/v0.5-memory.md)。
 
 ## 0.4.0 本地预览：项目感知 Harness 壳（全部为加法）
 
@@ -115,7 +124,7 @@
   `.opencode/opencode.jsonc`，注册内置 `harness` 本地 stdio MCP server（`run.py mcp-server`，只读工具）。
 - 不会移动现有 `tasks/<id>/runs`；`logs/events.jsonl` 只追加跨任务事件。
 
-详见 [docs/v0.4-preview.md](docs/v0.4-preview.md)。
+详见 [development/releases/v0.4-preview.md](development/releases/v0.4-preview.md)。
 
 ## 1. 给存量项目快速建立能力
 
@@ -321,13 +330,13 @@ AGENTS.md / CLAUDE.md             按需追加的工具入口
 
 ## 开发资料与迭代
 
-- [开发日志索引](docs/development/README.md)
-- [开发历史 HISTORY](docs/development/HISTORY.md)
-- [关键设计决策 DECISIONS](docs/development/DECISIONS.md)
-- [待办 TODO](docs/development/TODO.md)
-- [原始设计资料归档](docs/development/archive/README.md)
+- [开发日志索引](development/README.md)
+- [开发历史 HISTORY](development/HISTORY.md)
+- [关键设计决策 DECISIONS](development/DECISIONS.md)
+- [待办 TODO](development/TODO.md)
+- [原始设计资料归档](development/archive/README.md)
 - [企业级规范包](standards/enterprise-harness/INDEX.md)（导入的参考规范，尚未接入自动上下文策略）
-- [HTML 工程报告](docs/report/harness-report.html)
+- [HTML 工程报告](development/report/harness-report.html)
 
 ## 本仓库验证
 
@@ -337,4 +346,4 @@ python3 -m unittest discover -s tests -v
 python3 harness.py --help
 ```
 
-CI 配置了 Linux、macOS、Windows × Python 3.10/3.12/3.13 的矩阵；本地验证结果不能替代尚未运行的 CI。实现架构和边界见 [工程设计](docs/design.md)，适配依据见 [官方资料](docs/adapters.md)。
+CI 配置了 Linux、macOS、Windows × Python 3.10/3.12/3.13 的矩阵；本地验证结果不能替代尚未运行的 CI。实现架构和边界见 [工程设计](development/design.md)，适配依据见 [官方资料](development/adapters.md)。

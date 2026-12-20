@@ -80,6 +80,6 @@
 - [HISTORY.md](HISTORY.md)、[DECISIONS.md](DECISIONS.md)
 - [HARNESS-AUDIT-v07.md](archive/HARNESS-AUDIT-v07.md)（审计发现）
 - [HARNESS-LOGGING-DESIGN.md](archive/HARNESS-LOGGING-DESIGN.md)、
-  [v0.9-log-rotation.md](../v0.9-log-rotation.md)
-- [v0.10-harness-update.md](../v0.10-harness-update.md)
-- [v0.11-update-layers.md](../v0.11-update-layers.md)
+  [v0.9-log-rotation.md](releases/v0.9-log-rotation.md)
+- [v0.10-harness-update.md](releases/v0.10-harness-update.md)
+- [v0.11-update-layers.md](releases/v0.11-update-layers.md)

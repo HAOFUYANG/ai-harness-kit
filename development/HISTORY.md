@@ -54,7 +54,7 @@
 - 当时还实现了 6 个内置 skill 和内置 MCP（**v0.7 按用户要求移除**）。
 - 修复一版 `project.md` 的“自动摘要不更新”问题，后由 v0.7/v0.8 完善（见后）。
 
-验证：测试从原 v0.3.1 基线增至 52，`docs/v0.4-preview.md` 记录。
+验证：测试从原 v0.3.1 基线增至 52，`development/releases/v0.4-preview.md` 记录。
 
 ## 4. v0.5：记忆与跨人交接
 
@@ -149,7 +149,7 @@
 - 第一版仅支持本地 source checkout；远程 Git URL/自动下载未实现。
 - 更新后因 AGENTS/prompt 等文件变化，旧 check 指纹会过期；demo 在升级后重跑 check 恢复 `ready_to_finish`。
 
-验证：79 测试。`docs/v0.10-harness-update.md` 有完整说明。
+验证：79 测试。`development/releases/v0.10-harness-update.md` 有完整说明。
 
 ## 10. v0.11：文件归属层与自定义定义
 
@@ -165,8 +165,8 @@
   自定义工作流用 `task new <id>`，自定义角色用 `task delegate <id>`。
 - `doctor` 增加 definitions 摘要与 warning；有无效 JSON / 重名 / 未知角色时 install 在写入前停止。
 - 测试：新增 4 个 v0.11 测试 + 1 个自举回归测试，全套 84 通过。
-- demo 场景验证：自定义角色/流程 + 页面小需求端到端交付 + 更新冲突/core drift 预检，见 [v0.11-demo-validation.md](../v0.11-demo-validation.md)。
-- 自举验证：`.harness` 0.3.1 → 0.11.0，自配 unit-tests/byte-compile/cli-help gates；在 `selfhost-v011` bugfix 任务里修复 doctor 的 `no-gates` / `missing-test` 误报；4 个新 v0.11 测试 + 1 个自举回归测试，全套 84 通过。见 [v0.11-selfhost-validation.md](../v0.11-selfhost-validation.md)。
+- demo 场景验证：自定义角色/流程 + 页面小需求端到端交付 + 更新冲突/core drift 预检，见 [v0.11-demo-validation.md](validation/v0.11-demo-validation.md)。
+- 自举验证：`.harness` 0.3.1 → 0.11.0，自配 unit-tests/byte-compile/cli-help gates；在 `selfhost-v011` bugfix 任务里修复 doctor 的 `no-gates` / `missing-test` 误报；4 个新 v0.11 测试 + 1 个自举回归测试，全套 84 通过。见 [v0.11-selfhost-validation.md](validation/v0.11-selfhost-validation.md)。
 
 ## 11. v1.0.0：正式版
 
@@ -200,7 +200,7 @@
 - `finish` 现在校验 required_evidence 和 complex 的独立 review 子任务；`task evidence` 记录来源证据；
   `task reclassify` 允许 quick 扩大后切换 complex；loop 只回灌失败 gate 尾部（2k/gate、总 6k）。
 - 新测试 `tests/test_v12_context.py`；全量 93 tests 通过。
-- demo 三场景（quick 刷新按钮、bugfix 排行取消筛选、complex URL 状态同步）由 OpenCode 完成并验收，见 [v1.2-demo-validation.md](../v1.2-demo-validation.md)。
+- demo 三场景（quick 刷新按钮、bugfix 排行取消筛选、complex URL 状态同步）由 OpenCode 完成并验收，见 [v1.2-demo-validation.md](validation/v1.2-demo-validation.md)。
 
 ## 15. 本轮“开发日志整合”
 

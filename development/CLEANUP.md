@@ -5,7 +5,7 @@
 
 ## 迁移
 
-根目录下的开发设计/分析/审计/demo 引导文档已迁入 `ai-harness-kit/docs/development/archive/`，
+根目录下的开发设计/分析/审计/demo 引导文档已迁入 `ai-harness-kit/development/archive/`，
 原文保留；整合后的可读索引/历史/决策/待办由上一级目录的 `README.md`、`HISTORY.md`、
 `DECISIONS.md`、`TODO.md` 提供。
 
