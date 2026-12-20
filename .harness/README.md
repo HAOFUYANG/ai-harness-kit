@@ -19,8 +19,6 @@
 | `memory/` | 跨任务的经验与决策，`inbox` 是待审候选 |
 | `logs/events.jsonl` | 跨任务 append-only 事件账本 |
 | `logs/README.md` | 日志说明（现有 run 日志仍在 tasks/<id>/runs） |
-| `extensions/` | 可选扩展，如 repo-wiki 的落点（后续） |
-| `wiki/` | repo-wiki 等生成知识（可选，独立于 analysis） |
 | `runtime/harnesskit/` | 随项目携带的 stdlib runtime |
 | `backups/`, `.lock/` | 安装/升级备份与运行期锁 |
 

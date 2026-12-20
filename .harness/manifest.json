@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kit_version": "1.0.1",
   "installed_at": "2026-10-18T00:20:54.915852+00:00",
-  "updated_at": "2026-12-20T12:07:16.740409+00:00",
+  "updated_at": "2026-12-20T12:11:41.637723+00:00",
   "tools": [
     "claude",
     "codex",
@@ -272,7 +272,7 @@
     },
     ".harness/runtime/harnesskit/content.py": {
       "kind": "file",
-      "sha256": "12dcc3013c24818a374dfd4e75203d26cb5a69c07aeda0ee38bf122113d8f57e",
+      "sha256": "86fe64fbd6d7accd6adf94092bc08d17defbca0d209354f00075972e9ad7e347",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/definitions.py": {
@@ -287,7 +287,7 @@
     },
     ".harness/runtime/harnesskit/install.py": {
       "kind": "file",
-      "sha256": "0f6cc57d7f3da09fd20c78dfc05cf0feee2885d2a03bc897e1153e0e21f62436",
+      "sha256": "c867e657e92ce75b79cb97137743d2040b8254b356e36fdc36af3588c2e430da",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/logs.py": {

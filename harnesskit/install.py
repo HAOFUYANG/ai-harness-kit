@@ -264,7 +264,8 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     # are added around the v0.3 core.
     from .analysis import analyze_files, build_analysis
     from .content import (
-        HARNESS_README, HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256, HARNESS_README_V010_SHA256, LOGS_README,
+        HARNESS_README, HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256,
+        HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256, LOGS_README,
         LOGS_README_V05_SHA256, MEMORY_README, MEMORY_README_V04_SHA256,
     )
     from .scaffold import registry_files, skeleton_files
@@ -317,7 +318,10 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
         changes[".harness/logs/README.md"] = LOGS_README.encode()
     legacy_harness_readme = read_bytes(root, ".harness/README.md")
     if (legacy_harness_readme is not None
-            and digest(legacy_harness_readme) in {HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256, HARNESS_README_V010_SHA256}
+            and digest(legacy_harness_readme) in {
+                HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256,
+                HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256,
+            }
             and legacy_harness_readme != HARNESS_README.encode()):
         changes[".harness/README.md"] = HARNESS_README.encode()
     for name, payload in registry_files(root, tools).items():
