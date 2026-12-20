@@ -326,6 +326,7 @@ AGENTS.md / CLAUDE.md             按需追加的工具入口
 - [关键设计决策 DECISIONS](docs/development/DECISIONS.md)
 - [待办 TODO](docs/development/TODO.md)
 - [原始设计资料归档](docs/development/archive/README.md)
+- [企业级规范包](standards/enterprise-harness/INDEX.md)（导入的参考规范，尚未接入自动上下文策略）
 - [HTML 工程报告](docs/report/harness-report.html)
 
 ## 本仓库验证

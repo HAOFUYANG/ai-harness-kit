@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "enterprise-harness",
+  "title": "企业级设计与开发规范",
+  "imported_at": "2026-12-20",
+  "source": {
+    "kind": "local snapshot",
+    "name": "asset-vault-master",
+    "path": "/Users/haofuyang/Downloads/asset-vault-master"
+  },
+  "source_file_count": 23,
+  "source_digest": "sha256:381229c8a64671f9df1e2b7a66b2414f9e24cd469a03450679ab59538caa8fe3",
+  "entry": "INDEX.md",
+  "rules_index": "design-rules/README.md",
+  "applicable_to": ["java17", "spring-boot", "mysql", "vue3", "ant-design-vue", "apaas"],
+  "notes": "Sources imported for review and future context_policy/task-context integration. Hooks and gates are reference copies and are not auto-registered."
+}

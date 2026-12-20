@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI APaaS Design — UI 设计规范 (Agent Reference)</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   DESIGN TOKENS — CSS 变量
+   生产项目: a-config-provider :theme (v4 CSS-in-JS) + variables.less + :root CSS 变量
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  /* 颜色 */
+  --color-primary:     #0053DB;
+  --color-primary-hover: #3C7DFF;
+  --color-primary-active: #0042AF;
+  --color-secondary:   #DBE2FD;
+  --color-success:     #52C41A;
+  --color-warning:     #FA8C16;
+  --color-danger:      #F24E4D;
+  --color-danger-deep: #CF1322;
+  --color-neutral:     #ADB2C2;
+
+  /* 文字 */
+  --text-primary:      #060E21;
+  --text-secondary:    #5E6986;
+  --text-placeholder:  #ADB2C2;
+  --text-disabled:     #ADB2C2;
+
+  /* 背景 */
+  --bg-l1:             #EDEEF6;
+  --bg-l2:             #EDEEF6;
+  --bg-l3:             #EDEEF6;
+  --bg-subtle-grey:    #F6F7FB;
+  --bg-subtle-grey-2:  #F9F8F8;
+  --bg-hover:          rgba(0, 0, 0, 0.04);
+  --bg-white:          #FFFFFF;
+
+  /* 边框 */
+  --border-color:      #E2E4EA;
+
+  /* 圆角 */
+  --radius-sm:         6px;
+  --radius-md:         8px;
+  --radius-lg:         12px;
+  --radius-card:       16px;
+
+  /* 间距 */
+  --spacing-3:         12px;
+  --spacing-4:         16px;
+  --spacing-5:         20px;
+  --spacing-6:         24px;
+
+  /* 字号 */
+  --text-xs:           11px;
+  --text-sm:           13px;
+  --text-base:         14px;
+  --text-lg:           16px;
+  --text-2xl:          20px;
+
+  /* 字体 */
+  --font-sans:         'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+  /* 阴影 */
+  --shadow-card:       0 2px 8px rgba(0, 40, 120, 0.07), 0 12px 40px rgba(0, 20, 80, 0.06);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   全局基础
+   ═══════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; padding: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-l3);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ═══════════════════════════════════════════════════════════════
+   文档排版
+   ═══════════════════════════════════════════════════════════════ */
+.spec-layout { display: flex; min-height: 100vh; background: var(--bg-l3); }
+.spec-sidebar {
+  width: 260px; flex-shrink: 0; background: #fff;
+  border-right: 1px solid var(--border-color);
+  position: fixed; top: 0; left: 0; bottom: 0;
+  overflow-y: auto; z-index: 100; padding: 24px 0;
+}
+.spec-sidebar__logo { padding: 0 24px 20px; border-bottom: 1px solid var(--border-color); margin-bottom: 8px; }
+.spec-sidebar__logo-title { font-size: 18px; font-weight: 700; color: var(--color-primary); margin: 0; }
+.spec-sidebar__logo-sub { font-size: 12px; color: var(--text-secondary); margin: 4px 0 0; }
+.spec-nav-group { margin-bottom: 4px; }
+.spec-nav-group__label { padding: 8px 24px 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-placeholder); }
+.spec-nav-item { display: block; padding: 6px 24px 6px 32px; font-size: 13px; color: var(--text-secondary); text-decoration: none; cursor: pointer; transition: color .15s, background-color .15s; }
+.spec-nav-item:hover { color: var(--color-primary); background: var(--bg-hover); }
+.spec-content { margin-left: 260px; flex: 1; padding: 32px 40px 80px; max-width: 1200px; }
+.spec-section { margin-bottom: 56px; scroll-margin-top: 24px; }
+.spec-section__title { font-size: 28px; font-weight: 700; color: var(--text-primary); margin: 0 0 8px; line-height: 1.2; }
+.spec-section__desc { font-size: 14px; color: var(--text-secondary); margin: 0 0 28px; line-height: 1.7; }
+.spec-subsection { margin-bottom: 40px; scroll-margin-top: 24px; }
+.spec-subsection__title { font-size: 20px; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
+.spec-subsection__desc { font-size: 14px; color: var(--text-secondary); margin: 8px 0 20px; line-height: 1.7; }
+.demo-box { border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 20px; }
+.demo-box__header { padding: 12px 20px; background: var(--bg-subtle-grey); border-bottom: 1px solid var(--border-color); font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.demo-box__body { padding: 24px; background: #fff; }
+.demo-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.demo-row:last-child { margin-bottom: 0; }
+.demo-label { font-size: 12px; color: var(--text-secondary); min-width: 120px; flex-shrink: 0; }
+.api-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+.api-table th { text-align: left; padding: 10px 16px; background: var(--bg-subtle-grey); border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.api-table td { padding: 10px 16px; border-bottom: 1px solid var(--border-color); color: var(--text-primary); vertical-align: top; }
+.api-table tr:last-child td { border-bottom: none; }
+.api-table code { font-family: 'SF Mono','Fira Code',monospace; background: var(--bg-subtle-grey); padding: 1px 6px; border-radius: 4px; font-size: 12px; color: var(--color-primary); }
+.api-table .tag-required { background: #fff1f0; color: #CF1322; font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: 600; }
+.api-table .tag-default-v { background: #e6f7ff; color: #0053DB; font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: 600; }
+.spec-code { font-family: 'SF Mono','Fira Code',monospace; background: var(--bg-subtle-grey); padding: 1px 6px; border-radius: 4px; font-size: 12px; color: #d63384; }
+.spec-code-block { background: var(--bg-subtle-grey); font-family: 'SF Mono','Fira Code',monospace; font-size: 12px; line-height: 1.8; white-space: pre; color: var(--text-primary); padding: 20px; border-radius: var(--radius-lg); border: 1px solid var(--border-color); overflow-x: auto; }
+.spec-alert { padding: 12px 16px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.6; margin: 12px 0; display: flex; align-items: flex-start; gap: 10px; }
+.spec-alert--info { background: #e6f7ff; border: 1px solid #91d5ff; color: #0969da; }
+.spec-alert--warn { background: #fff7e6; border: 1px solid #ffd591; color: #d46b08; }
+.spec-alert--danger { background: #fff1f0; border: 1px solid #ffa39e; color: #cf1322; }
+.spec-alert__icon { font-size: 16px; margin-top: 2px; flex-shrink: 0; }
+.color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.color-card { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color); }
+.color-card__swatch { height: 56px; }
+.color-card__info { padding: 8px 12px; font-size: 12px; background: #fff; }
+.color-card__name { font-weight: 600; color: var(--text-primary); }
+.color-card__hex { color: var(--text-secondary); font-family: monospace; }
+.color-card__var { color: var(--color-primary); font-family: monospace; font-size: 11px; }
+
+/* ═══════════════════════════════════════════════════════════════
+   BUTTON 组件模拟 — 完全复刻 AntD 定制后视觉
+   ═══════════════════════════════════════════════════════════════ */
+button { font-family: inherit; }
+.btn {
+  border: none; cursor: pointer; border-radius: var(--radius-sm);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: all 0.2s; font-weight: 500; gap: 6px; line-height: 1;
+}
+.btn:disabled { cursor: not-allowed; background: #F5F5F5 !important; color: var(--text-disabled) !important; border-color: var(--border-color) !important; }
+
+/* 尺寸 */
+.btn-lg  { height: 40px; font-size: 16px; padding: 0 20px; }
+.btn-md  { height: 32px; font-size: 14px; padding: 0 15px; }
+.btn-sm  { height: 24px; font-size: 12px; padding: 0 10px; }
+
+/* Primary */
+.btn-primary { background: var(--color-primary); color: #FFF; border: 1px solid var(--color-primary); }
+.btn-primary:hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+.btn-primary:active { background: var(--color-primary-active); border-color: var(--color-primary-active); }
+
+/* Default (Outline) */
+.btn-default { background: #FFF; border: 1px solid var(--border-color); color: var(--text-primary); }
+.btn-default:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+/* Link / Text */
+.btn-link { background: transparent; border: none; color: var(--color-primary); padding: 0 8px; height: auto; }
+.btn-link:hover { color: var(--color-primary-hover); }
+.btn-text { background: transparent; border: none; color: var(--color-primary); padding: 0 8px; height: auto; }
+.btn-text:hover { background: var(--color-secondary); }
+
+/* Danger */
+.btn-danger-outline { background: #FFF; border: 1px solid var(--color-danger); color: var(--color-danger); }
+.btn-danger-outline:hover { border-color: #FF7875; color: #FF7875; }
+.btn-danger-primary { background: var(--color-danger); border: 1px solid var(--color-danger); color: #FFF; }
+.btn-danger-primary:hover { background: #FF7875; border-color: #FF7875; }
+.btn-link-danger { background: transparent; border: none; color: var(--color-danger); padding: 0 8px; height: auto; }
+.btn-link-danger:hover { color: #FF7875; }
+
+/* Dashed */
+.btn-dashed { background: #FFF; border: 1px dashed var(--border-color); color: var(--text-secondary); }
+.btn-dashed:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+/* Loading */
+.btn-loading { pointer-events: none; opacity: 0.85; position: relative; padding-left: 28px; }
+.btn-loading::before {
+  content: ''; position: absolute; left: 10px; top: 50%; margin-top: -6px;
+  width: 12px; height: 12px; border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff; border-radius: 50%;
+  animation: btn-spin 0.6s linear infinite;
+}
+.btn-loading.btn-default::before,
+.btn-loading.btn-dashed::before,
+.btn-loading.btn-danger-outline::before { border-color: rgba(0,0,0,0.1); border-top-color: var(--color-primary); }
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+
+/* ═══════════════════════════════════════════════════════════════
+   TAG 组件模拟
+   ═══════════════════════════════════════════════════════════════ */
+.tag {
+  display: inline-flex; align-items: center; border-radius: 4px;
+  font-weight: 500; white-space: nowrap; line-height: 1;
+}
+.tag-md { height: 24px; font-size: 12px; padding: 0 8px; }
+.tag-sm { height: 20px; font-size: 11px; padding: 0 6px; }
+
+/* Pastel (浅色面状) */
+.tag-success-pastel { background: #f6ffed; border: 1px solid #b7eb8f; color: var(--color-success); }
+.tag-warning-pastel { background: #fff7e6; border: 1px solid #ffd591; color: var(--color-warning); }
+.tag-processing-pastel { background: #e6f7ff; border: 1px solid #91d5ff; color: var(--color-primary); }
+.tag-error-pastel { background: #fff1f0; border: 1px solid #ffa39e; color: var(--color-danger); }
+.tag-default-pastel { background: #FAFAFA; border: 1px solid var(--border-color); color: var(--text-secondary); }
+
+/* Solid (深色面状) */
+.tag-success-solid { background: var(--color-success); color: #FFF; border: 1px solid var(--color-success); }
+.tag-warning-solid { background: var(--color-warning); color: #FFF; border: 1px solid var(--color-warning); }
+.tag-processing-solid { background: var(--color-primary); color: #FFF; border: 1px solid var(--color-primary); }
+.tag-error-solid { background: var(--color-danger); color: #FFF; border: 1px solid var(--color-danger); }
+
+/* Outline (描边) */
+.tag-success-outline { background: #FFF; border: 1px solid var(--color-success); color: var(--color-success); }
+.tag-outline { background: #FFF; border: 1px solid var(--border-color); color: var(--text-secondary); }
+
+/* ═══════════════════════════════════════════════════════════════
+   INPUT / SELECT / DATEPICKER 组件模拟
+   ═══════════════════════════════════════════════════════════════ */
+.inp {
+  border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+  padding: 0 11px; font-family: inherit; color: var(--text-primary);
+  outline: none; transition: all 0.2s; background: #FFF;
+}
+.inp::placeholder { color: var(--text-placeholder); }
+.inp:hover { border-color: var(--color-primary); }
+.inp:focus { border-color: var(--color-primary); box-shadow: 0 0 0 2px rgba(0, 83, 219, 0.2); }
+.inp-lg  { height: 40px; font-size: 16px; }
+.inp-md  { height: 32px; font-size: 14px; }
+.inp-sm  { height: 24px; font-size: 12px; }
+.inp-error { border-color: var(--color-danger); }
+.inp-error:focus { box-shadow: 0 0 0 2px rgba(242, 78, 77, 0.2); }
+.inp:disabled { background: #F5F5F5; color: var(--text-disabled); cursor: not-allowed; border-color: var(--border-color); }
+.inp-search {
+  position: relative; display: inline-flex; align-items: center;
+}
+.inp-search input { padding-right: 32px; }
+.inp-search-icon {
+  position: absolute; right: 10px; color: var(--text-placeholder); font-size: 14px;
+  pointer-events: none;
+}
+
+/* Select 模拟 */
+.select {
+  border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+  padding: 0 28px 0 11px; font-family: inherit; color: var(--text-placeholder);
+  outline: none; transition: all 0.2s; background: #FFF;
+  appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23ADB2C2' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+}
+.select:hover { border-color: var(--color-primary); }
+.select:focus { border-color: var(--color-primary); box-shadow: 0 0 0 2px rgba(0, 83, 219, 0.2); color: var(--text-primary); }
+
+/* DatePicker 模拟 */
+.datepicker {
+  border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+  padding: 0 28px 0 11px; font-family: inherit; color: var(--text-placeholder);
+  outline: none; transition: all 0.2s; background: #FFF; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Crect x='1' y='3' width='12' height='10' rx='1' fill='none' stroke='%23ADB2C2' stroke-width='1.2'/%3E%3Cline x1='1' y1='6' x2='13' y2='6' stroke='%23ADB2C2' stroke-width='1.2'/%3E%3Cline x1='4' y1='1' x2='4' y2='4' stroke='%23ADB2C2' stroke-width='1.2' stroke-linecap='round'/%3E%3Cline x1='10' y1='1' x2='10' y2='4' stroke='%23ADB2C2' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+}
+.datepicker:hover { border-color: var(--color-primary); }
+.datepicker:focus { border-color: var(--color-primary); box-shadow: 0 0 0 2px rgba(0, 83, 219, 0.2); }
+
+/* ═══════════════════════════════════════════════════════════════
+   TABLE 组件模拟
+   ═══════════════════════════════════════════════════════════════ */
+.table-wrap { border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; }
+.table-wrap table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table-wrap th {
+  text-align: left; padding: 12px 16px; background: var(--bg-subtle-grey);
+  border-bottom: 1px solid var(--border-color); font-weight: 600; color: var(--text-secondary); font-size: 12px;
+}
+.table-wrap td { padding: 12px 16px; border-bottom: 1px solid var(--border-color); color: var(--text-primary); }
+.table-wrap tr:last-child td { border-bottom: none; }
+.table-wrap tr:hover td { background: rgba(0, 0, 0, 0.02); }
+
+/* ═══════════════════════════════════════════════════════════════
+   MODAL / POPOVER 组件模拟
+   ═══════════════════════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.45); display: flex; align-items: center;
+  justify-content: center; z-index: 1000;
+}
+.modal-box {
+  background: #FFF; border-radius: var(--radius-md); width: 520px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08), 0 3px 6px -4px rgba(0,0,0,0.12), 0 9px 28px 8px rgba(0,0,0,0.05);
+  overflow: hidden;
+}
+.modal-header { padding: 16px 24px; border-bottom: 1px solid var(--border-color); font-size: 16px; font-weight: 600; color: var(--text-primary); }
+.modal-body { padding: 24px; font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+.modal-footer { padding: 12px 24px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Popconfirm 模拟 */
+.popconfirm-box {
+  background: #FFF; border-radius: var(--radius-md); padding: 16px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08), 0 3px 6px -4px rgba(0,0,0,0.12), 0 9px 28px 8px rgba(0,0,0,0.05);
+  border: 1px solid var(--border-color); max-width: 320px;
+}
+.popconfirm-title { font-size: 14px; font-weight: 500; color: var(--text-primary); margin-bottom: 12px; }
+.popconfirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ═══════════════════════════════════════════════════════════════
+   LAYOUT 布局示意图
+   ═══════════════════════════════════════════════════════════════ */
+.layout-diagram { border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; background: #fff; }
+.layout-diagram__stage { display: flex; height: 400px; }
+.layout-diagram__l1 { width: 120px; flex-shrink: 0; background: var(--bg-l1); padding: 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+.layout-diagram__l2 { width: 160px; flex-shrink: 0; background: var(--bg-l2); padding: 16px 12px; display: flex; flex-direction: column; gap: 8px; border-left: 1px solid rgba(0,0,0,0.04); }
+.layout-diagram__l3 { flex: 1; background: var(--bg-l3); padding: 12px; display: flex; flex-direction: column; }
+.layout-diagram__mega-card { flex: 1; background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-card); border: 1px solid rgba(255,255,255,0.8); display: flex; flex-direction: column; overflow: hidden; }
+
+/* Mini Card（版本列表项） */
+.mini-card {
+  padding: 14px; border: 1px solid var(--border-color); border-radius: var(--radius-md);
+  cursor: pointer; transition: background-color .15s, border-color .15s; background: #fff;
+}
+.mini-card:hover:not(.mini-card--active) { background: #fafbfc; border-color: #c9ccd8; }
+.mini-card--active { background: #f0f5ff; border-color: rgba(0,83,219,0.22); box-shadow: inset 0 0 0 1px rgba(0,83,219,0.22); }
+
+/* Empty State */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-secondary); text-align: center; }
+.empty-state__icon { font-size: 48px; margin-bottom: 12px; color: #d9d9d9; }
+.empty-state__title { font-size: 20px; font-weight: 500; color: var(--text-primary); margin: 0 0 8px; }
+.empty-state__desc { margin: 0 0 24px; color: var(--text-secondary); font-size: 14px; }
+
+/* Toast message */
+.toast {
+  position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+  padding: 10px 20px; border-radius: var(--radius-sm); font-size: 14px;
+  display: flex; align-items: center; gap: 8px; z-index: 2000;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08), 0 3px 6px -4px rgba(0,0,0,0.12); transition: opacity .3s;
+}
+.toast-success { background: #f6ffed; border: 1px solid #b7eb8f; color: var(--color-success); }
+.toast-error { background: #fff1f0; border: 1px solid #ffa39e; color: var(--color-danger); }
+
+/* Skeleton */
+.skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 37%, #f0f0f0 63%); background-size: 400% 100%; animation: skeleton-loading 1.4s ease infinite; border-radius: 4px; }
+@keyframes skeleton-loading { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+</style>
+</head>
+<body>
+
+<div class="spec-layout">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <nav class="spec-sidebar">
+    <div class="spec-sidebar__logo">
+      <p class="spec-sidebar__logo-title">AI APaaS Design</p>
+      <p class="spec-sidebar__logo-sub">UI 规范 · Agent Reference</p>
+    </div>
+    <div class="spec-nav-group">
+      <div class="spec-nav-group__label">Harness 权威</div>
+      <a class="spec-nav-item" href="#harness-meta">加载顺序 / 条目索引</a>
+    </div>
+    <div class="spec-nav-group">
+      <div class="spec-nav-group__label">基础变量</div>
+      <a class="spec-nav-item" href="#tokens-colors">色彩体系</a>
+      <a class="spec-nav-item" href="#tokens-typo">排版与字体</a>
+      <a class="spec-nav-item" href="#tokens-spacing">间距与圆角</a>
+      <a class="spec-nav-item" href="#tokens-shadow">阴影</a>
+    </div>
+    <div class="spec-nav-group">
+      <div class="spec-nav-group__label">AntD 组件定制</div>
+      <a class="spec-nav-item" href="#comp-button">Button 按钮</a>
+      <a class="spec-nav-item" href="#comp-tag">Tag 标签</a>
+      <a class="spec-nav-item" href="#comp-input">Input / Select</a>
+      <a class="spec-nav-item" href="#comp-table">Table 表格</a>
+      <a class="spec-nav-item" href="#comp-modal">Modal / Popconfirm</a>
+    </div>
+    <div class="spec-nav-group">
+      <div class="spec-nav-group__label">布局与骨架</div>
+      <a class="spec-nav-item" href="#layout-3nav">三层导航骨架</a>
+      <a class="spec-nav-item" href="#layout-3nav" style="padding-left:48px;">— L3 内部结构</a>
+      <a class="spec-nav-item" href="#layout-3nav" style="padding-left:48px;">— page-header 规则</a>
+      <a class="spec-nav-item" href="#layout-3nav" style="padding-left:48px;">— page-content 模式</a>
+      <a class="spec-nav-item" href="#layout-megacard">Mega-Card 工作区</a>
+      <a class="spec-nav-item" href="#layout-split">双栏分栏模式</a>
+    </div>
+    <div class="spec-nav-group">
+      <div class="spec-nav-group__label">公共组件</div>
+      <a class="spec-nav-item" href="#pub-pageheader">PageHeader</a>
+      <a class="spec-nav-item" href="#pub-emptystate">EmptyState</a>
+      <a class="spec-nav-item" href="#pub-tablecard">TableCard</a>
+      <a class="spec-nav-item" href="#pub-versionlist">VersionListPanel</a>
+    </div>
+    <div class="spec-nav-group">
+      <div class="spec-nav-group__label">交互与域规范</div>
+      <a class="spec-nav-item" href="#interaction">交互体验底线</a>
+      <a class="spec-nav-item" href="#delivery-rules">交付计划域规范</a>
+    </div>
+  </nav>
+
+  <!-- ═══ CONTENT ═══ -->
+  <main class="spec-content">
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- 0. HARNESS META -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <section class="spec-section" id="harness-meta">
+      <h1 class="spec-section__title">0. Harness 挂接说明</h1>
+      <p class="spec-section__desc">
+        本文档为<strong>视觉 Token / 组件 Demo</strong>参考，须在浏览器中打开对齐样式。
+        Agent 编写前端前，硬性条目以同目录 Markdown 为准，禁止仅凭本 HTML 或通用 UI 实践实现。
+      </p>
+      <div class="spec-alert spec-alert--warn"><span class="spec-alert__icon">&#9888;</span><div>
+        <strong>加载顺序（强制）</strong><br>
+        1. <code class="spec-code">ui-design-standard.md</code>（UI-001~010，硬性必须/禁止）<br>
+        2. <code class="spec-code">ui-structure-reference.md</code>（L1/L2/L3、Split 细则）<br>
+        3. 本文 <code class="spec-code">ui-spec-agent-reference.html</code>（Token / AntD Demo）
+      </div></div>
+      <table class="api-table" style="margin-top:16px;">
+        <thead><tr><th>资产</th><th>路径（harness）</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>UI 标准条目</td><td><code>harness/context/design-rules/ui-design-standard.md</code></td><td>权威硬约束</td></tr>
+          <tr><td>页面结构细则</td><td><code>harness/context/design-rules/ui-structure-reference.md</code></td><td>布局与 Split</td></tr>
+          <tr><td>本文</td><td><code>harness/context/design-rules/ui-spec-agent-reference.html</code></td><td>视觉对齐</td></tr>
+          <tr><td>总纲</td><td><code>CLAUDE.md</code></td><td>铁律与执行协议</td></tr>
+        </tbody>
+      </table>
+      <div class="spec-alert spec-alert--info" style="margin-top:12px;"><span class="spec-alert__icon">&#9432;</span><div>
+        <strong>一致性说明</strong>：L1 宽度以「展开 160px / 折叠 80px」为准；Split 左栏正式基线为白底扁平列表（M 线框精致平衡），禁止回退为悬浮小卡片组（封面/富媒体场景除外）。page-header 正式基线为白底轻页头（见 UI-004 / 结构细则）。
+      </div></div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- 1. DESIGN TOKENS -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <section class="spec-section" id="tokens-colors">
+      <h1 class="spec-section__title">1. 全局设计变量 (Design Tokens)</h1>
+      <p class="spec-section__desc">
+        生产项目通过 <code class="spec-code">a-config-provider :theme</code> (v4 CSS-in-JS) 覆盖主题。
+        Less 变量定义在 <code class="spec-code">src/styles/variables.less</code>，同时通过 <code class="spec-code">:root</code> CSS 变量注入到全局。
+      </p>
+
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">1.1 色彩体系</h2>
+        <div class="demo-box">
+          <div class="demo-box__header">v4 ConfigProvider 主题覆盖代码（生产代码参考）</div>
+          <div class="demo-box__body">
+            <div class="spec-code-block">const themeConfig = {
+  token: {
+    colorPrimary:    '#0053DB',
+    colorSuccess:    '#52C41A',
+    colorWarning:    '#FA8C16',
+    colorError:      '#F24E4D',
+    colorText:       '#060E21',
+    colorTextSecondary: '#5E6986',
+    colorTextPlaceholder: '#ADB2C2',
+    colorBorder:     '#E2E4EA',
+    colorBgContainer:'#FFFFFF',
+    colorBgLayout:   '#EDEEF6',
+    borderRadius:    6,
+    fontFamily:      "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+  },
+};</div>
+          </div>
+        </div>
+
+        <h3 style="font-size:15px;font-weight:600;margin:0 0 12px;">品牌色</h3>
+        <div class="color-grid" style="margin-bottom:24px;">
+          <div class="color-card"><div class="color-card__swatch" style="background:#0053DB"></div><div class="color-card__info"><div class="color-card__name">Primary</div><div class="color-card__hex">#0053DB</div><div class="color-card__var">--color-primary</div></div></div>
+          <div class="color-card"><div class="color-card__swatch" style="background:#3C7DFF"></div><div class="color-card__info"><div class="color-card__name">Primary Hover</div><div class="color-card__hex">#3C7DFF</div><div class="color-card__var">--color-primary-hover</div></div></div>
+          <div class="color-card"><div class="color-card__swatch" style="background:#0042AF"></div><div class="color-card__info"><div class="color-card__name">Primary Active</div><div class="color-card__hex">#0042AF</div><div class="color-card__var">--color-primary-active</div></div></div>
+          <div class="color-card"><div class="color-card__swatch" style="background:#DBE2FD"></div><div class="color-card__info"><div class="color-card__name">Secondary</div><div class="color-card__hex">#DBE2FD</div><div class="color-card__var">--color-secondary</div></div></div>
+        </div>
+
+        <h3 style="font-size:15px;font-weight:600;margin:0 0 12px;">语义色</h3>
+        <div class="demo-box">
+          <div class="demo-box__body">
+            <div class="demo-row"><span class="demo-label">Success</span><span class="tag tag-md tag-success-pastel">已通过</span><span style="font-size:12px;color:var(--text-secondary);">#52C41A</span></div>
+            <div class="demo-row"><span class="demo-label">Warning</span><span class="tag tag-md tag-warning-pastel">待审核</span><span style="font-size:12px;color:var(--text-secondary);">#FA8C16</span></div>
+            <div class="demo-row"><span class="demo-label">Error</span><span class="tag tag-md tag-error-pastel">异常</span><span style="font-size:12px;color:var(--text-secondary);">#F24E4D / #CF1322</span></div>
+            <div class="demo-row"><span class="demo-label">Processing</span><span class="tag tag-md tag-processing-pastel">进行中</span><span style="font-size:12px;color:var(--text-secondary);">#0053DB</span></div>
+          </div>
+        </div>
+
+        <h3 style="font-size:15px;font-weight:600;margin:0 0 12px;">中性灰阶</h3>
+        <div class="color-grid">
+          <div class="color-card"><div class="color-card__swatch" style="background:#060E21"></div><div class="color-card__info"><div class="color-card__name">Text Primary</div><div class="color-card__hex">#060E21</div><div class="color-card__var">--text-primary</div></div></div>
+          <div class="color-card"><div class="color-card__swatch" style="background:#5E6986"></div><div class="color-card__info"><div class="color-card__name">Text Secondary</div><div class="color-card__hex">#5E6986</div><div class="color-card__var">--text-secondary</div></div></div>
+          <div class="color-card"><div class="color-card__swatch" style="background:#ADB2C2"></div><div class="color-card__info"><div class="color-card__name">Placeholder / Disabled</div><div class="color-card__hex">#ADB2C2</div><div class="color-card__var">--text-placeholder</div></div></div>
+          <div class="color-card"><div class="color-card__swatch" style="background:#E2E4EA"></div><div class="color-card__info"><div class="color-card__name">Border</div><div class="color-card__hex">#E2E4EA</div><div class="color-card__var">--border-color</div></div></div>
+          <div class="color-card"><div class="color-card__swatch" style="background:#EDEEF6"></div><div class="color-card__info"><div class="color-card__name">Layout Background</div><div class="color-card__hex">#EDEEF6</div><div class="color-card__var">--bg-l1 / --bg-l2 / --bg-l3</div></div></div>
+          <div class="color-card"><div class="color-card__swatch" style="background:#F9F8F8"></div><div class="color-card__info"><div class="color-card__name">Workspace Grey</div><div class="color-card__hex">#F9F8F8</div><div class="color-card__var">--bg-subtle-grey-2</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" id="tokens-typo">
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">1.2 排版</h2>
+        <div class="demo-box">
+          <div class="demo-box__body">
+            <div class="demo-row"><span class="demo-label">字体族</span><code class="spec-code" style="font-size:14px;">'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif</code></div>
+            <div class="demo-row"><span class="demo-label">XS 11px</span><span style="font-size:11px;color:var(--text-secondary);">紧凑标签、Tag Small</span></div>
+            <div class="demo-row"><span class="demo-label">SM 13px</span><span style="font-size:13px;">侧边栏、Table 紧凑文字</span></div>
+            <div class="demo-row"><span class="demo-label">Base 14px</span><span style="font-size:14px;">正文默认</span></div>
+            <div class="demo-row"><span class="demo-label">LG 16px</span><span style="font-size:16px;font-weight:600;">PageHeader 标题</span></div>
+            <div class="demo-row"><span class="demo-label">2XL 20px</span><span style="font-size:20px;font-weight:600;">详情页大标题</span></div>
+          </div>
+        </div>
+        <table class="api-table" style="margin-top:16px;">
+          <thead><tr><th>Less 变量</th><th>CSS 变量</th><th>值</th><th>场景</th></tr></thead>
+          <tbody>
+            <tr><td><code>@text-xs</code></td><td><code>--text-xs</code></td><td>11px</td><td>Tag-sm、紧凑标签</td></tr>
+            <tr><td><code>@text-sm</code></td><td><code>--text-sm</code></td><td>13px</td><td>侧边栏、Table 辅助文字</td></tr>
+            <tr><td><code>@text-base</code></td><td><code>--text-base</code></td><td>14px</td><td>正文默认</td></tr>
+            <tr><td><code>@text-lg</code></td><td><code>--text-lg</code></td><td>16px</td><td>PageHeader 标题</td></tr>
+            <tr><td><code>@text-2xl</code></td><td><code>--text-2xl</code></td><td>20px</td><td>详情页大标题</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="spec-section" id="tokens-spacing">
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">1.3 间距与圆角</h2>
+        <table class="api-table" style="margin-bottom:16px;">
+          <thead><tr><th>Less 变量</th><th>CSS 变量</th><th>值</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td><code>@spacing-3</code></td><td><code>--spacing-3</code></td><td>12px</td><td>L3 padding / 模块 Gap</td></tr>
+            <tr><td><code>@spacing-4</code></td><td><code>--spacing-4</code></td><td>16px</td><td>模块间距</td></tr>
+            <tr><td><code>@spacing-5</code></td><td><code>--spacing-5</code></td><td>20px</td><td>PageHeader 左右 padding</td></tr>
+            <tr><td><code>@spacing-6</code></td><td><code>--spacing-6</code></td><td>24px</td><td>跨层级间距</td></tr>
+          </tbody>
+        </table>
+        <table class="api-table">
+          <thead><tr><th>Less 变量</th><th>CSS 变量</th><th>值</th><th>适用组件</th></tr></thead>
+          <tbody>
+            <tr><td><code>@radius-sm</code></td><td><code>--radius-sm</code></td><td>6px</td><td>Button, Input, Select, Tag</td></tr>
+            <tr><td><code>@radius-md</code></td><td><code>--radius-md</code></td><td>8px</td><td>内部区域、小卡片</td></tr>
+            <tr><td><code>@radius-lg</code></td><td><code>--radius-lg</code></td><td>12px</td><td>Section Card、分栏面板</td></tr>
+            <tr><td><code>@radius-card</code></td><td><code>--radius-card</code></td><td>16px</td><td>Mega-Card（L3 外层卡片）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="spec-section" id="tokens-shadow">
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">1.4 阴影</h2>
+        <table class="api-table">
+          <thead><tr><th>变量</th><th>值</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td><code>@shadow-card</code></td><td><code>0 2px 8px rgba(0,40,120,0.07), 0 12px 40px rgba(0,20,80,0.06)</code></td><td>仅 Mega-Card 使用</td></tr>
+          </tbody>
+        </table>
+        <div class="spec-alert spec-alert--info" style="margin-top:12px;"><span class="spec-alert__icon">&#9432;</span><div><strong>克制阴影</strong>：内部卡片默认<strong>不使用阴影</strong>，仅 <code class="spec-code">border: 1px solid #E2E4EA</code>。阴影仅用于 Mega-Card（L3 外层大卡片）。</div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- 2. ANTD COMPONENT OVERRIDES -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <section class="spec-section" id="comp-button">
+      <h1 class="spec-section__title">2. AntD 组件深度定制</h1>
+
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">2.1 Button 按钮</h2>
+        <p class="spec-subsection__desc">对应 AntD <code class="spec-code">a-button</code>。主色已覆盖为 <code class="spec-code">#0053DB</code>，圆角 <code class="spec-code">6px</code>。<strong>生产代码必须使用 <code class="spec-code">a-button</code> 组件，禁止用纯 CSS 模拟</strong>。</p>
+
+        <div class="demo-box">
+          <div class="demo-box__header">尺寸阶梯 — Button + Input + Select 高度对齐</div>
+          <div class="demo-box__body">
+            <div class="demo-row">
+              <span class="demo-label">Large 40px</span>
+              <button class="btn btn-lg btn-primary">新 建</button>
+              <button class="btn btn-lg btn-default">取 消</button>
+              <input class="inp inp-lg" type="text" placeholder="Search" style="width:160px">
+              <select class="select inp-lg" style="width:140px"><option>v1.0</option></select>
+            </div>
+            <div class="demo-row">
+              <span class="demo-label">Default 32px</span>
+              <button class="btn btn-md btn-primary">保 存</button>
+              <button class="btn btn-md btn-default">取 消</button>
+              <button class="btn btn-md btn-default">重 置</button>
+              <input class="inp inp-md" type="text" placeholder="Search" style="width:160px">
+            </div>
+            <div class="demo-row">
+              <span class="demo-label">Small 24px</span>
+              <button class="btn btn-sm btn-primary">确 认</button>
+              <button class="btn btn-sm btn-default">编 辑</button>
+              <input class="inp inp-sm" type="text" placeholder="Search" style="width:160px">
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-box">
+          <div class="demo-box__header">形态变体 (type)</div>
+          <div class="demo-box__body">
+            <div class="demo-row"><span class="demo-label">Primary</span><button class="btn btn-md btn-primary">核心操作</button><span style="font-size:12px;color:var(--text-secondary);">一个区域仅一个 CTA</span></div>
+            <div class="demo-row"><span class="demo-label">Default</span><button class="btn btn-md btn-default">次操作</button><button class="btn btn-md btn-default">取 消</button><button class="btn btn-md btn-default">重 置</button></div>
+            <div class="demo-row"><span class="demo-label">Link / Text</span><button class="btn btn-link">详情</button><button class="btn btn-link">编辑</button><button class="btn btn-link-danger">删除</button><button class="btn btn-text">配 置</button></div>
+            <div class="demo-row"><span class="demo-label">Danger</span><button class="btn btn-md btn-danger-outline">删除</button><button class="btn btn-md btn-danger-primary">清空数据</button></div>
+            <div class="demo-row"><span class="demo-label">Dashed</span><button class="btn btn-md btn-dashed">+ 添加一行</button><button class="btn btn-md btn-dashed">上传文件</button></div>
+          </div>
+        </div>
+
+        <div class="demo-box">
+          <div class="demo-box__header">状态约束</div>
+          <div class="demo-box__body">
+            <div class="demo-row"><span class="demo-label">Disabled</span><button class="btn btn-md btn-primary" disabled>已禁用</button><button class="btn btn-md btn-default" disabled>已禁用</button></div>
+            <div class="demo-row"><span class="demo-label">Loading</span><button class="btn btn-md btn-primary btn-loading">提交中</button><button class="btn btn-md btn-default btn-loading">加载中</button></div>
+            <div class="demo-row"><span class="demo-label">两字空格</span><button class="btn btn-md btn-primary">保 存</button><button class="btn btn-md btn-default">取 消</button><span style="font-size:12px;color:var(--text-secondary);">两字中文中间加半角空格</span></div>
+          </div>
+        </div>
+
+        <div class="spec-alert spec-alert--warn"><span class="spec-alert__icon">&#9888;</span><div><strong>硬性规则</strong>：一个区域只能有一个 Primary。Danger 按钮必须配合 <code class="spec-code">a-popconfirm</code> 二次确认。</div></div>
+
+        <table class="api-table" style="margin-top:16px;">
+          <thead><tr><th>AntD 属性</th><th>高度</th><th>字号</th><th>场景</th></tr></thead>
+          <tbody>
+            <tr><td><code>size="large"</code></td><td>40px</td><td>16px</td><td>全局新建入口、登录/注册提交</td></tr>
+            <tr><td>默认 <span class="tag-default-v">推荐</span></td><td>32px</td><td>14px</td><td>页面操作区、表单提交、Modal</td></tr>
+            <tr><td><code>size="small"</code></td><td>24px</td><td>12px</td><td>表格行内、卡片头部、侧边栏</td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="font-size:15px;font-weight:600;margin:20px 0 8px;">形态变体速查</h3>
+        <table class="api-table">
+          <thead><tr><th>形态</th><th>AntD 用法</th><th>视觉</th><th>场景</th></tr></thead>
+          <tbody>
+            <tr><td>Primary</td><td><code>type="primary"</code></td><td>主色底+白字</td><td>区域唯一 CTA</td></tr>
+            <tr><td>Default</td><td>默认 / <code>type="default"</code></td><td>白底+浅灰边框</td><td>取消、重置等普通动作</td></tr>
+            <tr><td>Link</td><td><code>type="link"</code></td><td>无边框+主色字</td><td>表格行内操作</td></tr>
+            <tr><td>Text</td><td><code>type="text"</code></td><td>无底色+主色字</td><td>弱操作</td></tr>
+            <tr><td>Danger</td><td><code>danger</code></td><td>红字/红框/红底</td><td>破坏性操作，必须 Popconfirm</td></tr>
+            <tr><td>Dashed</td><td><code>type="dashed"</code></td><td>白底+虚线框</td><td>"+ 添加一行"、上传</td></tr>
+          </tbody>
+        </table>
+
+        <div class="demo-box" style="margin-top:20px;">
+          <div class="demo-box__header">Vue 推荐代码 — 生产代码必须使用 a-button</div>
+          <div class="demo-box__body">
+            <div class="spec-code-block">&lt;!-- 尺寸阶梯 --&gt;
+&lt;a-button type="primary" size="large"&gt;新 建&lt;/a-button&gt;
+&lt;a-button size="large"&gt;取 消&lt;/a-button&gt;
+
+&lt;a-button type="primary"&gt;保 存&lt;/a-button&gt;   &lt;!-- 默认 size，无需设置 --&gt;
+&lt;a-button&gt;取 消&lt;/a-button&gt;
+
+&lt;a-button type="primary" size="small"&gt;确 认&lt;/a-button&gt;
+&lt;a-button size="small"&gt;编 辑&lt;/a-button&gt;
+
+&lt;!-- 形态变体 --&gt;
+&lt;a-button type="primary"&gt;核心操作&lt;/a-button&gt;
+&lt;a-button&gt;次操作&lt;/a-button&gt;
+&lt;a-button type="link"&gt;详情&lt;/a-button&gt;
+&lt;a-button type="text"&gt;配 置&lt;/a-button&gt;
+&lt;a-button danger&gt;删除&lt;/a-button&gt;
+&lt;a-button type="primary" danger&gt;清空数据&lt;/a-button&gt;
+&lt;a-button type="dashed"&gt;+ 添加一行&lt;/a-button&gt;
+
+&lt;!-- 状态 --&gt;
+&lt;a-button type="primary" disabled&gt;已禁用&lt;/a-button&gt;
+&lt;a-button type="primary" :loading="submitting"&gt;提 交&lt;/a-button&gt;
+
+&lt;!-- 两字中文按钮中间加半角空格 --&gt;
+&lt;a-button type="primary"&gt;保 存&lt;/a-button&gt;
+&lt;a-button&gt;取 消&lt;/a-button&gt;</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tag -->
+    <section class="spec-section" id="comp-tag">
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">2.2 Tag 标签</h2>
+        <p class="spec-subsection__desc">对应 AntD <code class="spec-code">a-tag</code>。项目定义三种形态：Pastel（首选）、Solid（强调）、Outline（分类）。<strong>生产代码必须使用 <code class="spec-code">a-tag</code> 组件</strong>。</p>
+
+        <div class="demo-box">
+          <div class="demo-box__header">Pastel 浅色面状（首选）</div>
+          <div class="demo-box__body">
+            <div class="demo-row"><span class="demo-label">Default 24px</span><span class="tag tag-md tag-success-pastel">已完成</span><span class="tag tag-md tag-processing-pastel">进行中</span><span class="tag tag-md tag-warning-pastel">待处理</span><span class="tag tag-md tag-error-pastel">异常</span><span class="tag tag-md tag-default-pastel">普通</span></div>
+            <div class="demo-row"><span class="demo-label">Small 20px</span><span class="tag tag-sm tag-success-pastel">已完成</span><span class="tag tag-sm tag-processing-pastel">进行中</span><span class="tag tag-sm tag-warning-pastel">待处理</span><span class="tag tag-sm tag-error-pastel">异常</span></div>
+          </div>
+        </div>
+
+        <div class="demo-box">
+          <div class="demo-box__header">Solid 深色面状 — 自定义类名覆盖</div>
+          <div class="demo-box__body">
+            <div class="demo-row"><span class="demo-label">Default 24px</span><span class="tag tag-md tag-success-solid">已完成</span><span class="tag tag-md tag-processing-solid">进行中</span><span class="tag tag-md tag-warning-solid">待处理</span><span class="tag tag-md tag-error-solid">异常</span></div>
+            <div class="demo-row"><span class="demo-label">Small 20px</span><span class="tag tag-sm tag-success-solid">已完成</span><span class="tag tag-sm tag-processing-solid">进行中</span><span class="tag tag-sm tag-warning-solid">待处理</span></div>
+          </div>
+        </div>
+
+        <div class="demo-box">
+          <div class="demo-box__header">Outline 描边 / 幽灵</div>
+          <div class="demo-box__body">
+            <div class="demo-row"><span class="demo-label">分类标签</span><span class="tag tag-md tag-outline">V2.1.0</span><span class="tag tag-md tag-outline">前端</span><span class="tag tag-md tag-outline">微服务</span><span class="tag tag-md tag-success-outline">核心</span></div>
+          </div>
+        </div>
+
+        <table class="api-table" style="margin-top:16px;">
+          <thead><tr><th>形态</th><th>Vue 用法</th><th>视觉</th><th>场景</th></tr></thead>
+          <tbody>
+            <tr><td>Pastel（首选）</td><td><code>&lt;a-tag color="success"&gt;</code></td><td>浅色底+深色字+浅色框</td><td>表格/列表大批量状态</td></tr>
+            <tr><td>Solid</td><td><code>&lt;a-tag class="tag-solid"&gt;</code></td><td>深色底+白字</td><td>极重要单一状态</td></tr>
+            <tr><td>Outline</td><td><code>&lt;a-tag color="default"&gt;</code></td><td>白底+边框+深色字</td><td>分类标签、Select 多选</td></tr>
+            <tr><td>Small</td><td>加 <code>class="ant-tag-sm"</code></td><td>20px / 11px</td><td>紧凑表格列、标题旁</td></tr>
+          </tbody>
+        </table>
+
+        <div class="demo-box" style="margin-top:16px;">
+          <div class="demo-box__header">生产代码 — global.less 中的 Tag 定制</div>
+          <div class="demo-box__body">
+            <div class="spec-code-block">/* Pastel — 通过 .tag-pastel + AntD 内置 color 类名 */
+.tag-pastel {
+  &amp;.ant-tag-success    { background: #f6ffed; border-color: #b7eb8f; color: @color-success; }
+  &amp;.ant-tag-warning    { background: #fff7e6; border-color: #ffd591; color: @color-warning; }
+  &amp;.ant-tag-processing { background: #e6f7ff; border-color: #91d5ff; color: @color-primary; }
+}
+
+/* Solid — 通过 .tag-solid 覆盖 */
+.tag-solid {
+  color: #fff !important; border: none !important;
+  &amp;.ant-tag-success    { background: @color-success; }
+  &amp;.ant-tag-warning    { background: @color-warning; }
+  &amp;.ant-tag-processing { background: @color-primary; }
+}
+
+/* Small — 全局类 */
+.ant-tag-sm { height: 20px; line-height: 18px; font-size: 11px; padding: 0 6px; }</div>
+          </div>
+        </div>
+
+        <div class="demo-box" style="margin-top:16px;">
+          <div class="demo-box__header">Vue 推荐代码 — 生产代码必须使用 a-tag</div>
+          <div class="demo-box__body">
+            <div class="spec-code-block">&lt;!-- Pastel 浅色面状（首选）— 使用 AntD 原生 color prop --&gt;
+&lt;a-tag color="success"&gt;已完成&lt;/a-tag&gt;
+&lt;a-tag color="processing"&gt;进行中&lt;/a-tag&gt;
+&lt;a-tag color="warning"&gt;待处理&lt;/a-tag&gt;
+&lt;a-tag color="error"&gt;异常&lt;/a-tag&gt;
+
+&lt;!-- Pastel + Small --&gt;
+&lt;a-tag color="success" class="ant-tag-sm"&gt;已完成&lt;/a-tag&gt;
+
+&lt;!-- Solid 深色面状 — 使用自定义类名 + AntD 内置 color 类名 --&gt;
+&lt;a-tag class="tag-solid ant-tag-success"&gt;已完成&lt;/a-tag&gt;
+&lt;a-tag class="tag-solid ant-tag-processing"&gt;进行中&lt;/a-tag&gt;
+&lt;a-tag class="tag-solid ant-tag-warning"&gt;待处理&lt;/a-tag&gt;
+
+&lt;!-- Solid + Small --&gt;
+&lt;a-tag class="tag-solid ant-tag-success ant-tag-sm"&gt;已完成&lt;/a-tag&gt;
+
+&lt;!-- Outline 描边 / 幽灵 --&gt;
+&lt;a-tag color="default"&gt;V2.1.0&lt;/a-tag&gt;
+&lt;a-tag&gt;前端&lt;/a-tag&gt;</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Input / Select -->
+    <section class="spec-section" id="comp-input">
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">2.3 Input / Select / DatePicker</h2>
+        <p class="spec-subsection__desc">表单控件尺寸必须与 Button 高度<strong>绝对对齐</strong>，确保混排时不会参差不齐。</p>
+
+        <div class="demo-box">
+          <div class="demo-box__body">
+            <div class="demo-row"><span class="demo-label">Default</span><input class="inp inp-md" type="text" placeholder="Hover 变主色" style="width:200px"><select class="select inp-md" style="width:140px"><option>Select</option></select><input class="datepicker inp-md" type="text" placeholder="日期" style="width:180px" readonly></div>
+            <div class="demo-row"><span class="demo-label">Search</span><span class="inp-search"><input class="inp inp-md" type="text" placeholder="搜索..." style="width:260px;padding-right:32px"><span class="inp-search-icon">&#128269;</span></span></div>
+            <div class="demo-row"><span class="demo-label">Error</span><input class="inp inp-md inp-error" type="text" placeholder="错误态" style="width:200px"><span style="font-size:12px;color:var(--color-danger);">请输入有效内容</span></div>
+            <div class="demo-row"><span class="demo-label">Disabled</span><input class="inp inp-md" type="text" value="不可编辑" disabled style="width:200px"></div>
+          </div>
+        </div>
+
+        <table class="api-table" style="margin-top:16px;">
+          <thead><tr><th>交互状态</th><th>视觉</th><th>AntD 对应</th></tr></thead>
+          <tbody>
+            <tr><td>Hover</td><td>边框变为主色 <code>#0053DB</code></td><td>自动生效</td></tr>
+            <tr><td>Focus/Active</td><td>边框主色 + 2px 主色光晕</td><td><code>box-shadow: 0 0 0 2px rgba(0,83,219,0.2)</code></td></tr>
+            <tr><td>Error</td><td>边框变红 + 底部红色提示文案</td><td><code>status="error"</code></td></tr>
+            <tr><td>Disabled</td><td>置灰 <code>#F5F5F5</code> + 禁止交互</td><td><code>disabled</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Table -->
+    <section class="spec-section" id="comp-table">
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">2.4 Table 表格</h2>
+        <p class="spec-subsection__desc">使用 <code class="spec-code">size="middle"</code>，细边框 + 圆角容器。</p>
+
+        <div class="demo-box">
+          <div class="demo-box__body" style="padding:0;">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>名称</th><th>状态</th><th>版本</th><th>更新时间</th><th style="width:180px">操作</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td style="font-weight:600;">核心交易应用</td>
+                    <td><span class="tag tag-sm tag-success-pastel">已发布</span></td>
+                    <td>v1.0.0</td><td>2026-04-01</td>
+                    <td><button class="btn btn-link btn-sm">详情</button><button class="btn btn-link btn-sm">编辑</button><button class="btn btn-link-danger btn-sm">删除</button></td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;">风控检测组件</td>
+                    <td><span class="tag tag-sm tag-processing-pastel">设计中</span></td>
+                    <td>v1.2.0-draft</td><td>2 小时前</td>
+                    <td><button class="btn btn-link btn-sm">详情</button><button class="btn btn-link btn-sm">编辑</button><button class="btn btn-link-danger btn-sm">删除</button></td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;">支付网关服务</td>
+                    <td><span class="tag tag-sm tag-warning-pastel">待审核</span></td>
+                    <td>v1.1.0-draft</td><td>1 天前</td>
+                    <td><button class="btn btn-link btn-sm">详情</button><button class="btn btn-link btn-sm">编辑</button><button class="btn btn-link-danger btn-sm">删除</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="spec-alert spec-alert--info" style="margin-top:12px;"><span class="spec-alert__icon">&#9432;</span><div><strong>Table 规范</strong>：使用 <code class="spec-code">size="middle"</code>；操作列用 Link/Text 按钮；状态列用 Pastel Tag；行内操作字号 12px (small)。</div></div>
+      </div>
+    </section>
+
+    <!-- Modal / Popconfirm -->
+    <section class="spec-section" id="comp-modal">
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">2.5 Modal / Popconfirm</h2>
+
+        <div class="demo-box">
+          <div class="demo-box__header">标准 Modal（静态示意）</div>
+          <div class="demo-box__body" style="padding:0;background:rgba(0,0,0,0.45);min-height:300px;display:flex;align-items:center;justify-content:center;">
+            <div class="modal-box" style="position:relative;">
+              <div class="modal-header">标准 Modal</div>
+              <div class="modal-body">操作按钮使用 "取消 + 确定" 组合。主操作在右侧，使用 Primary 按钮。</div>
+              <div class="modal-footer">
+                <button class="btn btn-md btn-default">取 消</button>
+                <button class="btn btn-md btn-primary">确 定</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-box" style="margin-top:16px;">
+          <div class="demo-box__header">危险操作 Modal</div>
+          <div class="demo-box__body" style="padding:0;background:rgba(0,0,0,0.45);min-height:300px;display:flex;align-items:center;justify-content:center;">
+            <div class="modal-box" style="position:relative;">
+              <div class="modal-header">确认删除</div>
+              <div class="modal-body">删除后将无法恢复，确定要继续吗？</div>
+              <div class="modal-footer">
+                <button class="btn btn-md btn-default">取 消</button>
+                <button class="btn btn-md btn-danger-primary">确认删除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-box" style="margin-top:16px;">
+          <div class="demo-box__header">Popconfirm 气泡确认</div>
+          <div class="demo-box__body">
+            <div class="popconfirm-box">
+              <div class="popconfirm-title">&#9888; 确定删除此记录？</div>
+              <div class="popconfirm-actions">
+                <button class="btn btn-md btn-default">取 消</button>
+                <button class="btn btn-md btn-danger-primary">确认删除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="spec-alert spec-alert--warn" style="margin-top:12px;"><span class="spec-alert__icon">&#9888;</span><div><strong>硬性规则</strong>：危险操作 Modal 的 ok-type 必须为 <code class="spec-code">danger</code>。所有删除操作必须配合 Popconfirm 二次确认。</div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- 3. LAYOUT -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <section class="spec-section" id="layout-3nav">
+      <h1 class="spec-section__title">3. 全局页面骨架</h1>
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">3.1 三层导航 (L1/L2/L3)</h2>
+        <p class="spec-subsection__desc">对应 <code class="spec-code">src/layouts/MainLayout.vue</code>。</p>
+
+        <div class="layout-diagram">
+          <div class="layout-diagram__stage">
+            <!-- L1 -->
+            <div class="layout-diagram__l1">
+              <div style="display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--border-color);margin-bottom:8px;">
+                <div style="width:28px;height:28px;border-radius:50%;background:var(--color-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">a</div>
+                <span style="font-weight:700;color:var(--color-primary);">aPaaS</span>
+              </div>
+              <div style="padding:6px 8px;border-radius:8px;background:var(--color-primary);color:#fff;font-size:11px;">工作台</div>
+              <div style="padding:6px 8px;border-radius:8px;font-size:11px;color:#5f6d7e;">应用管理</div>
+              <div style="padding:6px 8px;border-radius:8px;font-size:11px;color:#5f6d7e;">服务目录</div>
+              <div style="padding:6px 8px;border-radius:8px;font-size:11px;color:#5f6d7e;">公共组件</div>
+              <div style="margin-top:auto;padding:6px 8px;border-radius:8px;font-size:11px;color:#5f6d7e;">系统设置</div>
+            </div>
+            <!-- L2 -->
+            <div class="layout-diagram__l2">
+              <div style="height:48px;display:flex;align-items:center;border-bottom:1px solid var(--border-color);padding:0 8px;margin-bottom:8px;">
+                <span style="font-weight:700;font-size:15px;color:var(--text-primary);">应用管理</span>
+              </div>
+              <div style="padding:8px 12px;border-radius:10px;background:#fff;color:var(--color-primary);font-size:12px;font-weight:700;margin-bottom:4px;">交付计划</div>
+              <div style="padding:8px 12px;border-radius:10px;font-size:12px;color:var(--text-secondary);">应用设计</div>
+              <div style="padding:8px 12px;border-radius:10px;font-size:12px;color:var(--text-secondary);">部署架构</div>
+              <div style="padding:8px 12px;border-radius:10px;font-size:12px;color:var(--text-secondary);">同步历史</div>
+            </div>
+            <!-- L3 -->
+            <div class="layout-diagram__l3">
+              <div class="layout-diagram__mega-card">
+                <div style="min-height:44px;border-bottom:1px solid rgba(0,0,0,0.06);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <div style="font-size:10px;color:var(--text-placeholder);">应用管理 / 核心交易应用 / 交付计划</div>
+                    <div style="font-size:14px;font-weight:600;color:var(--text-primary);">交付计划</div>
+                  </div>
+                  <div style="display:flex;gap:8px;"><button class="btn btn-sm btn-default">取消</button><button class="btn btn-sm btn-primary">新建</button></div>
+                </div>
+                <div style="flex:1;padding:12px;display:flex;gap:12px;background:var(--bg-subtle-grey-2);">
+                  <div style="width:40%;background:#fff;border:1px solid var(--border-color);border-radius:12px;"></div>
+                  <div style="width:60%;background:#fff;border:1px solid var(--border-color);border-radius:12px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <table class="api-table" style="margin-top:20px;">
+          <thead><tr><th>层级</th><th>宽度</th><th>背景</th><th>选中态</th><th>组件</th></tr></thead>
+          <tbody>
+            <tr><td><strong>L1</strong></td><td>160px / 80px (折叠)</td><td>#EDEEF6</td><td>主色底 + 白字</td><td>L1Sidebar.vue</td></tr>
+            <tr><td><strong>L2</strong></td><td>210px</td><td>#EDEEF6</td><td>白底 + 主色字 + font-weight:700</td><td>AppTreeSidebar.vue</td></tr>
+            <tr><td><strong>L3</strong></td><td>flex:1</td><td>#EDEEF6 + Mega-Card 白</td><td>Mega-Card (圆角16px + 阴影)</td><td>MainLayout.vue</td></tr>
+          </tbody>
+        </table>
+
+        <div class="spec-alert spec-alert--info" style="margin-top:12px;"><span class="spec-alert__icon">&#9432;</span><div>
+          <strong>关键约束</strong>：<br>
+          - L1/L2 <strong>无右侧实线边框</strong>，用 <code class="spec-code">border-left: 1px solid rgba(0,0,0,0.04)</code> 极淡分割<br>
+          - L3 外层 <code class="spec-code">padding: 12px</code>，内部工作区 <code class="spec-code">gap: 12px</code><br>
+          - 全屏路由（如设计器）通过 <code class="spec-code">route.meta.fullscreen</code> 隐藏 L1/L2
+        </div></div>
+
+        <h3 style="font-size:15px;font-weight:600;margin:20px 0 12px;">L3 内部结构</h3>
+        <p class="spec-subsection__desc">
+          L3 内部为一个 L3-card，采用 <strong>上下结构</strong>：上方 page-header，下方 page-content。<br>
+          page-content 有两种模式：<strong>Split</strong>（左右分栏）和 <strong>Non-split</strong>（无分栏）。<br>
+          当页面采用 Split 模式时，默认以 <strong>M - 线框精致平衡</strong> 为视觉基线：白底、细分割线、轻边框分组、高信息密度。
+        </p>
+
+        <div class="demo-box" style="margin-bottom:16px;">
+          <div class="demo-box__header">L3-card 结构</div>
+          <div class="demo-box__body" style="padding:16px;background:var(--bg-l3);">
+            <div style="background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(0,40,120,0.07),0 12px 40px rgba(0,20,80,0.06);overflow:hidden;display:flex;flex-direction:column;min-height:280px;">
+              <!-- page-header -->
+              <div style="padding:12px 20px;border-bottom:1px solid rgba(0,0,0,0.06);background:#fff;flex-shrink:0;">
+                <div style="font-size:13px;color:var(--text-placeholder);margin-bottom:2px;">应用管理 <span style="margin:0 4px;">/</span> 智慧零售</div>
+                <div style="font-size:16px;font-weight:600;">设计</div>
+              </div>
+              <!-- page-content (split) -->
+              <div style="flex:1;display:flex;overflow:hidden;min-height:0;background:#fff;">
+                <!-- List -->
+                <div style="width:288px;background:#fff;border-right:1px solid rgba(0,0,0,0.06);display:flex;flex-direction:column;flex-shrink:0;">
+                  <div style="padding:12px 16px;font-size:13px;font-weight:700;color:var(--text-primary);border-bottom:1px solid rgba(0,0,0,0.06);">列表区</div>
+                  <div style="flex:1;padding:0;">
+                    <div style="padding:12px 16px 12px 13px;border-left:3px solid var(--color-primary);background:rgba(230,244,255,0.7);border-bottom:1px solid rgba(0,0,0,0.06);">
+                      <div style="font-size:13px;font-weight:700;color:var(--color-primary);">选中项</div>
+                      <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">版本名称 / 辅助信息</div>
+                      <div style="font-size:11px;color:var(--text-placeholder);margin-top:4px;">时间 · 责任人</div>
+                    </div>
+                    <div style="padding:12px 16px;border-bottom:1px solid rgba(0,0,0,0.06);background:#fff;">
+                      <div style="font-size:13px;font-weight:700;">未选中项</div>
+                      <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">版本名称 / 辅助信息</div>
+                      <div style="font-size:11px;color:var(--text-placeholder);margin-top:4px;">时间 · 责任人</div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Detail -->
+                <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+                  <div style="padding:16px 20px;border-bottom:1px solid rgba(0,0,0,0.06);background:#fff;flex-shrink:0;">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <div style="font-size:16px;font-weight:700;">详情标题</div>
+                      <span style="font-size:11px;padding:1px 6px;border-radius:3px;background:#e6f7ff;color:var(--color-primary);font-weight:600;">状态</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-placeholder);margin-top:8px;display:flex;gap:4px 16px;flex-wrap:wrap;">
+                      <span>创建人：张三</span><span>创建时间：2026-05-01</span><span>最近编辑：2 小时前</span>
+                    </div>
+                  </div>
+                  <div style="flex:1;padding:16px 20px 24px;overflow-y:auto;background:#fff;">
+                    <div style="border:1px solid var(--border-color);border-radius:12px;overflow:hidden;margin-bottom:16px;">
+                      <div style="padding:12px 16px;border-bottom:1px solid var(--border-color);background:var(--bg-subtle-grey);font-size:13px;font-weight:700;">分组标题</div>
+                      <div style="padding:12px 16px;border-bottom:1px solid var(--border-color);font-size:13px;">行项内容 / 待办 / 说明</div>
+                      <div style="padding:12px 16px;font-size:13px;">行项内容 / 统计 / 链接</div>
+                    </div>
+                    <div style="border:1px solid var(--border-color);border-radius:12px;overflow:hidden;">
+                      <div style="padding:12px 16px;border-bottom:1px solid var(--border-color);background:var(--bg-subtle-grey);font-size:13px;font-weight:700;">第二分组</div>
+                      <div style="display:grid;grid-template-columns:repeat(3,1fr);">
+                        <div style="padding:14px 16px;border-right:1px solid var(--border-color);">
+                          <div style="font-size:12px;color:var(--text-secondary);">标签</div>
+                          <div style="font-size:20px;font-weight:700;margin-top:8px;">12</div>
+                        </div>
+                        <div style="padding:14px 16px;border-right:1px solid var(--border-color);">
+                          <div style="font-size:12px;color:var(--text-secondary);">标签</div>
+                          <div style="font-size:20px;font-weight:700;margin-top:8px;">08</div>
+                        </div>
+                        <div style="padding:14px 16px;">
+                          <div style="font-size:12px;color:var(--text-secondary);">标签</div>
+                          <div style="font-size:20px;font-weight:700;margin-top:8px;">03</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <table class="api-table" style="margin-top:16px;">
+          <thead><tr><th>层级</th><th>结构</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><strong>L3-card</strong></td><td><code>flex-direction: column</code></td><td>上下结构，外层 Mega-Card</td></tr>
+            <tr><td><strong>page-header</strong></td><td>固定高度，<code>flex-shrink: 0</code></td><td>白底 + 下边框，面包屑（有 L2 时）+ 标题</td></tr>
+            <tr><td><strong>page-content</strong></td><td><code>flex: 1</code></td><td>Split 或 Non-split 两种模式；Split 默认采用白底细线体系</td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="font-size:15px;font-weight:600;margin:20px 0 12px;">page-header 规则</h3>
+        <table class="api-table">
+          <thead><tr><th>场景</th><th>面包屑</th><th>标题</th><th>样式基线</th></tr></thead>
+          <tbody>
+            <tr><td>有 L2（应用级页面）</td><td>L1 页面名 / 应用名称</td><td>L2 菜单名（设计/交付/健康/设置）</td><td>白底、<code>padding: 12px 20px</code>、底部分割线、面包屑 13px、标题 16px/600</td></tr>
+            <tr><td>无 L2（系统级页面）</td><td>无</td><td>页面名（工作台/服务目录/公共组件…）</td><td>保留相同字号和分割线语言，仅移除面包屑行</td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="font-size:15px;font-weight:600;margin:20px 0 12px;">page-content 两种模式</h3>
+        <table class="api-table">
+          <thead><tr><th>模式</th><th>结构</th><th>适用场景</th><th>示例页面</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Split</strong></td><td>List（左 280~300px）+ Detail（右 flex:1）</td><td>列表 + 详情</td><td>交付页、版本管理页</td></tr>
+            <tr><td><strong>Non-split</strong></td><td>直接承载页面内容，无左右分栏</td><td>独立内容页</td><td>工作台、健康页、设置页</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="spec-section" id="layout-megacard">
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">3.2 Mega-Card 工作区</h2>
+        <p class="spec-subsection__desc">
+          Mega-Card 规定的是 <strong>L3 的外层工作区容器</strong>，不是内部模块的固定排版方式。<br>
+          `page-content` 内的模块可以按业务需要采用 <strong>上下堆叠</strong>、<strong>左右并排</strong> 或 <strong>混合编排</strong>；示意图只用于说明容器风格、留白和边框语言，不代表内部必须是左右平行结构。
+        </p>
+        <div class="demo-box">
+          <div class="demo-box__body" style="padding:16px;background:var(--bg-l3);">
+            <div style="background:#fff;border-radius:var(--radius-card);box-shadow:var(--shadow-card);border:1px solid rgba(255,255,255,0.8);overflow:hidden;display:flex;flex-direction:column;">
+              <!-- PageHeader -->
+              <div style="min-height:56px;padding:20px;border-bottom:1px solid rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+                <div>
+                  <div style="font-size:11px;color:var(--text-placeholder);margin-bottom:4px;">面包屑 / 路径</div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <button class="btn btn-text" style="padding:0;width:20px;height:20px;color:var(--text-secondary);font-size:12px;">&larr;</button>
+                    <h2 style="margin:0;line-height:1;font-size:16px;font-weight:600;color:var(--text-primary);">页面标题</h2>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;"><button class="btn btn-md btn-default">取消</button><button class="btn btn-md btn-primary">保 存</button></div>
+              </div>
+              <!-- Workspace -->
+              <div style="flex:1;padding:12px;background:var(--bg-subtle-grey-2);display:flex;flex-direction:column;gap:12px;min-height:200px;">
+                <div style="border:1px solid var(--border-color);border-radius:12px;background:#fff;padding:16px;">
+                  <div style="font-size:14px;font-weight:600;margin-bottom:8px;">模块 A</div>
+                  <div style="font-size:12px;color:var(--text-secondary);">可以是整行模块，也可以作为纵向首块内容</div>
+                </div>
+                <div style="display:flex;gap:12px;min-height:88px;">
+                  <div style="flex:1;border:1px solid var(--border-color);border-radius:12px;background:#fff;padding:16px;">
+                    <div style="font-size:14px;font-weight:600;margin-bottom:8px;">模块 B</div>
+                    <div style="font-size:12px;color:var(--text-secondary);">可以与其他模块并排，形成局部横向分组</div>
+                  </div>
+                  <div style="flex:1;border:1px solid var(--border-color);border-radius:12px;background:#fff;padding:16px;">
+                    <div style="font-size:14px;font-weight:600;margin-bottom:8px;">模块 C</div>
+                    <div style="font-size:12px;color:var(--text-secondary);">统一使用白底、轻边框、12px 间距</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <table class="api-table" style="margin-top:16px;">
+          <thead><tr><th>属性</th><th>值</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>圆角</td><td><code>border-radius: 16px</code></td><td>--radius-card</td></tr>
+            <tr><td>阴影</td><td><code>0 2px 8px rgba(0,40,120,0.07), 0 12px 40px rgba(0,20,80,0.06)</code></td><td>唯一使用阴影的位置</td></tr>
+            <tr><td>边框</td><td><code>1px solid rgba(255,255,255,0.8)</code></td><td>柔和白边</td></tr>
+            <tr><td>背景</td><td><code>#FFFFFF</code></td><td>--bg-white</td></tr>
+            <tr><td>内部模块</td><td>无阴影，仅 border</td><td>内部卡片克制阴影</td></tr>
+            <tr><td>模块编排</td><td>纵向 / 横向 / 混合均可</td><td>由业务内容决定，不由 Mega-Card 强制限定</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+        <section class="spec-section" id="layout-split">
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">3.3 双栏分栏 (Split)</h2>
+        <p class="spec-subsection__desc">
+          双栏分栏是 page-content 的一种模式，用于列表 + 详情的页面。<br>
+          结构：<code class="spec-code">split-layout (flex: row) → List (280~300px) + Detail (flex: 1)</code><br>
+          M 方案作为正式基线后，Split 模式统一采用 <strong>白底 + 细分割线 + 轻边框 section</strong> 的表现，不再使用左侧浅灰底或重卡片式列表。<br>
+          <strong>默认不设置 detail footer</strong>；主操作按钮放入 detail-header 第一行右侧，避免滚动后操作离开视野。
+        </p>
+
+        <div class="demo-box">
+          <div class="demo-box__header">Split 模式 — 列表 + 详情</div>
+          <div class="demo-box__body" style="padding:16px;background:var(--bg-l3);">
+            <div style="background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(0,40,120,0.07),0 12px 40px rgba(0,20,80,0.06);overflow:hidden;display:flex;flex-direction:column;min-height:320px;">
+              <!-- page-header -->
+              <div style="padding:12px 20px;border-bottom:1px solid rgba(0,0,0,0.06);background:#fff;flex-shrink:0;">
+                <div style="font-size:13px;color:var(--text-placeholder);margin-bottom:2px;">应用管理 <span style="margin:0 4px;">/</span> 智慧零售</div>
+                <div style="font-size:16px;font-weight:600;">设计</div>
+              </div>
+              <!-- split-layout -->
+              <div style="flex:1;display:flex;overflow:hidden;min-height:0;background:#fff;">
+                <!-- List -->
+                <div style="width:288px;background:#fff;border-right:1px solid rgba(0,0,0,0.06);display:flex;flex-direction:column;flex-shrink:0;">
+                  <div style="padding:12px 16px;font-size:13px;font-weight:700;border-bottom:1px solid rgba(0,0,0,0.06);display:flex;align-items:center;gap:8px;">
+                    列表标题 <span style="font-size:12px;color:var(--text-placeholder);font-weight:500;">共 3 个</span>
+                  </div>
+                  <div style="flex:1;padding:0;overflow-y:auto;">
+                    <div style="padding:12px 16px 12px 13px;border-left:3px solid var(--color-primary);background:rgba(230,244,255,0.7);border-bottom:1px solid rgba(0,0,0,0.06);cursor:pointer;">
+                      <div style="font-size:13px;font-weight:700;color:var(--color-primary);">选中项</div>
+                      <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">描述信息</div>
+                      <div style="font-size:11px;color:var(--text-placeholder);margin-top:4px;">时间 · 责任人</div>
+                    </div>
+                    <div style="padding:12px 16px;border-bottom:1px solid rgba(0,0,0,0.06);background:#fff;cursor:pointer;">
+                      <div style="font-size:13px;font-weight:700;">未选中项</div>
+                      <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">描述信息</div>
+                      <div style="font-size:11px;color:var(--text-placeholder);margin-top:4px;">时间 · 责任人</div>
+                    </div>
+                    <div style="padding:12px 16px;background:#fff;cursor:pointer;">
+                      <div style="font-size:13px;font-weight:700;">未选中项</div>
+                      <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">描述信息</div>
+                      <div style="font-size:11px;color:var(--text-placeholder);margin-top:4px;">时间 · 责任人</div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Detail -->
+                <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+                  <div style="padding:16px 20px;border-bottom:1px solid rgba(0,0,0,0.06);background:#fff;flex-shrink:0;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <span style="font-size:16px;font-weight:700;">详情标题</span>
+                      <span style="font-size:11px;padding:2px 8px;border-radius:3px;background:#e6f7ff;color:var(--color-primary);font-weight:600;">状态</span>
+                      <div style="margin-left:auto;display:flex;gap:8px;">
+                        <button class="btn btn-sm btn-default">对比线上版</button>
+                        <button class="btn btn-sm btn-primary">继续设计</button>
+                      </div>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-placeholder);margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 16px;">
+                      <span>创建人：张三</span><span>创建时间：2026-05-01</span><span>最近编辑：2 小时前</span>
+                    </div>
+                  </div>
+                  <div style="flex:1;padding:16px 20px 24px;overflow-y:auto;background:#fff;">
+                    <div style="border:1px solid var(--border-color);border-radius:12px;overflow:hidden;margin-bottom:16px;">
+                      <div style="padding:12px 16px;border-bottom:1px solid var(--border-color);background:var(--bg-subtle-grey);font-size:13px;font-weight:700;">待处理</div>
+                      <div style="padding:12px 16px;border-bottom:1px solid var(--border-color);font-size:13px;">行项内容 / 操作按钮 / 风险提示</div>
+                      <div style="padding:12px 16px;font-size:13px;">行项内容 / 辅助信息 / 文本链接</div>
+                    </div>
+                    <div style="border:1px solid var(--border-color);border-radius:12px;overflow:hidden;">
+                      <div style="padding:12px 16px;border-bottom:1px solid var(--border-color);background:var(--bg-subtle-grey);font-size:13px;font-weight:700;">统计分组</div>
+                      <div style="display:grid;grid-template-columns:repeat(3,1fr);">
+                        <div style="padding:14px 16px;border-right:1px solid var(--border-color);">
+                          <div style="font-size:12px;color:var(--text-secondary);">标签</div>
+                          <div style="font-size:20px;font-weight:700;margin-top:8px;">10</div>
+                        </div>
+                        <div style="padding:14px 16px;border-right:1px solid var(--border-color);">
+                          <div style="font-size:12px;color:var(--text-secondary);">标签</div>
+                          <div style="font-size:20px;font-weight:700;margin-top:8px;">14</div>
+                        </div>
+                        <div style="padding:14px 16px;">
+                          <div style="font-size:12px;color:var(--text-secondary);">标签</div>
+                          <div style="font-size:20px;font-weight:700;margin-top:8px;">03</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <table class="api-table" style="margin-top:16px;">
+          <thead><tr><th>属性</th><th>值</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><strong>split-layout</strong></td><td><code>flex: 1; display: flex</code></td><td>左右分栏容器</td></tr>
+            <tr><td><strong>List 宽度</strong></td><td><code>288px</code>（允许 280px ~ 300px）</td><td>固定宽度，<code>flex-shrink: 0</code></td></tr>
+            <tr><td><strong>List 背景</strong></td><td><code>#FFFFFF</code></td><td>与详情区统一为白底，仅通过分割线区分</td></tr>
+            <tr><td><strong>List 分割线</strong></td><td><code>border-right: 1px solid rgba(0,0,0,0.06)</code></td><td>左右分隔</td></tr>
+            <tr><td><strong>Detail</strong></td><td><code>flex: 1</code></td><td>占满剩余空间</td></tr>
+            <tr><td><strong>Detail 内部</strong></td><td><code>flex-direction: column</code></td><td>默认为 header + body；主操作进入 header，footer 不作为常规结构</td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="font-size:15px;font-weight:600;margin:20px 0 12px;">Split 详细规则</h3>
+        <table class="api-table">
+          <thead><tr><th>区域</th><th>规则</th><th>目的</th></tr></thead>
+          <tbody>
+            <tr><td><strong>L3 page-header</strong></td><td>白底、<code>padding: 12px 20px</code>、底部分割线、面包屑 13px、标题 16px/600</td><td>作为页面级定位，不与右侧详情头抢层级</td></tr>
+            <tr><td><strong>List Header</strong></td><td>白底、<code>padding: 12px 16px</code>、标题 13px/700、数量 12px/500、底部分割线</td><td>承担分组名与数量信息，不加入筛选器和装饰块时也能独立成立</td></tr>
+            <tr><td><strong>List Item</strong></td><td>默认白底扁平行项，使用下边框分隔；hover 仅浅灰底；active 通过浅蓝底 + 3px 主色左条表达</td><td>保持高信息密度，避免左侧卡片堆叠感</td></tr>
+            <tr><td><strong>Detail Header</strong></td><td>白底、<code>padding: 16px 20px</code>、标题 16px/700、状态 tag 紧随标题、右侧操作按钮常驻第一行、元信息区与标题区上下分层</td><td>形成“对象级标题 + 状态 + 主操作 + 背景信息”的第一阅读入口</td></tr>
+            <tr><td><strong>Detail Content</strong></td><td>白底、<code>padding: 16px 20px 24px</code>、统一使用 section 容器承载内容</td><td>与详情头左右对齐，底部增加缓冲，保证滚动结束时不拥挤</td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="font-size:15px;font-weight:600;margin:20px 0 12px;">Detail Content 组织方式</h3>
+        <table class="api-table">
+          <thead><tr><th>内容层级</th><th>规则</th><th>推荐表达</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Section 容器</strong></td><td><code>border: 1px solid var(--border-color)</code> + <code>border-radius: 12px</code>，无阴影，区块间距 16px</td><td>适合待处理、统计、风险、历史等业务分组</td></tr>
+            <tr><td><strong>Section 标题栏</strong></td><td>浅灰底、<code>padding: 12px 16px</code>、底部分割线；支持“纯标题”与“标题 + 描述”两种模式</td><td>分组标题、附加计数、状态摘要、规则说明</td></tr>
+            <tr><td><strong>Section Body</strong></td><td>默认不额外包大留白，优先让列表、表格、统计块直接沿边框展开</td><td>行项列表、统计网格、风险表格、提交历史</td></tr>
+            <tr><td><strong>数字信息</strong></td><td>使用“大数字 + 小标签/说明”的组合，数字 20px/700，说明 11px~12px</td><td>资产数量、影响范围、待确认数量</td></tr>
+            <tr><td><strong>状态与动作</strong></td><td>状态使用 tag，动作使用轻按钮或文本链接；避免在正文区堆叠高饱和按钮</td><td>同步基线、去处理、填写、查看历史</td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="font-size:15px;font-weight:600;margin:20px 0 12px;">Section 标题栏两种模式</h3>
+        <table class="api-table">
+          <thead><tr><th>模式</th><th>结构</th><th>样式规则</th><th>适用场景</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>模式 A：纯标题</strong></td>
+              <td><code>section-title</code></td>
+              <td>标题 13px / 700；浅灰底；<code>padding: 12px 16px</code>；底部分割线</td>
+              <td>信息简单、标题自解释的分组，如“待处理”“资产情况”“设计历史”</td>
+            </tr>
+            <tr>
+              <td><strong>模式 B：标题 + 描述</strong></td>
+              <td><code>section-title + section-title-desc</code></td>
+              <td>标题保持 13px / 700；描述 12px、常规字重、次级文字色；描述位于标题下方，和标题间距 4px</td>
+              <td>需要补充规则说明、统计口径、使用提示或上下文解释的分组</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="demo-box" style="margin-top:16px;">
+          <div class="demo-box__header">Section 标题栏示例</div>
+          <div class="demo-box__body" style="display:flex;gap:16px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:320px;border:1px solid var(--border-color);border-radius:12px;overflow:hidden;">
+              <div style="padding:12px 16px;background:var(--bg-subtle-grey);border-bottom:1px solid var(--border-color);font-size:13px;font-weight:700;">纯标题</div>
+              <div style="padding:12px 16px;font-size:13px;color:var(--text-secondary);">适合标题本身已经足够表达语义的标准分组。</div>
+            </div>
+            <div style="flex:1;min-width:320px;border:1px solid var(--border-color);border-radius:12px;overflow:hidden;">
+              <div style="padding:12px 16px;background:var(--bg-subtle-grey);border-bottom:1px solid var(--border-color);">
+                <div style="font-size:13px;font-weight:700;color:var(--text-primary);">标题 + 描述</div>
+                <div style="margin-top:4px;font-size:12px;line-height:1.6;color:var(--text-secondary);">描述用于补充该分组的口径、约束或阅读提示，不承担操作按钮功能。</div>
+              </div>
+              <div style="padding:12px 16px;font-size:13px;color:var(--text-secondary);">适合风控说明、版本口径说明、统计解释等需要辅助理解的区域。</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="font-size:15px;font-weight:600;margin:20px 0 12px;">Detail 操作区规则</h3>
+        <table class="api-table">
+          <thead><tr><th>场景</th><th>规范</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><strong>常规详情页</strong></td><td>主操作放在 <code>detail-header</code> 第一行右侧</td><td>例如“继续设计”“编辑”“对比线上版”，必须进入首屏可见区</td></tr>
+            <tr><td><strong>次级操作</strong></td><td>优先使用次按钮、文本按钮或链接按钮</td><td>避免正文区和头部同时堆叠高优先级动作</td></tr>
+            <tr><td><strong>底部 footer</strong></td><td>默认禁止</td><td>避免按钮随着滚动离开视野，降低可达性</td></tr>
+            <tr><td><strong>例外场景</strong></td><td>仅在长表单提交、分步流程、批量确认时允许额外底部操作区</td><td>此类 footer 需被定义为“表单提交栏”或“流程操作栏”，不能作为详情页默认模式</td></tr>
+          </tbody>
+        </table>
+
+        <div class="spec-alert spec-alert--info" style="margin-top:12px;"><span class="spec-alert__icon">&#9432;</span><div>
+          <strong>约束</strong>：List 和 Detail 是 L3-card 的直接子元素（通过 split-layout）；Split 模式默认不使用左侧浅灰底和重卡片式列表，正文分组只允许使用轻边框 section，不再额外叠加阴影；详情页操作默认进入 header，不能把主按钮放到滚动底部。
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- 4. PUBLIC COMPONENTS -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <section class="spec-section" id="pub-pageheader">
+      <h1 class="spec-section__title">4. 公共组件</h1>
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">4.1 PageHeader</h2>
+        <p class="spec-subsection__desc"><code class="spec-code">src/components/PageHeader.vue</code></p>
+        <div class="demo-box">
+          <div class="demo-box__header">真实渲染效果</div>
+          <div class="demo-box__body" style="padding:0;">
+            <div style="width:100%;display:flex;align-items:center;background:#fff;border-bottom:1px solid rgba(0,0,0,0.06);min-height:56px;padding:20px;">
+              <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="display:flex;align-items:center;font-size:11px;color:var(--text-placeholder);">
+                    <span>应用管理</span><span style="margin:0 8px;">/</span><span>核心交易应用</span><span style="margin:0 8px;">/</span><span style="color:var(--text-secondary);">交付计划</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+                    <button class="btn btn-text" style="padding:0;width:20px;height:20px;color:var(--text-secondary);font-size:12px;">&larr;</button>
+                    <h2 style="margin:0;line-height:1;font-size:16px;font-weight:600;color:var(--text-primary);">交付计划</h2>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;"><button class="btn btn-md btn-default">取消</button><button class="btn btn-md btn-primary">新建</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <table class="api-table" style="margin-top:16px;">
+          <thead><tr><th>属性</th><th>类型</th><th>必填</th><th>默认</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>title</code></td><td>string</td><td><span class="tag-required">必填</span></td><td>—</td><td>页面标题</td></tr>
+            <tr><td><code>breadcrumbs</code></td><td>Array&lt;{label,path?}&gt;</td><td>—</td><td>[]</td><td>面包屑</td></tr>
+            <tr><td><code>showBack</code></td><td>boolean</td><td>—</td><td>false</td><td>返回按钮</td></tr>
+            <tr><td><code>#extra</code></td><td>slot</td><td>—</td><td>—</td><td>右侧操作区</td></tr>
+          </tbody>
+        </table>
+        <div class="spec-alert spec-alert--info" style="margin-top:12px;"><span class="spec-alert__icon">&#9432;</span><div>
+          <strong>关键尺寸（含右侧操作的 PageHeader）</strong>：<code class="spec-code">min-height: 56px</code> | <code class="spec-code">padding: 20px</code> | 面包屑字号 11px | 标题字号 16px / font-weight 600 | 底部分割线 <code class="spec-code">rgba(0,0,0,0.06)</code><br>
+          L3-card 内<strong>轻页头基线</strong>（无右侧操作区时）见结构细则：<code class="spec-code">padding: 12px 20px</code>、面包屑 13px。两种形态均须白底轻页头，禁止大色块/重阴影。
+        </div></div>
+      </div>
+    </section>
+
+    <section class="spec-section" id="pub-emptystate">
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">4.2 EmptyState</h2>
+        <p class="spec-subsection__desc"><code class="spec-code">src/components/EmptyState.vue</code></p>
+        <div class="demo-box">
+          <div class="demo-box__body" style="display:flex;gap:24px;">
+            <div style="flex:1;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed var(--border-color);border-radius:12px;">
+              <div class="empty-state">
+                <div class="empty-state__icon">&#128230;</div>
+                <div class="empty-state__title">暂无数据</div>
+                <div class="empty-state__desc">当前没有任何内容</div>
+              </div>
+            </div>
+            <div style="flex:1;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed var(--border-color);border-radius:12px;">
+              <div class="empty-state">
+                <div class="empty-state__icon">&#128230;</div>
+                <div class="empty-state__title">暂无数据</div>
+                <div class="empty-state__desc">请先创建交付版本</div>
+                <button class="btn btn-md btn-primary">新建交付版本</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <table class="api-table" style="margin-top:16px;">
+          <thead><tr><th>属性</th><th>类型</th><th>必填</th><th>默认</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>title</code></td><td>string</td><td>—</td><td>'暂无数据'</td><td>空状态标题</td></tr>
+            <tr><td><code>description</code></td><td>string</td><td>—</td><td>'当前没有任何内容'</td><td>描述文字</td></tr>
+            <tr><td><code>showButton</code></td><td>boolean</td><td>—</td><td>false</td><td>是否显示操作按钮</td></tr>
+            <tr><td><code>buttonText</code></td><td>string</td><td>—</td><td>'操作'</td><td>按钮文案</td></tr>
+          </tbody>
+        </table>
+        <div class="spec-alert spec-alert--warn" style="margin-top:12px;"><span class="spec-alert__icon">&#9888;</span><div><strong>硬性规则</strong>：任何没有数据的表格、列表或画布，必须使用统一 EmptyState 兜底，且应附带 Primary 按钮引导。</div></div>
+      </div>
+    </section>
+
+    <section class="spec-section" id="pub-tablecard">
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">4.3 TableCard</h2>
+        <p class="spec-subsection__desc"><code class="spec-code">src/components/TableCard.vue</code></p>
+        <div class="demo-box">
+          <div class="demo-box__body" style="padding:0;">
+            <div style="display:flex;flex-direction:column;border:1px solid var(--border-color);">
+              <!-- Toolbar -->
+              <div style="padding:16px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-color);">
+                <span class="inp-search"><input class="inp inp-md" type="text" placeholder="搜索..." style="width:280px;padding-right:32px"><span class="inp-search-icon">&#128269;</span></span>
+                <button class="btn btn-md btn-default">导出列表</button>
+              </div>
+              <!-- Table -->
+              <div style="padding:20px;">
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>名称</th><th>状态</th><th>版本</th><th style="width:140px">操作</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <td style="font-weight:600;">核心交易应用</td>
+                        <td><span class="tag tag-sm tag-success-pastel">已发布</span></td>
+                        <td>v1.0.0</td>
+                        <td><button class="btn btn-link btn-sm">详情</button><button class="btn btn-link btn-sm">编辑</button></td>
+                      </tr>
+                      <tr>
+                        <td style="font-weight:600;">风控检测组件</td>
+                        <td><span class="tag tag-sm tag-processing-pastel">设计中</span></td>
+                        <td>v1.2.0-draft</td>
+                        <td><button class="btn btn-link btn-sm">详情</button><button class="btn btn-link btn-sm">编辑</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <table class="api-table" style="margin-top:16px;">
+          <thead><tr><th>属性</th><th>必填</th><th>默认</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>columns</code></td><td><span class="tag-required">必填</span></td><td>—</td><td>AntD Table 列定义</td></tr>
+            <tr><td><code>request</code></td><td><span class="tag-required">必填</span></td><td>—</td><td>(params) => Promise</td></tr>
+            <tr><td><code>exportable</code></td><td>—</td><td>false</td><td>导出按钮</td></tr>
+            <tr><td><code>scrollY</code></td><td>—</td><td>calc(100vh - 430px)</td><td>表格滚动区域高度</td></tr>
+          </tbody>
+        </table>
+        <h3 style="font-size:15px;font-weight:600;margin:16px 0 8px;">暴露方法</h3>
+        <table class="api-table"><thead><tr><th>方法</th><th>说明</th></tr></thead><tbody><tr><td><code>reload()</code></td><td>重载当前数据</td></tr><tr><td><code>reset()</code></td><td>清空搜索并重载</td></tr></tbody></table>
+      </div>
+    </section>
+
+            <section class="spec-section" id="pub-versionlist">
+      <div class="spec-subsection">
+        <h2 class="spec-subsection__title">4.4 VersionListPanel</h2>
+        <p class="spec-subsection__desc">
+          版本列表面板，用于 Split 模式的左侧 List 区域。<br>
+          作为 <code class="spec-code">split-layout</code> 的左子元素嵌入 L3-card，不独立使用圆角卡片。<br>
+          正式规范采用 M 方案：列表面板自身为白底容器，列表项为扁平行项，不再使用一组组独立小卡片。
+        </p>
+        <div class="demo-box">
+          <div class="demo-box__header">VersionListPanel（嵌入 L3-card split-layout）</div>
+          <div class="demo-box__body" style="padding:0;display:flex;height:420px;">
+            <div style="width:288px;background:#fff;border-right:1px solid rgba(0,0,0,0.06);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;">
+              <div style="padding:12px 16px;font-size:13px;font-weight:700;border-bottom:1px solid rgba(0,0,0,0.06);display:flex;align-items:center;gap:8px;">
+                版本管理 <span style="font-size:12px;color:var(--text-placeholder);font-weight:500;">共 4 个</span>
+              </div>
+              <div style="flex:1;padding:0;overflow-y:auto;">
+                <!-- active 行 -->
+                <div style="padding:12px 16px 12px 13px;background:rgba(230,244,255,0.7);border-left:3px solid var(--color-primary);border-bottom:1px solid rgba(0,0,0,0.06);cursor:pointer;">
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span style="width:6px;height:6px;border-radius:50%;background:var(--color-primary);"></span>
+                    <span style="font-size:13px;font-weight:700;color:var(--color-primary);">DES-APP-v2.2.0</span>
+                    <span style="font-size:11px;padding:1px 6px;border-radius:3px;background:#e6f7ff;color:var(--color-primary);font-weight:600;margin-left:auto;">设计中</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-secondary);">会员体系升级</div>
+                  <div style="font-size:11px;color:var(--text-placeholder);margin-top:4px;">2 小时前 · 张三</div>
+                </div>
+                <!-- 默认行 -->
+                <div style="padding:12px 16px;border-bottom:1px solid rgba(0,0,0,0.06);background:#fff;cursor:pointer;">
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span style="width:6px;height:6px;border-radius:50%;background:var(--color-primary);"></span>
+                    <span style="font-size:13px;font-weight:700;">DES-APP-v2.1.0</span>
+                    <span style="font-size:11px;padding:1px 6px;border-radius:3px;background:#e6f7ff;color:var(--color-primary);font-weight:600;margin-left:auto;">设计中</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-secondary);">用户权限模块重构</div>
+                  <div style="font-size:11px;color:var(--text-placeholder);margin-top:4px;">2026-05-03 · 张三</div>
+                </div>
+                <!-- 已完成行 -->
+                <div style="padding:12px 16px;border-bottom:1px solid rgba(0,0,0,0.06);background:#fff;cursor:pointer;">
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span style="width:6px;height:6px;border-radius:50%;background:var(--color-success);"></span>
+                    <span style="font-size:13px;font-weight:700;">v2.0.1</span>
+                    <span style="font-size:11px;padding:1px 6px;border-radius:3px;background:#f6ffed;color:var(--color-success);font-weight:600;margin-left:auto;">已完成</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-secondary);">订单回退修复</div>
+                  <div style="font-size:11px;color:var(--text-placeholder);margin-top:4px;">2026-04-22 · 张三</div>
+                </div>
+                <!-- 线上行 -->
+                <div style="padding:12px 16px;background:#fff;cursor:pointer;">
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span style="width:6px;height:6px;border-radius:50%;background:var(--color-success);"></span>
+                    <span style="font-size:13px;font-weight:700;">v2.0.0</span>
+                    <span style="font-size:11px;padding:1px 6px;border-radius:3px;background:#f6ffed;color:var(--color-success);font-weight:600;">线上</span>
+                    <span style="font-size:11px;padding:1px 6px;border-radius:3px;background:#f6ffed;color:var(--color-success);font-weight:600;">已完成</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-secondary);">订单流程优化</div>
+                  <div style="font-size:11px;color:var(--text-placeholder);margin-top:4px;">2026-04-18 · 张三</div>
+                </div>
+              </div>
+            </div>
+            <div style="flex:1;padding:16px;font-size:13px;color:var(--text-secondary);line-height:2;">
+              <strong style="color:var(--text-primary);">面板规格:</strong><br>
+              宽度: 288px（允许 280px ~ 300px） | 背景: #fff<br>
+              面板与详情通过右侧分割线区分，不再依赖灰底分区<br>
+              列表项内边距: 12px 16px<br>
+              列表项之间使用 1px 下边框，不额外使用圆角和阴影<br><br>
+              <strong style="color:var(--text-primary);">状态表达:</strong><br>
+              hover: 浅灰底，不能新增描边或阴影<br>
+              active: 浅蓝底 + 3px 主色左条 + 标题主色<br>
+              默认态: 白底 + 文本主色<br>
+              已完成 / 线上: 通过 dot 和 tag 表达，不改变整行底色<br><br>
+              <strong style="color:var(--text-primary);">列表项结构:</strong><br>
+              行1: 圆点 + 版本号 + 状态标签<br>
+              行2: 版本名称<br>
+              行3: 元数据（时间 · 责任人）<br><br>
+              <strong style="color:var(--text-primary);">适用判断:</strong><br>
+              适合版本、记录、对象实例等高密度选择列表；<br>
+              不适合需要大缩略图、封面卡片、富媒体摘要的场景。
+            </div>
+          </div>
+        </div>
+
+        <table class="api-table" style="margin-top:16px;">
+          <thead><tr><th>状态</th><th>背景</th><th>边框</th><th>名称颜色</th></tr></thead>
+          <tbody>
+            <tr><td><strong>默认</strong></td><td>#fff</td><td>仅下边框 <code>rgba(0,0,0,0.06)</code></td><td>var(--text-primary)</td></tr>
+            <tr><td><strong>hover</strong></td><td>var(--bg-subtle-grey-2)</td><td>不新增描边</td><td>var(--text-primary)</td></tr>
+            <tr><td><strong>active</strong></td><td><code>rgba(230,244,255,0.7)</code></td><td>左侧 3px 主色条</td><td>var(--color-primary)</td></tr>
+            <tr><td><strong>已完成 / 线上</strong></td><td>#fff</td><td>仍按默认行项处理</td><td>var(--text-primary)</td></tr>
+          </tbody>
+        </table>
+
+        <div class="spec-alert spec-alert--info" style="margin-top:12px;"><span class="spec-alert__icon">&#9432;</span><div>
+          <strong>约束</strong>：VersionListPanel 是 Split 左栏基线组件；默认采用白底扁平列表，禁止回退为一组组悬浮小卡片，除非该页面明确属于封面式浏览或富媒体列表场景。
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- 5. INTERACTION -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <section class="spec-section" id="interaction">
+      <h1 class="spec-section__title">5. 交互体验底线</h1>
+
+      <div class="demo-box">
+        <div class="demo-box__body">
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <!-- Loading -->
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <button class="btn btn-md btn-primary btn-loading">Loading</button>
+              <div><strong>Loading 反馈</strong> — 按钮 <code class="spec-code">loading</code> 属性；列表使用 <code class="spec-code">&lt;a-skeleton&gt;</code></div>
+            </div>
+            <!-- Toast -->
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <div class="toast toast-success" style="position:static;transform:none;">&#10003; 操作成功！</div>
+              <div><strong>完成提示</strong> — 必须 <code class="spec-code">message.success / message.error</code></div>
+            </div>
+            <!-- Popconfirm -->
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <button class="btn btn-md btn-danger-outline">删除</button>
+              <div><strong>二次确认</strong> — 破坏性操作必须 <code class="spec-code">a-popconfirm</code></div>
+            </div>
+            <!-- Skeleton -->
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <div style="display:flex;flex-direction:column;gap:8px;width:200px;">
+                <div class="skeleton" style="height:16px;width:100%;"></div>
+                <div class="skeleton" style="height:16px;width:80%;"></div>
+              </div>
+              <div><strong>Skeleton</strong> — 列表/表格加载时显示骨架屏</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec-alert spec-alert--danger" style="margin-top:16px;"><span class="spec-alert__icon">&#10060;</span><div><strong>严禁双层滚动条</strong>。内部使用 Flex + <code class="spec-code">min-height: 0</code> + <code class="spec-code">overflow-y: auto</code> 实现独立滚动。</div></div>
+
+      <h3 style="font-size:15px;font-weight:600;margin:20px 0 12px;">交互底线清单</h3>
+      <table class="api-table">
+        <thead><tr><th>规则</th><th>要求</th></tr></thead>
+        <tbody>
+          <tr><td>反馈闭环</td><td>任何网络请求操作必须有 Loading + Toast 提示</td></tr>
+          <tr><td>滚动条治理</td><td>严禁 L3 内容区全局双层滚动条，内部独立滚动</td></tr>
+          <tr><td>空状态兜底</td><td>无数据时必须使用 EmptyState 组件 + Primary 引导按钮</td></tr>
+          <tr><td>排版模式</td><td>严禁同一列表容器混用"柔光卡片"和"网格密排"</td></tr>
+          <tr><td>Diff 卡片</td><td>禁止用"左侧细色条"表达状态，统一用"底色+边框色"</td></tr>
+          <tr><td>两字空格</td><td>两字中文按钮中间加半角空格（"保 存"、"取 消"）</td></tr>
+          <tr><td>Primary 唯一</td><td>一个区域只能有一个 Primary 按钮</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- 6. DELIVERY DOMAIN -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <section class="spec-section" id="delivery-rules">
+      <h1 class="spec-section__title">6. 交付计划域规范</h1>
+      <p class="spec-section__desc">适用于交付计划、概要设计、同步历史对比三个相关页面。硬性条目见 UI-009；Split 左栏必须遵循 M 基线扁平列表（UI-005 / VersionListPanel）。</p>
+
+      <div class="demo-box">
+        <div class="demo-box__header">L3 Split 工作区示意（M 基线 · 白底扁平列表）</div>
+        <div class="demo-box__body" style="padding:16px;background:var(--bg-l3);">
+          <div style="background:#fff;border-radius:16px;box-shadow:var(--shadow-card);overflow:hidden;display:flex;flex-direction:column;min-height:280px;">
+            <div style="padding:12px 20px;border-bottom:1px solid var(--border-color);background:#fff;flex-shrink:0;">
+              <div style="font-size:13px;color:var(--text-placeholder);margin-bottom:2px;">应用管理 <span style="margin:0 4px;">/</span> 智慧零售</div>
+              <div style="font-size:16px;font-weight:600;">交付</div>
+            </div>
+            <div style="flex:1;display:flex;overflow:hidden;min-height:0;background:#fff;">
+              <!-- List：扁平行项，非悬浮卡片 -->
+              <div style="width:288px;border-right:1px solid var(--border-color);display:flex;flex-direction:column;flex-shrink:0;">
+                <div style="padding:12px 16px;font-size:13px;font-weight:700;border-bottom:1px solid var(--border-color);">交付计划 <span style="font-size:12px;color:var(--text-placeholder);font-weight:500;">共 3 个</span></div>
+                <div style="padding:12px 16px 12px 13px;border-left:3px solid var(--color-primary);background:rgba(230,244,255,0.7);border-bottom:1px solid var(--border-color);">
+                  <div style="font-size:13px;font-weight:700;color:var(--color-primary);">Sprint 2026-W16</div>
+                  <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">2026-04-14 ~ 2026-04-25</div>
+                </div>
+                <div style="padding:12px 16px;border-bottom:1px solid var(--border-color);">
+                  <div style="font-size:13px;font-weight:700;">Sprint 2026-W15</div>
+                  <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">2026-04-01 ~ 2026-04-12</div>
+                </div>
+                <div style="padding:12px 16px;border-bottom:1px solid var(--border-color);">
+                  <div style="font-size:13px;font-weight:700;">Sprint 2026-W14</div>
+                  <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">2026-03-17 ~ 2026-03-28</div>
+                </div>
+              </div>
+              <!-- Detail -->
+              <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+                <div style="padding:16px 20px;border-bottom:1px solid var(--border-color);flex-shrink:0;">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div style="font-size:16px;font-weight:700;">Sprint 2026-W16</div>
+                    <span class="tag tag-sm tag-processing-pastel">进行中</span>
+                    <div style="margin-left:auto;"><button class="btn btn-sm btn-primary">编 辑</button></div>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-secondary);margin-top:8px;">2026-04-14 ~ 2026-04-25</div>
+                </div>
+                <div style="flex:1;padding:16px 20px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;">
+                  <div style="border:1px solid var(--border-color);border-radius:12px;overflow:hidden;">
+                    <div style="padding:12px 16px;background:var(--bg-subtle-grey-2);border-bottom:1px solid var(--border-color);font-size:13px;font-weight:700;">设计概况</div>
+                    <div style="padding:12px 16px;display:flex;gap:8px;">
+                      <span class="tag tag-sm tag-success-pastel">3 已完成</span>
+                      <span class="tag tag-sm tag-processing-pastel">2 进行中</span>
+                      <span class="tag tag-sm tag-warning-pastel">1 待审核</span>
+                    </div>
+                  </div>
+                  <div style="border:1px solid var(--border-color);border-radius:12px;overflow:hidden;">
+                    <div style="padding:12px 16px;background:var(--bg-subtle-grey-2);border-bottom:1px solid var(--border-color);font-size:13px;font-weight:700;">ADR 附件</div>
+                    <div style="padding:12px 16px;font-size:12px;color:var(--text-secondary);">无附件</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec-alert spec-alert--danger" style="margin-top:12px;"><span class="spec-alert__icon">&#10060;</span><div>
+        <strong>禁止</strong>：交付域 Split 左栏使用一组组带 gap 的悬浮 <code class="spec-code">mini-card</code>。必须使用扁平行项 + 下边框 + Active 左侧主色条（与 §3.3 / VersionListPanel 一致）。
+      </div></div>
+
+      <h3 style="font-size:15px;font-weight:600;margin:20px 0 12px;">域规范清单</h3>
+      <table class="api-table">
+        <thead><tr><th>规则</th><th>要求</th><th>对应代码</th></tr></thead>
+        <tbody>
+          <tr><td>左栏列表</td><td>M 基线白底扁平列表；禁止悬浮小卡片组</td><td>VersionListPanel / 交付列表</td></tr>
+          <tr><td>L3 分层</td><td>Mega-Card 外层可有阴影；内部模块 <code class="spec-code">bg-white + border + rounded-xl</code>，去阴影</td><td>MainLayout.vue</td></tr>
+          <tr><td>右侧详情 Header</td><td>Header 与 Body 分层；标题+状态+主操作首行可见；底部分割线 1px</td><td>OutlineDesign.vue</td></tr>
+          <tr><td>模块间距</td><td>同层级 16px；跨层重点模块 24px</td><td>—</td></tr>
+          <tr><td>卡片标题位置</td><td>同一页面内统一，默认「标题在卡片 Header 内」，Header 使用底部分割线</td><td>—</td></tr>
+          <tr><td>设计态分栏</td><td>约 4:6（左设计状态/评审记录，右应用需求列表），三类卡片统一无阴影</td><td>OutlineDesign.vue</td></tr>
+          <tr><td>需求列表行</td><td>行高紧凑，正文 13-14px，次信息 12px，6px 小圆点锚点</td><td>OutlineDesign.vue</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>

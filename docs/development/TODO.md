@@ -33,6 +33,9 @@
   - 待设计：宿主 capability 发现、授权/确认、引用解析失败时的降级、结果证据如何进入 check。
 - [ ] **自定义 workflow 的自动入口**
   - 自定义 workflow 可通过 `task new <id>` 使用；尚未自动生成 `.opencode/.claude/.agents` 的 `/harness-<id>` 命令/agent 文件。
+- [ ] **企业规范包接入 context_policy**
+  - 已将 `asset-vault-master` 的设计规范整理到 `standards/enterprise-harness/`；
+    尚未接入 workflow 的 `required_standards` 和 `task context`，也未启用原 hooks/gates。
 - [ ] **旧任务目录的可读名称迁移**
   - v1.1.0 只对新任务使用可读命名；旧任务不会自动改名。若要批量迁移需更新 task.json.id、任务路径、证据引用并保留旧 ID 别名。
 - [ ] **旧自定义文件的迁移**
