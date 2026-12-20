@@ -62,6 +62,8 @@ class V04FeatureTest(unittest.TestCase):
             ".opencode/skills",
             ".harness/skills",
             ".harness/mcp",
+            ".harness/wiki",
+            ".harness/extensions",
             ".opencode/opencode.jsonc",
         ):
             self.assertFalse((self.root / name).exists(), name)

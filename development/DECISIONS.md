@@ -32,5 +32,5 @@
 - 不是跨机器锁：`owner` 只是协作约定。
 - 不是语义记忆：`memory search` 是标准库关键词匹配，没有 embedding。
 - 不是“绝对安全”：日志脱敏是正则安全网；不要提交 `.env`/密钥/私有客户数据。
-- 不包含 repo-wiki / 扩展执行引擎；`extensions/`、`wiki/` 目前是骨架/预留。
+- 不包含 repo-wiki / 扩展执行引擎；未实现的 `extensions/`、`wiki/` 不再默认生成（v1.0.1）。未来若实现，页面归入 `analysis/pages/`，不另起顶层知识层。
 - 不把 `progress.auto.json`、`analysis` 或 memory 当作业务验收的充分证据。

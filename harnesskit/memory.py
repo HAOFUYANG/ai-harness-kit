@@ -202,7 +202,7 @@ def search_memory(root: Path, query: str, *, limit: int = 5,
                   status: str = "active") -> list[dict]:
     """Small keyword search over active memory (stdlib only).
 
-    Designers can later swap this for embeddings/repo-wiki search; the CLI
+    Designers can later swap this for embeddings/semantic search; the CLI
     contract stays the same.
     """
     query = (query or "").strip().lower()

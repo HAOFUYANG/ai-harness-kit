@@ -482,7 +482,7 @@ def build_analysis(root: Path) -> dict[str, Any]:
     )
     docs_text["architecture.md"] = header("Architecture") + (
         "## 目录 / 模块映射\n\n" + module_lines + "\n\n"
-        "> 这是目录推断，不包含静态依赖图。真实调用关系需读代码或接入 repo-wiki。\n\n"
+        "> 这是目录推断，不包含静态依赖图。真实调用关系需读代码。\n\n"
         "## 入口与构建线索\n\n"
         + "\n".join(f"- `{name}`" for name in (["package.json"] if pkg else []))
         + "\n\n## 未知\n\n" + unknown_lines + "\n"

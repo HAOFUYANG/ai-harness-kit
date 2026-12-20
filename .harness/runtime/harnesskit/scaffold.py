@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 from .content import (
-    EXTENSIONS_README, HARNESS_README, LOGS_README, MEMORY_README,
-    PROMPTS_README, PROMPT_TEMPLATES, ROLE_TOPICS, SHARED_RULES, WIKI_README,
+    HARNESS_README, LOGS_README, MEMORY_README,
+    PROMPTS_README, PROMPT_TEMPLATES, ROLE_TOPICS, SHARED_RULES,
 )
 from .definitions import default_roles, default_workflows, load_catalog
 from .storage import encoded
@@ -128,9 +128,6 @@ def skeleton_files(tools) -> dict[str, bytes]:
         files[f".harness/prompts/templates/{name}"] = text.encode()
     files[".harness/logs/README.md"] = LOGS_README.encode()
     files[".harness/memory/README.md"] = MEMORY_README.encode()
-    files[".harness/extensions/README.md"] = EXTENSIONS_README.encode()
-    files[".harness/extensions/index.json"] = _json({"schema_version": 1, "extensions": {}})
-    files[".harness/wiki/README.md"] = WIKI_README.encode()
     files[".harness/memory/index.json"] = _json({"schema_version": 1, "entries": []})
     files[".harness/memory/inbox/README.md"] = (
         "# memory/inbox\n\n候选记忆先放这里；经负责人/主 Agent 复核后才进入 active。\n"

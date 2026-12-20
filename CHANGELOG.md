@@ -12,6 +12,7 @@
 - 日志归档不再生成 `.tar.gz` / `.gz` / `.zip`：旧 run 日志原样复制到 `.harness/logs/archive/<task>/<run-id>/`，events 轮转成普通 `.jsonl`；retention 使用 `archive_after_days`。
 - 新增 `tests/test_v11_naming.py`、`tests/test_v12_context.py` 等测试，全量 93 tests 通过；OpenCode 三场景 demo 验证见 [v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
 - 新增显式 `--allow-downgrade`：默认仍拒绝降级；当前发布线重置为 1.0.1 时可在确认后备份并同步受管文件。
+- 移除未实现的 `.harness/wiki/`、`.harness/extensions/` 默认占位：项目知识统一由 `analysis/`、`memory/` 表达；升级时只清理未被修改过的旧占位文件。
 
 ## 1.0.0 — 2026-12-20（正式版）
 

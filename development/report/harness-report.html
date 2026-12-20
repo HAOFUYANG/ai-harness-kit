@@ -638,8 +638,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
 ├─ <span class="g">logs/</span>                          events.jsonl（发生过什么）+ archive/（旧日志）
 ├─ <span class="u">update.json + update/</span>          升级从哪里来、上次什么时候升过
 ├─ <span class="u">backups/</span>                        每次安装/升级之前的备份
-├─ .gitignore                      忽略 backups/ 和 .lock/
-└─ extensions/ + wiki/             留给以后扩展的位置
+└─ .gitignore                      忽略 backups/ 和 .lock/
     </div>
   </div>
   <div class="legend"><span class="managed">受安装清单管理（可校验）</span><span class="derived">自动生成（可重算）</span><span class="protected">你的内容（升级保护）</span><span class="evidence">检查证据</span><span class="update">升级专用</span></div>
@@ -736,7 +735,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
     <div class="card">
       <span class="pill">以后再看</span>
       <ul class="todo-list">
-        <li><span class="pri">P2</span><span>把项目知识做成可查的百科 <small>repo-wiki / extensions 还只是占位目录。</small></span></li>
+        <li><span class="pri">P2</span><span>把项目知识做成可查的百科 <small>repo-wiki 尚未实现；已移除默认的 wiki / extensions 空占位。</small></span></li>
         <li><span class="pri">P2</span><span>记录检查什么时候开始，比较两次运行的差别 <small>现在只记检查结束。</small></span></li>
         <li><span class="pri">P2</span><span>推荐下一步做得更聪明 <small>现在只看依赖和优先级。</small></span></li>
         <li><span class="pri">P2</span><span>扩大日志脱敏范围 <small>context / 旧版 task 里的检查记录 / 记忆还不会自动脱敏。</small></span></li>

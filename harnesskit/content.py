@@ -194,8 +194,6 @@ HARNESS_README = """# ai-harness-kit 项目目录
 | `memory/` | 跨任务的经验与决策，`inbox` 是待审候选 |
 | `logs/events.jsonl` | 跨任务 append-only 事件账本 |
 | `logs/README.md` | 日志说明（现有 run 日志仍在 tasks/<id>/runs） |
-| `extensions/` | 可选扩展，如 repo-wiki 的落点（后续） |
-| `wiki/` | repo-wiki 等生成知识（可选，独立于 analysis） |
 | `runtime/harnesskit/` | 随项目携带的 stdlib runtime |
 | `backups/`, `.lock/` | 安装/升级备份与运行期锁 |
 
@@ -296,29 +294,3 @@ python3 .harness/run.py memory stale L-0001                 # 标记过时
 # v0.4 shipped the pre-CLI memory README.  Upgrade may refresh only this exact
 # legacy default (never a human-edited README) to the v0.5 command documentation.
 MEMORY_README_V04_SHA256 = "d7818ee22443400cf0625da9cc399e37dbcc586fa2ce112dcd6050d8754e5258"
-
-EXTENSIONS_README = """# extensions/
-
-可选扩展的注册与状态。默认不启用任何外部扩展；扩展不能自动执行、联网或读取密钥。
-
-`index.json` 示例：
-
-```json
-{"schema_version": 1, "extensions": {}}
-```
-
-后续 repo-wiki 等扩展：`extensions/<id>/manifest.json`、`config.json`、`state.json`；
-其知识产物放 `.harness/wiki/`，不是 `.harness/analysis/`。
-"""
-
-WIKI_README = """# wiki/ (可选)
-
-repo-wiki 等工具生成的仓库知识。它是派生层，不是 source of truth：
-
-- `index.json`：页面索引；每页含 source_paths / tags / stale。
-- `meta.json`：生成器、版本、source_commit、input_digest、生成时间。
-- `pages/`：架构 / 模块 / 流程 / 概念页面。
-
-启用扩展前此目录可以不存在。分析（analysis）来自项目事实，记忆（memory）来自工作沉淀，
-wiki 来自代码叙事；三者不要混用。所有 wiki 结论都必须能引用到代码。
-"""

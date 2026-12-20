@@ -46,7 +46,7 @@
 
 ## P2 — 后续能力
 
-- [ ] repo-wiki / `extensions/` 扩展执行模型：目前仅骨架，未实现索引、引用、stale。
+- [ ] repo-wiki / 扩展执行模型：尚未实现；v1.0.1 已移除默认的 `wiki/` / `extensions/` 空占位。未来实现时，项目页面优先考虑放 `analysis/pages/`，不新增顶层知识目录。
 - [ ] `check.started` / `run.started` 事件；run 对比与失败原因聚合。
 - [ ] `task next` 的调度更强（按 `check_is_current`/owner/任务依赖）；目前是简单依赖+优先级启发式。
 - [ ] 日志/报告中的 `worker` 工具调用与 token 使用——当前不记录，且需要隐私与成本权衡。

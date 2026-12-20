@@ -23,6 +23,7 @@
 - 新任务/运行/子任务使用可读目录名（中文 slug 保留），旧 ID 与显式 `--id` 兼容；
 - 日志归档改为纯文本目录与 `.jsonl` 轮转，不生成 zip / gzip / tar；
 - 93 个自动化测试通过；三场景 demo 验证见 [development/validation/v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
+- 移除未实现的 `.harness/wiki/`、`.harness/extensions/` 默认占位；项目事实、经验、规范分别留在 analysis / memory / standards。
 
 设计说明见 [development/releases/v1.0.1.md](development/releases/v1.0.1.md)；开发阶段的细化记录保留在
 [development/releases/v1.1.0.md](development/releases/v1.1.0.md)、[development/releases/v1.2.0.md](development/releases/v1.2.0.md)。

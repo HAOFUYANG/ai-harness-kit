@@ -102,7 +102,8 @@ def _prune_legacy_builtins(root, old, records, changes):
 
 
 def _prune_empty_builtin_dirs(root):
-    for relative in (".opencode/skills", ".harness/skills", ".harness/mcp"):
+    for relative in (".opencode/skills", ".harness/skills", ".harness/mcp",
+                     ".harness/extensions", ".harness/wiki"):
         folder = root / relative
         if not folder.is_dir():
             continue
@@ -116,6 +117,29 @@ def _prune_empty_builtin_dirs(root):
             folder.rmdir()
         except OSError:
             pass
+
+
+_RETIRED_PLACEHOLDER_HASHES = {
+    ".harness/wiki/README.md":
+        "b7fbbe019162c0339eda99bd9b7c13bae8d11b27f0c6fc8da995a6782267873f",
+    ".harness/extensions/README.md":
+        "93c9e12d7899f970a05db543aa520e30c9872675335e2910d4a71bbfe82f0082",
+    ".harness/extensions/index.json":
+        "47c084fa06d90254d6ccd7ed34eb918b1b6ee92f31e2d1a693dc2eca52c2b40d",
+}
+
+
+def _retire_placeholder_files(root, changes):
+    """Remove only untouched v0.4 wiki/extensions placeholders on upgrade.
+
+    Those directories were never user-facing features.  A mixed directory, a
+    modified README, or an actual extension replaces the fingerprint and is
+    left alone.
+    """
+    for relative, expected in _RETIRED_PLACEHOLDER_HASHES.items():
+        data = read_bytes(root, relative)
+        if data is not None and digest(data) == expected:
+            changes[relative] = None
 
 
 def block(text):
@@ -282,6 +306,7 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     for name, payload in skeleton_files(tools).items():
         if read_bytes(root, name) is None:
             changes.setdefault(name, payload)
+    _retire_placeholder_files(root, changes)
     legacy_readme = read_bytes(root, ".harness/memory/README.md")
     if (legacy_readme is not None and digest(legacy_readme) == MEMORY_README_V04_SHA256
             and legacy_readme != MEMORY_README.encode()):
