@@ -12,7 +12,13 @@
   "source_digest": "sha256:381229c8a64671f9df1e2b7a66b2414f9e24cd469a03450679ab59538caa8fe3",
   "entry": "INDEX.md",
   "rules_index": "design-rules/README.md",
-  "applicable_to": ["java17", "spring-boot", "mysql", "vue3", "ant-design-vue", "apaas"],
-  "context_map": "context-map.json",
-  "notes": "Installed under .harness/standards/ and routed by workflow/role context-map. Hooks and gates remain reference copies and are not auto-registered."
+  "applicable_to": [
+    "java17",
+    "spring-boot",
+    "mysql",
+    "vue3",
+    "ant-design-vue",
+    "apaas"
+  ],
+  "notes": "Original import metadata retained outside the pure Markdown standard. Workflow/role routing now lives in harnesskit/standards_catalog.json. Hooks, gates, HTML reference and upstream instructions are reference-only and not installed."
 }

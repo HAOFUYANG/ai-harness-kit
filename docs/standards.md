@@ -1,15 +1,19 @@
 # 标准包与上下文
 
-企业规范随 Harness 安装到业务项目：
+企业规范以纯 Markdown 随 Harness 安装到业务项目：
 
 ```text
 .harness/standards/
-├── index.json                       # 已安装规范包注册表
 └── enterprise-harness/
-    ├── context-map.json             # workflow + role → 规范文档
-    ├── design-rules/README.md       # 规范正文总索引
-    └── design-rules/*.md
+    ├── INDEX.md                   # 规范包入口
+    ├── PROVENANCE.md              # 来源与摘要
+    └── design-rules/              # 规范正文总索引 + 各标准
+        ├── README.md
+        └── *.md
 ```
+
+标准目录只放 `.md`，不含 skill、脚本、HTML 或 JSON 元数据。
+workflow / role 的路由在 `.harness/runtime/harnesskit/standards_catalog.json`。
 
 ## 如何生效
 
@@ -19,7 +23,7 @@
 python3 .harness/run.py task context <任务编号> --role backend
 ```
 
-`task context` 会读取 `context-map.json`，返回：
+`task context` 会读取 runtime 里的 `standards_catalog.json`，返回：
 
 - `standards.must_read`：当前 workflow 和角色适用的文档（也会加入 Context Pack 的 `must_read`）
 - `standards.optional_read`：可选参考文档
@@ -27,7 +31,8 @@ python3 .harness/run.py task context <任务编号> --role backend
 
 读取规范时写清文档路径和规则 ID，例如 `API-001`。规范只提供检查依据；
 检查是否通过仍以 `.harness/tasks/<id>/runs/` 的真实命令证据和 `check.json` 为准。
-原文 hook / gate 脚本仍是参考资产，不会自动执行。
+原 hooks、gates、HTML 视觉参考和上游 skill/CLAUDE/AGENTS 已移到源码仓库
+`development/standards-reference/`，不随标准包安装，也不会自动执行。
 
 ## 适用性
 

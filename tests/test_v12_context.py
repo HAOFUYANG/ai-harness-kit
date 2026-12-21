@@ -63,12 +63,14 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertFalse(complex_context["review_satisfied"])
 
     def test_standards_pack_is_installed_and_routed_by_workflow_and_role(self):
-        index = read_json(self.root, ".harness/standards/index.json")
-        self.assertIn("enterprise-harness", index["packs"])
+        catalog = read_json(self.root, ".harness/runtime/harnesskit/standards_catalog.json")
+        self.assertIn("enterprise-harness", catalog["packs"])
         self.assertTrue(
             (self.root / ".harness/standards/enterprise-harness/design-rules/"
              "general-principles-standard.md").is_file())
-        context_map = read_json(self.root, ".harness/standards/enterprise-harness/context-map.json")
+        self.assertTrue(all(path.suffix == ".md" for path in
+                            (self.root / ".harness/standards").rglob("*") if path.is_file()))
+        context_map = catalog["packs"]["enterprise-harness"]
         routed = {path for section in ("workflows", "roles")
                   for profile in context_map[section].values()
                   for key in ("must_read", "optional")

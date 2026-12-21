@@ -14,7 +14,8 @@
 - 新增显式 `--allow-downgrade`：默认仍拒绝降级；当前发布线重置为 1.0.1 时可在确认后备份并同步受管文件。
 - 移除未实现的 `.harness/wiki/`、`.harness/extensions/` 默认占位；升级时只清理未被修改过的旧占位文件。
 - run 日志文件改用 `.txt` 后缀（`gate-N.txt`、`worker.txt`），不再生成或扫描 `.log`；升级时会把未被占用 `.txt` 的旧 `gate-*.log` / `worker.log` 原名迁移并更新 JSON 路径引用。
-- 标准包安装到 `.harness/standards/`；新增 `standards/index.json` 与 `context-map.json`，workflow 的 `context_policy.standard_packs` 按 workflow/role 选择规范，`task context` 返回 `standards.must_read`。
+- 标准包安装到 `.harness/standards/` 且只包含纯 Markdown（`INDEX.md`、`PROVENANCE.md`、`design-rules/*.md`）；workflow/role 路由移入 runtime 的 `harnesskit/standards_catalog.json`，workflow 的 `context_policy.standard_packs` 选择规范，`task context` 返回 `standards.must_read`。
+- 原标准包里的 hooks、gates、HTML 视觉参考、上游 `CLAUDE.md` / `AGENTS.md` / `SKILL.md` 和来源 JSON 移到 `development/standards-reference/`，不随标准包安装。
 - 移除 memory 功能：不再生成 `.harness/memory/`，删除 CLI、提示、doctor 统计和保护快照中的 memory 分支；旧空占位会在升级时清理。
 
 ## 1.0.0 — 2026-12-20（正式版）

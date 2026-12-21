@@ -16,3 +16,6 @@ ai-harness = "harnesskit.cli:main"
 
 [tool.setuptools]
 packages = ["harnesskit"]
+
+[tool.setuptools.package-data]
+harnesskit = ["standards_catalog.json"]

@@ -4,8 +4,8 @@
 
 > **权威路径（仓库内，相对仓库根）**
 > - 快速指引（本文）：`CLAUDE.md`
-> - 规范正文：`../design-rules/`
-> - 目录索引：`../design-rules/README.md`
+> - 规范正文：`../../../../standards/enterprise-harness/design-rules/`
+> - 目录索引：`../../../../standards/enterprise-harness/design-rules/README.md`
 
 ## 规范体系
 
@@ -13,7 +13,7 @@
 
 | 规范集     | 适用场景                                                           | 路径                            |
 | ---------- | ------------------------------------------------------------------ | ------------------------------- |
-| 设计规范   | 编写PRD、领域建模、架构设计、API设计、数据设计、质量设计、技术栈、UI | `../design-rules/` |
+| 设计规范   | 编写PRD、领域建模、架构设计、API设计、数据设计、质量设计、技术栈、UI | `../../../../standards/enterprise-harness/design-rules/` |
 | 实现检查清单 | Java/Spring 编码、分层、接口实现、DB/SQL、安全可观测、测试准入、前端 UI | 同上（各文档实现章节）          |
 
 ## 铁律
@@ -30,28 +30,28 @@
 
 ## 规范索引
 
-### 设计规范 (`../design-rules/`)
+### 设计规范 (`../../../../standards/enterprise-harness/design-rules/`)
 
 | 文档 | 条目 | 核心内容 |
 | ---- | ---- | -------- |
-| [设计总纲](../design-rules/general-principles-standard.md) | GEN-001~005 | 错误行为列表、章节顺序、依赖关系、设计原则、不涉及判断 |
-| [PRD编写规范](../design-rules/prd-standard.md) | PRD-001~009 | 产品概述、功能规格、业务规则、验收标准、追溯矩阵 |
-| [需求迭代说明书编写规范](../design-rules/requirement-iteration-standard.md) | RIT-001~008 | 项目级需求档案：每次需求新增/变更/取消登记、迭代累积、追溯矩阵 |
-| [概要设计编写规范](../design-rules/conceptual-design-standard.md) | CDS-001~015 | 企业标准概要设计模板：编写目的、需求基本信息、批次变动、应用架构设计 |
-| [领域设计规范](../design-rules/domain-design-standard.md) | DOMAIN-001~009 | 实体/值对象/聚合识别、领域模型图、用例图 |
-| [系统架构设计规范](../design-rules/architecture-standard.md) | ARCH-001~015 | 逻辑/部署架构、技术栈、微服务命名；工程分层实现检查 |
-| [技术栈规范](../design-rules/tech-stack-standard.md) | STACK-001~007 | aPaaS 部署域基线：Java17、模块结构、ORM、Feign/Redis |
-| [项目初始化规范](../design-rules/project-init-standard.md) | INIT-001~014 | 新工程骨架：模块/包结构、命名、配置、Git、验收清单 |
-| [API设计规范](../design-rules/api-design-standard.md) | API-001~018 | URI/DTO/订阅API；Controller 实现检查（API-001/002/003 仅本组织平台 5 强制） |
-| [数据设计规范](../design-rules/data-design-standard.md) | DATA / DB / SQL | E-R、DDL、类图、时序图；MySQL/ORM 实现检查 |
-| [系统质量设计规范](../design-rules/system-quality-standard.md) | QUAL / OBS / SEC / EXT / PERF | 安全、缓存；可观测、权限、外部调用、性能 |
-| [Java/Spring 编码规范](../design-rules/java-coding-standard.md) | JAVA / SPRING / BIZ | 编码基础、Spring 配置、事务与业务 |
-| [单元测试规范](../design-rules/unit-test-standard.md) | TEST-001~013 | JUnit5+Mockito；测试准入与覆盖 |
-| [UI 设计与前端实现规范](../design-rules/ui-design-standard.md) | UI-001~010 | L1/L2/L3 骨架、Tokens、Split、AntD、交互底线 |
-| [页面结构细则](../design-rules/ui-structure-reference.md) | （参考） | page-header / Split M 基线布局细则 |
-| [UI Agent 视觉参考](../design-rules/ui-spec-agent-reference.html) | （参考） | Design Tokens / 组件 Demo（浏览器打开） |
+| [设计总纲](../../../../standards/enterprise-harness/design-rules/general-principles-standard.md) | GEN-001~005 | 错误行为列表、章节顺序、依赖关系、设计原则、不涉及判断 |
+| [PRD编写规范](../../../../standards/enterprise-harness/design-rules/prd-standard.md) | PRD-001~009 | 产品概述、功能规格、业务规则、验收标准、追溯矩阵 |
+| [需求迭代说明书编写规范](../../../../standards/enterprise-harness/design-rules/requirement-iteration-standard.md) | RIT-001~008 | 项目级需求档案：每次需求新增/变更/取消登记、迭代累积、追溯矩阵 |
+| [概要设计编写规范](../../../../standards/enterprise-harness/design-rules/conceptual-design-standard.md) | CDS-001~015 | 企业标准概要设计模板：编写目的、需求基本信息、批次变动、应用架构设计 |
+| [领域设计规范](../../../../standards/enterprise-harness/design-rules/domain-design-standard.md) | DOMAIN-001~009 | 实体/值对象/聚合识别、领域模型图、用例图 |
+| [系统架构设计规范](../../../../standards/enterprise-harness/design-rules/architecture-standard.md) | ARCH-001~015 | 逻辑/部署架构、技术栈、微服务命名；工程分层实现检查 |
+| [技术栈规范](../../../../standards/enterprise-harness/design-rules/tech-stack-standard.md) | STACK-001~007 | aPaaS 部署域基线：Java17、模块结构、ORM、Feign/Redis |
+| [项目初始化规范](../../../../standards/enterprise-harness/design-rules/project-init-standard.md) | INIT-001~014 | 新工程骨架：模块/包结构、命名、配置、Git、验收清单 |
+| [API设计规范](../../../../standards/enterprise-harness/design-rules/api-design-standard.md) | API-001~018 | URI/DTO/订阅API；Controller 实现检查（API-001/002/003 仅本组织平台 5 强制） |
+| [数据设计规范](../../../../standards/enterprise-harness/design-rules/data-design-standard.md) | DATA / DB / SQL | E-R、DDL、类图、时序图；MySQL/ORM 实现检查 |
+| [系统质量设计规范](../../../../standards/enterprise-harness/design-rules/system-quality-standard.md) | QUAL / OBS / SEC / EXT / PERF | 安全、缓存；可观测、权限、外部调用、性能 |
+| [Java/Spring 编码规范](../../../../standards/enterprise-harness/design-rules/java-coding-standard.md) | JAVA / SPRING / BIZ | 编码基础、Spring 配置、事务与业务 |
+| [单元测试规范](../../../../standards/enterprise-harness/design-rules/unit-test-standard.md) | TEST-001~013 | JUnit5+Mockito；测试准入与覆盖 |
+| [UI 设计与前端实现规范](../../../../standards/enterprise-harness/design-rules/ui-design-standard.md) | UI-001~010 | L1/L2/L3 骨架、Tokens、Split、AntD、交互底线 |
+| [页面结构细则](../../../../standards/enterprise-harness/design-rules/ui-structure-reference.md) | （参考） | page-header / Split M 基线布局细则 |
+| [UI Agent 视觉参考](../ui-spec-agent-reference.html) | （参考） | Design Tokens / 组件 Demo（浏览器打开） |
 
-场景速查见：`../design-rules/README.md`。
+场景速查见：`../../../../standards/enterprise-harness/design-rules/README.md`。
 
 > **前端 UI 加载顺序**：`ui-design-standard.md` → `ui-structure-reference.md` → `ui-spec-agent-reference.html`。禁止跳过标准条目仅凭 HTML Demo 或通用 UI 实践实现。
 

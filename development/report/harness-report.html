@@ -372,7 +372,7 @@ footer code{font-size:10.5px}
     <div class="card soft"><span class="pill">profile / analysis</span><h3>项目事实</h3><p><code>analyze</code> 只读生成的技术栈、命令、gates、风险与缺口。</p></div>
     <div class="card soft"><span class="pill">workflow / role</span><h3>流程与角色</h3><p>流程定义步骤、角色与交付物；内置定义与 <code>custom/</code> 自定义定义合并使用。</p></div>
     <div class="card soft"><span class="pill">handoff / progress</span><h3>交接与进度</h3><p>人工 checkpoint 与只追加交接记录；自动进度是当前任务状态的投影。</p></div>
-    <div class="card soft"><span class="pill">standards</span><h3>规范包</h3><p><code>context-map.json</code> 按 workflow / role 选文档，由 <code>task context</code> 返回 <code>standards.must_read</code>。</p></div>
+    <div class="card soft"><span class="pill">standards</span><h3>规范包</h3><p><code>standards_catalog.json</code> 按 workflow / role 选文档，由 <code>task context</code> 返回 <code>standards.must_read</code>。</p></div>
     <div class="card soft"><span class="pill">update / restore</span><h3>更新与恢复</h3><p>manifest 记录版本与校验值；更新保留任务与笔记，restore 按备份哈希回滚。</p></div>
   </div>
 
@@ -394,7 +394,7 @@ footer code{font-size:10.5px}
     <article class="card cap"><div class="cap-top"><span class="cap-ico">04</span><span class="pill green">v0.11</span></div><h3 class="cap-name">自定义定义</h3><div class="mini"><span>.harness/custom</span><i>→</i><span>load_catalog</span><i>→</i><span>index</span></div><p class="desc">用 JSON 新增或覆盖角色与工作流；workflow step 可以声明 <code>uses</code> 引用（skill / mcp / doc 等）。</p><button class="cap-link" data-open-process="custom">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">05</span><span class="pill green">已实现</span></div><h3 class="cap-name">质量门禁 check</h3><div class="mini"><span>fingerprint</span><i>→</i><span>gate subprocess</span><i>→</i><span>check.json</span></div><p class="desc">按 <code>config.gates</code> 运行真实子进程，记录退出码、超时和日志；检查前后对比内容指纹。</p><button class="cap-link" data-open-process="check">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">06</span><span class="pill green">已实现</span></div><h3 class="cap-name">受限循环 loop</h3><div class="mini"><span>worker</span><i>→</i><span>check</span><i>→</i><span>feedback</span><i>↺</i><span>round</span></div><p class="desc">按 <code>max_rounds</code> / <code>timeout</code> / <code>stagnation</code> 停止；失败日志保留，不无限重试。</p><button class="cap-link" data-open-process="loop">查看流程 →</button></article>
-    <article class="card cap"><div class="cap-top"><span class="cap-ico">07</span><span class="pill green">v1.0.1</span></div><h3 class="cap-name">标准包 standards</h3><div class="mini"><span>context_policy</span><i>→</i><span>context-map</span><i>→</i><span>task context</span></div><p class="desc">企业规范安装到 <code>.harness/standards/</code>，按 workflow / role 选文档，加入 <code>standards.must_read</code>；引用时写文档路径和规则 ID。</p><button class="cap-link" data-open-process="standards">查看流程 →</button></article>
+    <article class="card cap"><div class="cap-top"><span class="cap-ico">07</span><span class="pill green">v1.0.1</span></div><h3 class="cap-name">标准包 standards</h3><div class="mini"><span>context_policy</span><i>→</i><span>standards_catalog</span><i>→</i><span>task context</span></div><p class="desc">企业规范安装到 <code>.harness/standards/</code>，按 workflow / role 选文档，加入 <code>standards.must_read</code>；引用时写文档路径和规则 ID。</p><button class="cap-link" data-open-process="standards">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">08</span><span class="pill green">已实现</span></div><h3 class="cap-name">交接与自动进度</h3><div class="mini"><span>claim</span><i>→</i><span>checkpoint</span><i>→</i><span>progress.auto</span></div><p class="desc"><code>claim</code> / <code>checkpoint</code> / <code>handoff</code> 记录进展；<code>progress.auto.json</code> 自动生成状态与 next_actions。</p><button class="cap-link" data-open-process="handoff">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">09</span><span class="pill green">已实现</span></div><h3 class="cap-name">日志与脱敏 logs</h3><div class="mini"><span>runs</span><i>→</i><span>redact</span><i>→</i><span>audit</span></div><p class="desc">run 目录保存检查、提示词与日志；写入时脱敏常见敏感值，<code>logs audit</code> / <code>sanitize</code> 处理旧日志。</p><button class="cap-link" data-open-process="logs">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">10</span><span class="pill green">v1.0.1</span></div><h3 class="cap-name">日志归档 archive</h3><div class="mini"><span>select</span><i>→</i><span>plain files</span><i>→</i><span>archived.json</span></div><p class="desc"><code>logs archive</code> 把旧 run 日志原样移到 <code>.harness/logs/archive/&lt;task&gt;/&lt;run-id&gt;/</code>；不压缩，保留 <code>check.json</code> 与索引，保护最近运行。</p><button class="cap-link" data-open-process="archive">查看流程 →</button></article>
@@ -518,10 +518,9 @@ python3 .harness/run.py task progress &lt;任务编号&gt;</code></pre>
     </article>
     <article class="card manual-card">
       <span class="pill blue">标准包</span><h3>标准包与上下文</h3>
-      <p>规范安装在 <code>.harness/standards/</code>；workflow 的 <code>context_policy.standard_packs</code> 与 <code>context-map.json</code> 决定要读哪些文档。</p>
+      <p>规范以纯 Markdown 安装到 <code>.harness/standards/</code>；workflow 的 <code>context_policy.standard_packs</code> 与 runtime 的 <code>standards_catalog.json</code> 决定要读哪些文档。</p>
       <pre class="code"><button class="copy" type="button">复制</button><code>python3 .harness/run.py task context &lt;任务编号&gt; --role backend
-python3 .harness/run.py doctor
-cat .harness/standards/enterprise-harness/context-map.json</code></pre>
+python3 .harness/run.py doctor</code></pre>
     </article>
     <article class="card manual-card">
       <span class="pill blue">日志与归档</span><h3>日志审计与归档</h3>
@@ -629,7 +628,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
 │     ├─ subtasks/&lt;编号&gt;/             分出去的子任务（交接 / 结果 / 审查）
 │     ├─ <span class="g">runs/&lt;运行编号&gt;/</span>            每次检查的详细记录和日志
 │     └─ delivery.md                     人工确认后的交付说明
-├─ <span class="p">standards/</span>                    企业标准包；index.json + context-map.json 按场景选读
+├─ <span class="p">standards/</span>                    纯 Markdown 企业标准包（workflow/role 路由在 runtime catalog）
 ├─ <span class="g">logs/</span>                          events.jsonl（发生过什么）+ archive/（旧日志）
 ├─ <span class="u">update.json + update/</span>          升级从哪里来、上次什么时候升过
 ├─ <span class="u">backups/</span>                        每次安装/升级之前的备份
@@ -674,7 +673,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <tr><td>自定义角色</td><td><code>.harness/custom/roles/&lt;id&gt;.json</code></td><td>新角色；覆盖内置同名 ID 时写 <code>"overrides"</code></td></tr>
         <tr><td>自定义工作流</td><td><code>.harness/custom/workflows/&lt;id&gt;.json</code></td><td>步骤、角色、交付物和 <code>uses</code> 引用</td></tr>
         <tr><td>自己的提示词 / 清单</td><td><code>.harness/custom/prompts/</code></td><td>可在 workflow step 里用 <code>doc:</code> 引用；不会自动执行</td></tr>
-        <tr><td>规范正文与场景映射</td><td><code>.harness/standards/enterprise-harness/</code></td><td>由 <code>context-map.json</code> 按 workflow / role 选读；受管文件，不要单独改</td></tr>
+        <tr><td>规范正文与场景映射</td><td><code>.harness/standards/enterprise-harness/</code></td><td>纯 Markdown；由 runtime 的 <code>standards_catalog.json</code> 按 workflow / role 选读；受管文件，不要单独改</td></tr>
         <tr><td>任务目标、计划、续接内容</td><td><code>.harness/tasks/&lt;id&gt;/{brief,plan,context}.md</code></td><td>验收用 <code>task accept</code>；状态用 task 命令，不手改索引</td></tr>
       </tbody>
     </table>
@@ -1390,7 +1389,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "read",
         "title": "安装时复制标准包",
-        "desc": "`install` 把 `standards/` 复制到 `.harness/standards/`，写入 `index.json` 注册表与每个包的 `context-map.json`。",
+        "desc": "`install` 把纯 Markdown `standards/` 复制到 `.harness/standards/`；workflow/role 映射来自 runtime 的 `standards_catalog.json`。",
         "outputs": [
           ".harness/standards/enterprise-harness/"
         ]
@@ -1398,7 +1397,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "read",
         "title": "按 workflow + role 选文档",
-        "desc": "workflow 的 `context_policy.standard_packs` 指定包；`task context --role` 读取 `context-map.json`，给出 `standards.must_read` 和 `optional_read`。",
+        "desc": "workflow 的 `context_policy.standard_packs` 指定包；`task context --role` 读取 runtime `standards_catalog.json`，给出 `standards.must_read` 和 `optional_read`。",
         "outputs": [
           "standards.must_read",
           "standards.optional_read"

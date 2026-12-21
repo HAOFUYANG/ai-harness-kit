@@ -1,10 +1,9 @@
 # UI 设计与前端实现规范
 
-适用于 aPaaS 配套前端（Vue3 + Ant Design Vue）。编写或修改任何页面、布局、组件样式前，**必须**先读本文件相关条目；视觉细节与 Demo 以参考资产为准。
+适用于 aPaaS 配套前端（Vue3 + Ant Design Vue）。编写或修改任何页面、布局、组件样式前，**必须**先读本文件相关条目；布局细节见 `ui-structure-reference.md`。
 
 > **参考资产（同目录）**
 > - 页面结构细则：[`ui-structure-reference.md`](ui-structure-reference.md)
-> - 视觉 Token / 组件 Demo（浏览器打开）：[`ui-spec-agent-reference.html`](ui-spec-agent-reference.html)
 
 ---
 
@@ -16,7 +15,6 @@
 | ---- | ---- | ---- |
 | 1 | 本文件 `ui-design-standard.md` | 硬性条目（必须 / 禁止） |
 | 2 | `ui-structure-reference.md` | L1/L2/L3、page-header、Split 细则 |
-| 3 | `ui-spec-agent-reference.html` | Design Tokens、AntD 定制、公共组件 Demo |
 
 与后端接口联调时，另按场景加载 `api-design-standard.md`；与 ARCH-007 前端技术栈冲突时，遵循铁律 **FOLLOW EXISTING CODE FIRST**。
 

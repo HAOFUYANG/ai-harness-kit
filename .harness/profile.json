@@ -5,7 +5,7 @@
     "by": "ai-harness/analyze",
     "kit_version": "1.0.1"
   },
-  "input_digest": "sha256:e4cc791d5418ed877d9db9965685cd83ef22c87527895cbad0e6d21fbbd6f693",
+  "input_digest": "sha256:8a033d25dfaa5da46a63a0be6eb26339492149dc6a69f78d998686b6b3108a66",
   "project": {
     "name": "ai-harness-kit",
     "version": null,

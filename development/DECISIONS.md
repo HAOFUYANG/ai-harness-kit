@@ -25,7 +25,7 @@
 | D-019 | **升级前先做定义 catalog 检查** | 无效 JSON、ID 冲突、未知角色在写任何文件前报出；升级后重建合并后的 index。自定义文件与 protected data 均不可被升级改动。 |
 
 | D-020 | **上下文策略随 workflow，证据随任务** | quick 做 targeted just-in-time，bugfix 沿复现→日志→根因→回归，complex 先 survey 再定向深读。policy 是 prompt、task context 和 finish 校验的共同来源；证据必须带 source；摘要不是事实源，信息不足必须补读。 |
-| D-021 | **规范进入 workflow/role 的上下文入口** | 标准包安装到 `.harness/standards/`；workflow 的 `context_policy.standard_packs` 指向包，`context-map.json` 按 workflow/role 选文档，`task context` 返回并合并 `standards.must_read`。规范只作指导与检查依据，不自动执行原 hooks/gates；memory 已移除。 |
+| D-021 | **规范进入 workflow/role 的上下文入口** | 标准包安装到 `.harness/standards/` 时只放 Markdown；workflow 的 `context_policy.standard_packs` 指向包，随 runtime 的 `standards_catalog.json` 按 workflow/role 选文档，`task context` 返回并合并 `standards.must_read`。规范只作指导与检查依据；原 hooks/gates/HTML/upstream skill 已移到 `development/standards-reference/`，不随包安装；memory 已移除。 |
 
 ## 一直重申的边界
 

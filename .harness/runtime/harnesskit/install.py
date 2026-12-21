@@ -117,6 +117,14 @@ def _prune_empty_builtin_dirs(root):
             folder.rmdir()
         except OSError:
             pass
+    standards = root / ".harness/standards"
+    if standards.is_dir():
+        for folder in sorted((path for path in standards.rglob("*") if path.is_dir()),
+                             key=lambda path: len(path.parts), reverse=True):
+            try:
+                folder.rmdir()
+            except OSError:
+                pass
 
 
 _RETIRED_PLACEHOLDER_HASHES = {
@@ -247,6 +255,9 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     package = Path(__file__).parent
     for path in sorted(package.glob("*.py")):
         files[f".harness/runtime/harnesskit/{path.name}"] = path.read_text(encoding="utf-8")
+    catalog_path = package / "standards_catalog.json"
+    if catalog_path.is_file():
+        files[".harness/runtime/harnesskit/standards_catalog.json"] = catalog_path.read_text(encoding="utf-8")
     files[".harness/run.py"] = (
         "#!/usr/bin/env python3\nimport sys\nfrom pathlib import Path\n"
         "sys.path.insert(0, str(Path(__file__).resolve().parent / 'runtime'))\n"
@@ -289,6 +300,9 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
         records[name] = {"kind": kind, "sha256": desired, "tier": tier}
         if current != data:
             changes[name] = data
+    for name in sorted(old["files"]):
+        if name.startswith(".harness/standards/") and name not in records:
+            changes[name] = None
     if conflicts and not replace_modified:
         raise HarnessError("本地修改/同名文件冲突（未写入）：\n" + "\n".join(conflicts) +
                            "\n人工合并后重试，或使用 --replace-modified（保留备份）")
@@ -515,10 +529,9 @@ def doctor(root):
     task_folder = root / ".harness/tasks"
     result["task_count"] = len(list(task_folder.glob("*/task.json"))) if task_folder.is_dir() else 0
     try:
-        registry = read_json(root, ".harness/standards/index.json")
-        pack_ids = sorted((registry.get("packs") or {}).keys())
+        from .standards import standard_context, standard_pack_ids
+        pack_ids = standard_pack_ids()
         result["standards"] = {"packs": pack_ids}
-        from .standards import standard_context
         missing = []
         for workflow_id, workflow_item in load_catalog(root).get("workflows", {}).items():
             referenced = (workflow_item.get("context_policy") or {}).get("standard_packs") or []

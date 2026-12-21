@@ -54,8 +54,8 @@ class V04FeatureTest(unittest.TestCase):
             ".harness/workflows/index.json",
             ".harness/tasks/index.json",
             ".harness/logs/events.jsonl",
-            ".harness/standards/index.json",
-            ".harness/standards/enterprise-harness/context-map.json",
+            ".harness/standards/enterprise-harness/INDEX.md",
+            ".harness/standards/enterprise-harness/PROVENANCE.md",
             ".harness/standards/enterprise-harness/design-rules/general-principles-standard.md",
             ".harness/prompts/shared/evidence.md",
         ):
@@ -67,9 +67,14 @@ class V04FeatureTest(unittest.TestCase):
             ".harness/wiki",
             ".harness/extensions",
             ".harness/memory",
+            ".harness/standards/index.json",
+            ".harness/standards/enterprise-harness/context-map.json",
+            ".harness/standards/enterprise-harness/hooks",
+            ".harness/standards/enterprise-harness/gates",
             ".opencode/opencode.jsonc",
         ):
             self.assertFalse((self.root / name).exists(), name)
+        self.assertTrue(all(path.suffix == ".md" for path in (self.root / ".harness/standards").rglob("*") if path.is_file()))
 
         profile = read_json(self.root, ".harness/profile.json")
         self.assertEqual(profile["project"]["name"], "fixture-app")

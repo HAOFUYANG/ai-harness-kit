@@ -2,10 +2,8 @@
 
 本目录同时覆盖**设计阶段产出规范**与 **Java/Spring Boot 实现检查清单**。Agent 应按场景按需加载，避免一次读入全部文档。
 
-**上游快速指引（总纲 / 铁律 / 执行协议，导入来源参考）：**
-
-- [上游 `CLAUDE.md`](../upstream/CLAUDE.md)
-- [上游 `AGENTS.md`](../upstream/harness/AGENTS.md)
+> 上游总纲、hooks、gates 和 HTML 视觉参考属于来源材料，已移出纯 Markdown 标准包；
+> 见源码仓库 `development/standards-reference/`，不随标准包安装。
 
 ## 目录
 
@@ -25,7 +23,6 @@
 | [系统质量设计规范](system-quality-standard.md) | 密码安全、敏感数据保护、接口安全、缓存策略             | QUAL-001 ~ 007     |
 | [UI 设计与前端实现规范](ui-design-standard.md) | Design Tokens、L1/L2/L3、Split、AntD、交互底线、交付域 | UI-001 ~ 010       |
 | [页面结构细则](ui-structure-reference.md)      | page-header / Split M 基线布局细则（参考）             | （配合 UI-003~005） |
-| [UI Agent 视觉参考](ui-spec-agent-reference.html) | Token / 组件 Demo，浏览器打开对齐（参考）           | （配合 UI-002/006） |
 
 ### 实现阶段（由原 `java开发规范` 拆分）
 
@@ -86,7 +83,7 @@
 | 设计缓存策略                 | QUAL-005 ~ 006   |
 | 编写 / 修改前端页面与组件    | UI-001 ~ 010     |
 | 对齐 L1/L2/L3 与 Split 布局  | UI-003 ~ 005 + ui-structure-reference.md |
-| 对齐主题色与 AntD 组件       | UI-002、UI-006 + ui-spec-agent-reference.html |
+| 对齐主题色与 AntD 组件       | UI-002、UI-006 |
 
 ### 实现 / Code Review 场景
 
@@ -124,10 +121,11 @@
 
 > **RIT 前置关系**：需求迭代说明书是项目级需求档案，先于具体功能设计建立与维护；每个功能 PRD / 概设 / 详设均须在需求迭代说明书中登记需求编号与文档路径。
 
-### 前端 UI 参考资产关系
+### 前端 UI 参考关系
 
 ```
 ui-design-standard.md（硬性条目 UI-001~010）
-        ├── ui-structure-reference.md（布局细则）
-        └── ui-spec-agent-reference.html（视觉 Demo）
+        └── ui-structure-reference.md（布局细则）
 ```
+
+原 HTML 视觉 Demo 已移出标准包，不随本 Markdown 标准安装。

@@ -1,7 +1,8 @@
 # 页面结构规范
 
-> **规范地位**：本文件是 UI 布局细则参考。硬性条目以 [`ui-design-standard.md`](ui-design-standard.md)（UI-001~010）为准；视觉 Token 与组件 Demo 见 [`ui-spec-agent-reference.html`](ui-spec-agent-reference.html)。  
-> Agent 编写页面前：先读 `ui-design-standard.md`，再按需读本文件与 HTML。
+> **规范地位**：本文件是 UI 布局细则参考。硬性条目以 [`ui-design-standard.md`](ui-design-standard.md)（UI-001~010）为准。
+>
+> Agent 编写页面前：先读 `ui-design-standard.md`，再按需读本文件。
 
 ---
 
@@ -238,7 +239,7 @@ page-content
 
 ## 5. CSS 实现参考
 
-变量名与 [`ui-spec-agent-reference.html`](ui-spec-agent-reference.html) 中 `:root` 对齐；生产代码优先用 CSS 变量 / 主题 Token。
+生产代码优先用现有主题的 CSS 变量 / 主题 Token。
 
 ```css
 /* L3 容器 */
@@ -317,6 +318,5 @@ page-content
 | 文档 | 路径 |
 | ---- | ---- |
 | UI 硬性条目（权威） | [`ui-design-standard.md`](ui-design-standard.md) |
-| UI 视觉 / 组件 Demo | [`ui-spec-agent-reference.html`](ui-spec-agent-reference.html) |
 | 前端技术栈 | [`tech-stack-standard.md`](tech-stack-standard.md)、[`architecture-standard.md`](architecture-standard.md) ARCH-007 |
-| Harness 总纲 | `CLAUDE.md`（仓库根目录） |
+| 设计总纲 | [`general-principles-standard.md`](general-principles-standard.md) |
