@@ -61,7 +61,7 @@
         ],
         "exit_code": 0,
         "timed_out": false,
-        "log": ".harness/tasks/selfhost-v011/runs/6edda842b7e8/gate-0.log",
+        "log": ".harness/tasks/selfhost-v011/runs/6edda842b7e8/gate-0.txt",
         "seconds": 13.352,
         "redactions": 0,
         "name": "unit-tests"
@@ -76,7 +76,7 @@
         ],
         "exit_code": 0,
         "timed_out": false,
-        "log": ".harness/tasks/selfhost-v011/runs/6edda842b7e8/gate-1.log",
+        "log": ".harness/tasks/selfhost-v011/runs/6edda842b7e8/gate-1.txt",
         "seconds": 0.05,
         "redactions": 0,
         "name": "byte-compile"
@@ -89,7 +89,7 @@
         ],
         "exit_code": 0,
         "timed_out": false,
-        "log": ".harness/tasks/selfhost-v011/runs/6edda842b7e8/gate-2.log",
+        "log": ".harness/tasks/selfhost-v011/runs/6edda842b7e8/gate-2.txt",
         "seconds": 0.05,
         "redactions": 0,
         "name": "cli-help"

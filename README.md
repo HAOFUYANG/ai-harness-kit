@@ -91,7 +91,7 @@
 
 ## 0.6.0 本地预览：日志安全默认 + 一键查看
 
-- gate 日志、`worker.log`、`prompt.md`、`check.json` / `worker.json` 在写入时**自动脱敏**，常见 token / password / private key / URL 密码改写成 `[REDACTED:KIND]`；原文不另存到备份。
+- gate 日志、`worker.txt`、`prompt.md`、`check.json` / `worker.json` 在写入时**自动脱敏**，常见 token / password / private key / URL 密码改写成 `[REDACTED:KIND]`；原文不另存到备份。
 - 新增 `logs summary / show / audit / sanitize`：一条命令看最近检查；旧日志可 `logs sanitize`，升级安装时也会自动脱敏旧 run 日志（不带明文备份）。
 - `doctor` 新增 `logs` 审计统计与疑似敏感值 warning；MCP 新增只读 `harness_logs_summary`。
 - 新增 `.harness/.gitignore` 默认忽略 `backups/` 和 `.lock/`（避免把未脱敏的本地快照提交）。

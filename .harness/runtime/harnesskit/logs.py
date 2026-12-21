@@ -11,10 +11,10 @@ from datetime import datetime, timezone
 
 from .events import append_event, read_events
 from .redact import redact_text
-from .storage import HarnessError, atomic, encoded, read_json, safe
+from .storage import HarnessError, apply, atomic, encoded, read_bytes, read_json, safe
 from .tasks import identifier, load_task
 
-_LOG_SUFFIXES = {".log", ".json", ".md", ".txt"}
+_LOG_SUFFIXES = {".json", ".md", ".txt"}
 _DEFAULT_RETENTION = {
     "enabled": True,
     "keep_latest_runs": 10,
@@ -24,6 +24,52 @@ _DEFAULT_RETENTION = {
     "max_events_mb": 5,
     "archive_dir": ".harness/logs/archive",
 }
+
+
+def normalize_log_extensions(root: Path) -> dict:
+    """Rename legacy run logs from ``.log`` to ``.txt`` (idempotent).
+
+    Only unarchived files below ``.harness/tasks`` are considered.  JSON path
+    references to those files are rewritten in the same transaction.
+    """
+    task_root = root / ".harness/tasks"
+    if not task_root.is_dir():
+        return {"renamed": 0, "files": [], "backup_id": None}
+    renames = {}
+    for path in sorted(task_root.rglob("*.log")):
+        if not path.is_file() or path.is_symlink():
+            continue
+        target = path.with_name(path.name[:-4] + ".txt")
+        if target.exists():
+            continue
+        old = path.relative_to(root).as_posix()
+        new = target.relative_to(root).as_posix()
+        renames[old] = new
+    if not renames:
+        return {"renamed": 0, "files": [], "backup_id": None}
+
+    changes = {}
+    for old, new in renames.items():
+        data = read_bytes(root, old)
+        if data is not None:
+            changes[new] = data
+            changes[old] = None
+    for path in sorted(task_root.rglob("*.json")):
+        relative = path.relative_to(root).as_posix()
+        data = read_bytes(root, relative)
+        if data is None:
+            continue
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        updated = text
+        for old, new in renames.items():
+            updated = updated.replace(old, new)
+        if updated != text:
+            changes[relative] = updated.encode("utf-8")
+    backup_id = apply(root, changes)
+    return {"renamed": len(renames), "files": sorted(renames), "backup_id": backup_id}
 
 
 def _task_ids(root: Path, task_id: str | None = None) -> list[str]:

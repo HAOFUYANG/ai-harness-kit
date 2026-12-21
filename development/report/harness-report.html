@@ -1235,9 +1235,9 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "gate",
         "title": "逐个运行检查",
-        "desc": "给每个检查开一个真实子进程；输出写到 `gate-N.log`，记下成功/失败、耗时、有没有超时。超时会结束整个进程。",
+        "desc": "给每个检查开一个真实子进程；输出写到 `gate-N.txt`，记下成功/失败、耗时、有没有超时。超时会结束整个进程。",
         "outputs": [
-          "gate-0.log 等"
+          "gate-0.txt 等"
         ]
       },
       {
@@ -1299,7 +1299,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         "title": "跑干活程序",
         "desc": "调用指定的 worker 程序，输入提示词；记下输出和退出原因。失败或超时就停。",
         "outputs": [
-          "worker.log",
+          "worker.txt",
           "worker.json"
         ]
       },
@@ -1450,7 +1450,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "write",
         "title": "每次运行都有独立记录",
-        "desc": "检查与自动返工会留下：`check.json`（结果）、`gate-*.log`（检查输出）、`prompt.md`、`worker.log` 等。",
+        "desc": "检查与自动返工会留下：`check.json`（结果）、`gate-*.txt`（检查输出）、`prompt.md`、`worker.txt` 等。",
         "outputs": [
           "tasks/<id>/runs/<run-id>/"
         ]

@@ -5,7 +5,7 @@
 - CLI 通过 JSON 数组传入 worker argv，使用 subprocess 直接执行，不进行隐式 shell 展开。
 - 工作目录为目标项目根；stdin 是 UTF-8 提示词全文；argv 中 `{prompt}` 替换为该轮 prompt.md 的绝对路径，`{task}` 替换为任务 ID。
 - worker 按提示完成一轮工作，正常退出且返回 0 后才运行质量门禁。失败必须保留真实非零退出码。
-- worker stdout/stderr 合并到 worker.log。不要在日志中输出密钥。
+- worker stdout/stderr 合并到 worker.txt。不要在日志中输出密钥。
 - 可直接通过 worker argv 使用 Claude Code、Codex、OpenCode，具体命令见 README；也可桥接其他可脚本化工具。先用实际版本的官方帮助核对无头输入和权限行为。
 - TRAE IDE 可使用手工 Observe/Plan/Act/Verify 流程：在 IDE 完成一轮，再执行 check，将日志反馈给下一轮；本工具不内置 TRAE 无头进程启动。
 
@@ -59,7 +59,7 @@ python3 .harness/run.py loop addition --worker '["python3", "repair.py", "{promp
 python3 .harness/run.py task finish addition --summary "已验证修复前失败、修复后通过；示例加法符合验收"
 ```
 
-查看 `.harness/tasks/addition/runs/`：每轮含 prompt.md、worker.log、worker.json、gate-N.log、check.json。第一次 check 的失败证据保留，循环第一轮的 prompt 包含失败输出。检查通过时 Loop 返回 0，但只有 finish 后状态才是 done。
+查看 `.harness/tasks/addition/runs/`：每轮含 prompt.md、worker.txt、worker.json、gate-N.txt、check.json。第一次 check 的失败证据保留，循环第一轮的 prompt 包含失败输出。检查通过时 Loop 返回 0，但只有 finish 后状态才是 done。
 
 ## 退出码与续接
 

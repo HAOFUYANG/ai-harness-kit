@@ -58,7 +58,9 @@ class LogFlowTest(unittest.TestCase):
         report = check(self.root, "log-task")
         self.assertTrue(report["passed"])
         run_id = report["id"]
-        log = (self.root / task_path("log-task", f"runs/{run_id}/gate-0.log")).read_text(encoding="utf-8")
+        self.assertTrue(report["gates"][0]["log"].endswith("gate-0.txt"))
+        self.assertEqual(list((self.root / task_path("log-task", f"runs/{run_id}")).glob("*.log")), [])
+        log = (self.root / task_path("log-task", f"runs/{run_id}/gate-0.txt")).read_text(encoding="utf-8")
         self.assertNotIn("hunter2", log)
         self.assertNotIn("abcdefghijklmnop", log)
         self.assertIn("[REDACTED", log)
@@ -71,6 +73,24 @@ class LogFlowTest(unittest.TestCase):
         # New logs are clean; audit finds nothing to do.
         audit = audit_logs(self.root)
         self.assertEqual(audit["total"], 0)
+
+        # Simulate a pre-rename project: upgrade must migrate both the file
+        # and the log paths persisted in check.json and task.json.
+        run_dir = self.root / task_path("log-task", f"runs/{run_id}")
+        (run_dir / "gate-0.txt").rename(run_dir / "gate-0.log")
+        for relative in (task_path("log-task", f"runs/{run_id}/check.json"),
+                         task_path("log-task", "task.json")):
+            path = self.root / relative
+            path.write_text(path.read_text(encoding="utf-8").replace("gate-0.txt", "gate-0.log"),
+                            encoding="utf-8")
+        upgraded = install(self.root, ["opencode"], upgrade=True)
+        self.assertEqual(upgraded["log_extension_migration"]["renamed"], 1)
+        self.assertFalse((run_dir / "gate-0.log").exists())
+        self.assertTrue((run_dir / "gate-0.txt").exists())
+        migrated_check = read_json(self.root, task_path("log-task", f"runs/{run_id}/check.json"))
+        self.assertTrue(migrated_check["gates"][0]["log"].endswith("gate-0.txt"))
+        migrated_task = load_task(self.root, "log-task")
+        self.assertTrue(migrated_task["last_check"]["gates"][0]["log"].endswith("gate-0.txt"))
 
     def test_loop_prompt_uses_redacted_gate_output(self):
         cfg = read_json(self.root, ".harness/config.json")
@@ -103,10 +123,10 @@ class LogFlowTest(unittest.TestCase):
         self.assertTrue(summary["audit"]["total"] == 0)
         shown = run_cli("logs", "show", "log-task", "--run", run_id)
         self.assertEqual(shown["run_id"], run_id)
-        self.assertTrue(any(f["path"].endswith("gate-0.log") for f in shown["files"]))
+        self.assertTrue(any(f["path"].endswith("gate-0.txt") for f in shown["files"]))
 
         # Simulate a legacy log containing an unexpected secret.
-        legacy = self.root / task_path("log-task", f"runs/{run_id}/legacy.log")
+        legacy = self.root / task_path("log-task", f"runs/{run_id}/legacy.txt")
         legacy.write_text("token=legacytoken12345", encoding="utf-8")
         audit = run_cli("logs", "audit")
         self.assertGreater(audit["total"], 0)
@@ -120,7 +140,7 @@ class LogFlowTest(unittest.TestCase):
 
     def test_doctor_warns_about_unredacted_legacy_log(self):
         run_id = check(self.root, "log-task")["id"]
-        (self.root / task_path("log-task", f"runs/{run_id}/legacy.log")).write_text(
+        (self.root / task_path("log-task", f"runs/{run_id}/legacy.txt")).write_text(
             "api_key=supersecret123", encoding="utf-8")
         report = doctor(self.root)
         self.assertGreater(report["logs"]["suspicious"], 0)
@@ -132,7 +152,7 @@ class LogFlowTest(unittest.TestCase):
 
     def test_upgrade_auto_sanitizes_legacy_logs_without_raw_backup(self):
         run_id = check(self.root, "log-task")["id"]
-        legacy = self.root / task_path("log-task", f"runs/{run_id}/legacy.log")
+        legacy = self.root / task_path("log-task", f"runs/{run_id}/legacy.txt")
         legacy.write_text("password=upgradelegacysecret", encoding="utf-8")
         result = install(self.root, None, upgrade=True)
         self.assertIn("log-task", json.dumps(result.get("sanitized_logs", [])))

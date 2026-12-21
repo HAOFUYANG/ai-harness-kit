@@ -266,7 +266,8 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     from .content import (
         HARNESS_README, HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256,
         HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256, LOGS_README,
-        LOGS_README_V05_SHA256, MEMORY_README, MEMORY_README_V04_SHA256,
+        LOGS_README_V05_SHA256, LOGS_README_V101_SHA256,
+        MEMORY_README, MEMORY_README_V04_SHA256,
     )
     from .scaffold import registry_files, skeleton_files
 
@@ -313,7 +314,8 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
             and legacy_readme != MEMORY_README.encode()):
         changes[".harness/memory/README.md"] = MEMORY_README.encode()
     legacy_logs_readme = read_bytes(root, ".harness/logs/README.md")
-    if (legacy_logs_readme is not None and digest(legacy_logs_readme) == LOGS_README_V05_SHA256
+    if (legacy_logs_readme is not None
+            and digest(legacy_logs_readme) in {LOGS_README_V05_SHA256, LOGS_README_V101_SHA256}
             and legacy_logs_readme != LOGS_README.encode()):
         changes[".harness/logs/README.md"] = LOGS_README.encode()
     legacy_harness_readme = read_bytes(root, ".harness/README.md")
@@ -354,6 +356,13 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     if not dry_run:
         result["backup_id"] = apply(root, changes)
         _prune_empty_builtin_dirs(root)
+        try:
+            from .logs import normalize_log_extensions
+            migrated = normalize_log_extensions(root)
+            if migrated["renamed"]:
+                result["log_extension_migration"] = migrated
+        except (HarnessError, OSError, ValueError):
+            pass
         # Auto-sanitize legacy run logs on install/upgrade.  Do this after apply
         # so apply's backup never contains the raw secret-bearing log files.
         try:

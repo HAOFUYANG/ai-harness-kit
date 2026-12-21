@@ -61,22 +61,22 @@ class LogArchiveTest(unittest.TestCase):
         for run_id in self.run_ids[:-1]:
             self.assertTrue((self.run_dir(run_id) / "archived.json").is_file())
             self.assertTrue((self.run_dir(run_id) / "check.json").is_file())
-            self.assertFalse((self.run_dir(run_id) / "gate-0.log").exists())
+            self.assertFalse((self.run_dir(run_id) / "gate-0.txt").exists())
         latest = self.run_dir(self.run_ids[-1])
         self.assertFalse((latest / "archived.json").exists())
-        self.assertTrue((latest / "gate-0.log").is_file())
+        self.assertTrue((latest / "gate-0.txt").is_file())
 
         # Plain-text directory archive: original log files are kept uncompressed.
         item = result["runs"][0]
         archive_path = self.root / item["archive"]
         self.assertTrue(archive_path.is_dir())
-        self.assertTrue((archive_path / "gate-0.log").is_file())
-        self.assertIn("ok", (archive_path / "gate-0.log").read_text(encoding="utf-8"))
+        self.assertTrue((archive_path / "gate-0.txt").is_file())
+        self.assertIn("ok", (archive_path / "gate-0.txt").read_text(encoding="utf-8"))
         self.assertFalse(list(archive_path.rglob("*.gz")))
         self.assertFalse(list(archive_path.rglob("*.zip")))
         stub = read_json(self.root, task_path("archive", f"runs/{item['run_id']}/archived.json"))
         self.assertEqual(stub["sha256"], item["sha256"])
-        self.assertIn("gate-0.log", stub["files"])
+        self.assertIn("gate-0.txt", stub["files"])
         self.assertEqual(stub["format"], "plain-files")
         self.assertEqual(stub["kept"], ["check.json"])
 
@@ -87,7 +87,7 @@ class LogArchiveTest(unittest.TestCase):
         shown = show_logs(self.root, "archive", self.run_ids[0])
         self.assertIsNotNone(shown["check"])
         self.assertEqual(shown["archived"]["task_id"], "archive")
-        self.assertIn("gate-0.log", shown["archived_files"])
+        self.assertIn("gate-0.txt", shown["archived_files"])
         self.assertEqual(summarize_logs(self.root)["tasks"][0]["archived_run_count"], 3)
 
         # Second call is idempotent.

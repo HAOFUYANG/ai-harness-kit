@@ -701,7 +701,7 @@ def check(root, task_id, run_id=None):
     save_task(root, task)
     results = []
     for index, gate in enumerate(cfg["gates"]):
-        result = process(root, gate["argv"], task_path(task_id, f"runs/{run_id}/gate-{index}.log"),
+        result = process(root, gate["argv"], task_path(task_id, f"runs/{run_id}/gate-{index}.txt"),
                          gate.get("timeout_seconds", 300))
         result["name"] = gate["name"]
         results.append(result)
@@ -776,7 +776,7 @@ def loop(root, task_id, worker, rounds=None, timeout=None):
         prompt_file = str(safe(root, prompt_name))
         command = [part.replace("{prompt}", prompt_file).replace("{task}", task_id) for part in worker]
         print(f"Loop {index}/{rounds}: worker → gates", file=sys.stderr, flush=True)
-        response = process(root, command, task_path(task_id, f"runs/{run_id}/worker.log"), timeout,
+        response = process(root, command, task_path(task_id, f"runs/{run_id}/worker.txt"), timeout,
                            stdin=prompt.encode())
         response, response_redactions = redact_value(response)
         response["prompt_redactions"] = prompt_redactions
