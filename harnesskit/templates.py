@@ -208,10 +208,16 @@ def workflow_text(key, workflow=None):
             )
     review = "本工作流在交付前需要独立审查并留下 review.md。\n" if (
         (workflow.get("subagent_policy") or {}).get("review_required")) else ""
+    required_artifacts = workflow.get("required_artifacts")
+    if required_artifacts is None:
+        required_artifacts = ["brief.md", "plan.md", "context.md", "delivery.md"]
+    change_rule = ("每一步必须有可追溯证据；失败回到相关步骤，范围变化更新 brief 和 plan。\n"
+                   if "plan.md" in required_artifacts
+                   else "每一步必须有可追溯证据；失败回到相关步骤，范围变化重新分类并更新 brief。\n")
     return (f"# {workflow['title']}\n\n建议角色：{', '.join(workflow['roles'])}\n\n"
             f"{steps}\n\n交付物：{'；'.join(workflow['deliverables'])}。\n"
             f"{policy_lines}{review}"
-            "每一步必须有可追溯证据；失败回到相关步骤，范围变化更新 brief 和 plan。\n")
+            f"{change_rule}")
 
 
 def task_entrypoints(tools):

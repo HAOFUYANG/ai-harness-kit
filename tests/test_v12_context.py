@@ -169,6 +169,10 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertIn("task reclassify", quick_command)
         self.assertIn("task context", quick_command)
         self.assertIn("task delegate", task_command_text("complex", "claude"))
+        workflows = load_catalog(self.root)["workflows"]
+        self.assertNotIn("plan.md", workflow_text("quick", workflows["quick"]))
+        self.assertIn("更新 brief 和 plan", workflow_text("complex", workflows["complex"]))
+        self.assertIn("更新 brief 和 plan", workflow_text("complex"))
 
     def test_bugfix_finish_requires_named_source_evidence(self):
         task = new_task(self.root, "bugfix", "修复重复扣款", task_id="bug",

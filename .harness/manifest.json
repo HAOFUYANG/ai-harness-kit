@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kit_version": "1.0.1",
   "installed_at": "2026-10-18T00:20:54.915852+00:00",
-  "updated_at": "2026-12-21T12:13:28.969681+00:00",
+  "updated_at": "2026-12-21T12:35:50.914692+00:00",
   "tools": [
     "claude",
     "codex",
@@ -137,7 +137,7 @@
     },
     ".harness/workflows/quick.md": {
       "kind": "file",
-      "sha256": "3a5fcd2e44727c728623f2c87341ee432cdd2ebc178b633aae57427f4ac824b6",
+      "sha256": "ff2bbcc4c09a51ba274ad2e1c7530299eda1b1c3f6a3264d0c0716872776a2c7",
       "tier": "default"
     },
     ".harness/workflows/complex.md": {
@@ -422,7 +422,7 @@
     },
     ".harness/runtime/harnesskit/templates.py": {
       "kind": "file",
-      "sha256": "8794d0bd4674b8f09383c4ef92b7c2a59fe0d5eb7789a72ef994432390184a32",
+      "sha256": "167bd829cd3b4fe23a8f9fdb6fb38f8320d6232f95442fc4324c1910cae6e3a9",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/update.py": {

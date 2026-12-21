@@ -17,4 +17,4 @@
 - 升级为 complex 的情况：跨模块改动；公共接口变更；数据库 schema / 数据迁移；安全或权限敏感；不可逆操作
 - 先用 `task context <id> --role <role>` 查看当前上下文；信息不足时继续读原文，不要把摘要当事实或用假设填空。
 - 标准包：enterprise-harness；`task context` 会按当前 workflow / role 返回 `standards.must_read`。
-每一步必须有可追溯证据；失败回到相关步骤，范围变化更新 brief 和 plan。
+每一步必须有可追溯证据；失败回到相关步骤，范围变化重新分类并更新 brief。
