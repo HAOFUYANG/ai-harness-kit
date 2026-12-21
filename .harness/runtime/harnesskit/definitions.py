@@ -48,6 +48,7 @@ _DEFAULT_CONTEXT_POLICY = {
     "deferred_reads": [],
     "required_evidence": [],
     "escalate_if": [],
+    "standard_packs": [],
 }
 
 
@@ -88,7 +89,7 @@ def _normalize_context_policy(value: Any) -> dict:
     for key in ("strategy", "search_scope"):
         result[key] = _text(value.get(key, result[key]), f"workflow.context_policy.{key}")
     for key in ("analysis_topics", "required_reads", "deferred_reads",
-                "required_evidence", "escalate_if"):
+                "required_evidence", "escalate_if", "standard_packs"):
         result[key] = _string_list(value.get(key, result[key]),
                                    f"workflow.context_policy.{key}")
     unknown_topics = sorted(set(result["analysis_topics"]) - set(ANALYSIS_TOPICS))
@@ -100,6 +101,7 @@ def _normalize_context_policy(value: Any) -> dict:
             raise HarnessError("workflow.context_policy.required_evidence 的 key 必须是小写字母开头的 slug")
     result["analysis_topics"] = list(dict.fromkeys(result["analysis_topics"]))
     result["required_evidence"] = list(dict.fromkeys(result["required_evidence"]))
+    result["standard_packs"] = list(dict.fromkeys(result["standard_packs"]))
     return result
 
 

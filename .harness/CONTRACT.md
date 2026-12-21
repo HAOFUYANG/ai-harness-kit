@@ -5,6 +5,8 @@
 不是事实源。quick 只做最小按需检索，bugfix 沿复现→日志→根因→回归，complex 先调查边界、
 架构、契约和风险再定向深读；出现升级条件时提示改用 complex；信息不足时补读原文并记录假设。
 项目已有具体规则优先于此通用模板。开始任务前明确目标、范围、可检验的验收和约束。
+通用规范来自 `.harness/standards/`，具体要读哪些由 `task context` 的 `standards.must_read` 给出；
+只读取当前 workflow / role 选中的文档，引用时注明文档路径和规则 ID。技术栈不匹配时只借鉴检查方法。
 
 `roles/index.json` 的 `context_topics` 只是角色的可选主题，不是要求一次全读；
 `workflows/index.json` 的 `roles` / `required_artifacts` / `context_policy` 是工作流元数据。
@@ -26,12 +28,11 @@
 - Bug 修复先复现、定位根因；调研保留来源及日期，区分事实、推断和未知。
 - 不把测试跳过、进程退出 0 或 Agent 自述作为交付成功的充分证据。
 - 更新 Harness 自身用 `/harness-update` 或 `python3 .harness/run.py update ...`；不要手改
-  `.harness/tasks`、`.harness/memory` 或受管文件解决冲突。升级后的 `protected_unchanged` 必须为 true。
+  `.harness/tasks` 或受管文件解决冲突。升级后的 `protected_unchanged` 必须为 true。
 
-## 记忆与交接
-- 项目记忆在 `.harness/memory/`，它不是事实源，只是决策/教训上下文；引用时带 memory id。
-- 开始任务按需运行 `python3 .harness/run.py memory search "<关键词>"`（默认只返回 active）；
-  不要把整个 memory 一次加载。新经验用 `memory add` 进 candidate，确认后再 `memory approve`。
+## 标准与交接
+- 通用规范装在各项目的 `.harness/standards/`；先看 `task context` 的 `standards.must_read`，只按当前 workflow / role 选读。
+- 引用规范时写文档路径和规则 ID（如 API-001）；技术栈不匹配时只借鉴方法，不照搬实现约束。
 - 任务中断或换人时用 `task checkpoint <id> --summary ... --next ...` 写结构化进度；
   `task handoff <id> --by <你> --to <接手人> ...` 会追加 `handoffs/H-*.md` 并设置 owner。
 - `progress.auto.json` 自动写入 state/next_actions；人工补充的 checkpoint 与它分开保存。

@@ -103,7 +103,7 @@ def _prune_legacy_builtins(root, old, records, changes):
 
 def _prune_empty_builtin_dirs(root):
     for relative in (".opencode/skills", ".harness/skills", ".harness/mcp",
-                     ".harness/extensions", ".harness/wiki"):
+                     ".harness/extensions", ".harness/wiki", ".harness/memory"):
         folder = root / relative
         if not folder.is_dir():
             continue
@@ -140,6 +140,37 @@ def _retire_placeholder_files(root, changes):
         data = read_bytes(root, relative)
         if data is not None and digest(data) == expected:
             changes[relative] = None
+
+
+_RETIRED_MEMORY_FILES = {
+    ".harness/memory/README.md",
+    ".harness/memory/index.json",
+    ".harness/memory/inbox/README.md",
+    ".harness/memory/decisions/README.md",
+    ".harness/memory/lessons/README.md",
+}
+
+
+def _retire_empty_memory_scaffold(root, changes):
+    """Drop the former memory scaffold only when it has no saved entries.
+
+    Memory is no longer a product feature.  Existing non-empty memory folders
+    are left untouched rather than silently deleting user-authored content.
+    """
+    folder = root / ".harness/memory"
+    if not folder.is_dir():
+        return
+    try:
+        index = read_json(root, ".harness/memory/index.json")
+    except (HarnessError, OSError, ValueError):
+        return
+    if not isinstance(index, dict) or index.get("entries"):
+        return
+    files = [path for path in folder.rglob("*") if path.is_file()]
+    if any(path.relative_to(root).as_posix() not in _RETIRED_MEMORY_FILES for path in files):
+        return
+    for path in files:
+        changes[path.relative_to(root).as_posix()] = None
 
 
 def block(text):
@@ -210,6 +241,8 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
         raise HarnessError("拒绝降级；请使用不低于项目版本的安装器，或显式 --allow-downgrade")
     tools = sorted(set(selected or old["tools"] or TOOLS) | set(old["tools"]))
     files = managed_files(tools)
+    from .standards import builtin_standard_files
+    files.update(builtin_standard_files())
     # Ship the entire small stdlib runtime, so the project works without this checkout.
     package = Path(__file__).parent
     for path in sorted(package.glob("*.py")):
@@ -265,9 +298,9 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     from .analysis import analyze_files, build_analysis
     from .content import (
         HARNESS_README, HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256,
-        HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256, LOGS_README,
+        HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256,
+        HARNESS_README_V101B_SHA256, LOGS_README, SHARED_RULES,
         LOGS_README_V05_SHA256, LOGS_README_V101_SHA256,
-        MEMORY_README, MEMORY_README_V04_SHA256,
     )
     from .scaffold import registry_files, skeleton_files
 
@@ -309,10 +342,9 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
         if read_bytes(root, name) is None:
             changes.setdefault(name, payload)
     _retire_placeholder_files(root, changes)
-    legacy_readme = read_bytes(root, ".harness/memory/README.md")
-    if (legacy_readme is not None and digest(legacy_readme) == MEMORY_README_V04_SHA256
-            and legacy_readme != MEMORY_README.encode()):
-        changes[".harness/memory/README.md"] = MEMORY_README.encode()
+    _retire_empty_memory_scaffold(root, changes)
+    if read_bytes(root, ".harness/runtime/harnesskit/memory.py") is not None:
+        changes[".harness/runtime/harnesskit/memory.py"] = None
     legacy_logs_readme = read_bytes(root, ".harness/logs/README.md")
     if (legacy_logs_readme is not None
             and digest(legacy_logs_readme) in {LOGS_README_V05_SHA256, LOGS_README_V101_SHA256}
@@ -323,9 +355,22 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
             and digest(legacy_harness_readme) in {
                 HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256,
                 HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256,
+                HARNESS_README_V101B_SHA256,
             }
             and legacy_harness_readme != HARNESS_README.encode()):
         changes[".harness/README.md"] = HARNESS_README.encode()
+    for relative, legacy_hash, content_name in (
+        (".harness/prompts/shared/reading-order.md",
+         "b22d1c6a1937e6b3a5e9d68d0100d451f0be80555f959b5dc1aa3375da3d982d",
+         "reading-order.md"),
+        (".harness/prompts/shared/scope-and-handoff.md",
+         "067665fe204b96a6adf93c665101ef7d19189048fcd67306c6188193bdeb5e17",
+         "scope-and-handoff.md"),
+    ):
+        legacy_prompt = read_bytes(root, relative)
+        payload = SHARED_RULES[content_name].encode()
+        if legacy_prompt is not None and digest(legacy_prompt) == legacy_hash and legacy_prompt != payload:
+            changes[relative] = payload
     for name, payload in registry_files(root, tools).items():
         # These are generated registries (role/workflow/skill/MCP metadata);
         # upgrade refreshes them so a new built-in skill/role appears in the index.
@@ -467,27 +512,28 @@ def doctor(root):
                 detail = str(gap.get("detail") or "")
                 if detail and detail not in warnings:
                     warnings.append(detail)
-    try:
-        from .memory import load_memory_index
-        entries = load_memory_index(root).get("entries", [])
-    except (HarnessError, OSError, ValueError):
-        entries = []
-    counts = {"active": 0, "candidate": 0, "stale": 0, "superseded": 0, "rejected": 0}
-    for entry in entries:
-        memory_status = str(entry.get("status", ""))
-        if memory_status in counts:
-            counts[memory_status] += 1
-    result["memory"] = {
-        "total": len(entries), "active": counts["active"],
-        "candidate": counts["candidate"], "stale": counts["stale"],
-        "superseded": counts["superseded"], "rejected": counts["rejected"],
-    }
-    if counts["candidate"]:
-        warnings.append(f"memory 有 {counts['candidate']} 条 candidate，运行 memory list --status candidate 复核")
-    if counts["stale"]:
-        warnings.append(f"memory 有 {counts['stale']} 条 stale；请确认或 supersede")
     task_folder = root / ".harness/tasks"
     result["task_count"] = len(list(task_folder.glob("*/task.json"))) if task_folder.is_dir() else 0
+    try:
+        registry = read_json(root, ".harness/standards/index.json")
+        pack_ids = sorted((registry.get("packs") or {}).keys())
+        result["standards"] = {"packs": pack_ids}
+        from .standards import standard_context
+        missing = []
+        for workflow_id, workflow_item in load_catalog(root).get("workflows", {}).items():
+            referenced = (workflow_item.get("context_policy") or {}).get("standard_packs") or []
+            if not referenced:
+                continue
+            resolved = standard_context(root, referenced, workflow_id)
+            for issue in resolved.get("missing", []):
+                message = f"{workflow_id}: {issue.get('reason')}（{issue.get('path') or issue.get('pack')}）"
+                if message not in missing:
+                    missing.append(message)
+        if missing:
+            result["standards"]["missing"] = missing
+            warnings.append("标准包上下文不完整：" + "；".join(missing))
+    except (HarnessError, OSError, ValueError, TypeError):
+        pass
     try:
         from .logs import audit_logs
         audit = audit_logs(root)

@@ -13,5 +13,6 @@
   "entry": "INDEX.md",
   "rules_index": "design-rules/README.md",
   "applicable_to": ["java17", "spring-boot", "mysql", "vue3", "ant-design-vue", "apaas"],
-  "notes": "Sources imported for review and future context_policy/task-context integration. Hooks and gates are reference copies and are not auto-registered."
+  "context_map": "context-map.json",
+  "notes": "Installed under .harness/standards/ and routed by workflow/role context-map. Hooks and gates remain reference copies and are not auto-registered."
 }

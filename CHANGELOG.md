@@ -10,10 +10,12 @@
 - loop 只回灌失败 gate 的日志尾部（每个最多 2000 字符，总预算 6000），完整日志仍在 runs 下。
 - 可读的自动命名：任务为 `<YYYYMMDD>-<workflow>-<slug>-<4hex>`，run 为 `<3位序号>-<UTC时间>-check-<4hex>`，subtask 为 `<2位序号>-<role>-<slug>-<4hex>`；显式/旧 ID 兼容。
 - 日志归档不再生成 `.tar.gz` / `.gz` / `.zip`：旧 run 日志原样复制到 `.harness/logs/archive/<task>/<run-id>/`，events 轮转成普通 `.jsonl`；retention 使用 `archive_after_days`。
-- 新增 `tests/test_v11_naming.py`、`tests/test_v12_context.py` 等测试，全量 93 tests 通过；OpenCode 三场景 demo 验证见 [v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
+- 新增 `tests/test_v11_naming.py`、`tests/test_v12_context.py` 等测试，全量 91 tests 通过；OpenCode 三场景 demo 验证见 [v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
 - 新增显式 `--allow-downgrade`：默认仍拒绝降级；当前发布线重置为 1.0.1 时可在确认后备份并同步受管文件。
-- 移除未实现的 `.harness/wiki/`、`.harness/extensions/` 默认占位：项目知识统一由 `analysis/`、`memory/` 表达；升级时只清理未被修改过的旧占位文件。
+- 移除未实现的 `.harness/wiki/`、`.harness/extensions/` 默认占位；升级时只清理未被修改过的旧占位文件。
 - run 日志文件改用 `.txt` 后缀（`gate-N.txt`、`worker.txt`），不再生成或扫描 `.log`；升级时会把未被占用 `.txt` 的旧 `gate-*.log` / `worker.log` 原名迁移并更新 JSON 路径引用。
+- 标准包安装到 `.harness/standards/`；新增 `standards/index.json` 与 `context-map.json`，workflow 的 `context_policy.standard_packs` 按 workflow/role 选择规范，`task context` 返回 `standards.must_read`。
+- 移除 memory 功能：不再生成 `.harness/memory/`，删除 CLI、提示、doctor 统计和保护快照中的 memory 分支；旧空占位会在升级时清理。
 
 ## 1.0.0 — 2026-12-20（正式版）
 

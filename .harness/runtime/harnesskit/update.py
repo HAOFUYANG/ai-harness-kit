@@ -48,23 +48,9 @@ def _protected_paths(root: Path) -> list[str]:
     """Source-of-truth project data that an update must never change.
 
     Excluded derived files: tasks/index.json, progress.auto.json and runs/*
-    (logs may be sanitized/archived); memory READMEs are documentation, not
-    project memory entries.
+    (logs may be sanitized/archived).
     """
     result: list[str] = []
-
-    def walk(base: Path, skip_readme: bool = False):
-        if not base.is_dir():
-            return
-        for parent, dirs, files in os.walk(base, followlinks=False):
-            dirs[:] = sorted(d for d in dirs if not (Path(parent) / d).is_symlink())
-            for name in sorted(files):
-                path = Path(parent) / name
-                if path.is_symlink():
-                    continue
-                if skip_readme and name.upper() == "README.MD":
-                    continue
-                result.append(path.relative_to(root).as_posix())
 
     tasks = root / ".harness/tasks"
     if tasks.is_dir():
@@ -83,7 +69,6 @@ def _protected_paths(root: Path) -> list[str]:
                     continue
                 result.append(path.relative_to(root).as_posix())
 
-    walk(root / ".harness/memory", skip_readme=True)
     notes = root / ".harness/analysis/notes.md"
     if notes.is_file() and not notes.is_symlink():
         result.append(notes.relative_to(root).as_posix())
@@ -104,7 +89,7 @@ def _protected_paths(root: Path) -> list[str]:
 
 
 def protected_snapshot(root: Path) -> dict:
-    """A stable digest over task state, memory entries and human notes."""
+    """A stable digest over task state and human notes."""
     files = _protected_paths(root)
     hasher = hashlib.sha256()
     count = 0
@@ -209,7 +194,7 @@ def update_harness(root: Path, source: str | None = None, *, dry_run: bool = Fal
         "protected": {"files": after["files"], "sha256": after["sha256"]},
     })
     if not unchanged:
-        result["error"] = "受保护任务/记忆在升级后发生变化；请检查 backup_id 对应备份并人工恢复"
+        result["error"] = "受保护任务/笔记在升级后发生变化；请检查 backup_id 对应备份并人工恢复"
         result["rollback_hint"] = (
             f"python3 .harness/run.py restore {applied.get('backup_id')}"
             if applied.get("backup_id") else None

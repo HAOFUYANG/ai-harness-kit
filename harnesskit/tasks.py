@@ -203,6 +203,19 @@ def task_context(root, task_id, role=None):
         must_read.append(role_record.get("prompt"))
     analysis = [f".harness/analysis/{topic}.md" for topic in policy.get("analysis_topics", [])]
     must_read.extend(analysis)
+    from .standards import standard_context
+    standards = standard_context(root, list(policy.get("standard_packs") or []),
+                                 task["workflow"]["id"], role)
+    for item in standards["must_read"]:
+        if item["path"] not in must_read:
+            must_read.append(item["path"])
+    optional_read = [".harness/profile.json",
+                     ".harness/roles/index.json", ".harness/workflows/index.json"]
+    optional_read.extend(item["path"] for item in standards["optional_read"])
+    for pack in standards["packs"]:
+        entry = pack.get("entry") or {}
+        if entry.get("path"):
+            optional_read.append(entry["path"])
 
     def info(path):
         data = read_bytes(root, path) if path else None
@@ -237,8 +250,8 @@ def task_context(root, task_id, role=None):
                  "context_topics": list(role_record.get("context_topics") or [])}
         if role_record else None,
         "must_read": files,
-        "optional_read": [".harness/profile.json",
-                          ".harness/roles/index.json", ".harness/workflows/index.json"],
+        "optional_read": list(dict.fromkeys(optional_read)),
+        "standards": standards,
         "read_chars": sum(item["chars"] for item in files if item["exists"]),
         "required_evidence": required_evidence,
         "recorded_evidence": sorted(evidence),
@@ -473,7 +486,7 @@ def review_subtask(root, task_id, child_id, summary):
 
 
 def _git_snapshot(root):
-    """Best-effort branch/commit metadata; memory/checkpoints work without git."""
+    """Best-effort branch/commit metadata; checkpoints work without git."""
     try:
         def git(*args):
             proc = subprocess.run(["git", "-C", str(root), *args], capture_output=True,

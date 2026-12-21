@@ -22,8 +22,9 @@
 - `task reclassify` 支持任务范围扩大后切换 workflow；loop 仅回灌失败 gate 的日志尾部（总量 6000 字符预算）；
 - 新任务/运行/子任务使用可读目录名（中文 slug 保留），旧 ID 与显式 `--id` 兼容；
 - 日志归档改为纯文本目录与 `.jsonl` 轮转，不生成 zip / gzip / tar；
-- 93 个自动化测试通过；三场景 demo 验证见 [development/validation/v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
-- 移除未实现的 `.harness/wiki/`、`.harness/extensions/` 默认占位；项目事实、经验、规范分别留在 analysis / memory / standards。
+- 91 个自动化测试通过；三场景 demo 验证见 [development/validation/v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
+- 安装企业标准包到 `.harness/standards/enterprise-harness/`：workflow 的 `context_policy.standard_packs` 与 `context-map.json` 按 workflow/role 选读，`task context` 返回 `standards.must_read`。
+- 移除未实现的 `.harness/wiki/`、`.harness/extensions/` 默认占位和不再使用的 memory 功能（文件/CLI/提示/校验）；项目事实和规范分别留在 `analysis/`、`standards/`。
 
 设计说明见 [development/releases/v1.0.1.md](development/releases/v1.0.1.md)；开发阶段的细化记录保留在
 [development/releases/v1.1.0.md](development/releases/v1.1.0.md)、[development/releases/v1.2.0.md](development/releases/v1.2.0.md)。
@@ -97,7 +98,7 @@
 - 新增 `.harness/.gitignore` 默认忽略 `backups/` 和 `.lock/`（避免把未脱敏的本地快照提交）。
 - 脱敏是**尽力而为的安全网**，不是绝对保证；使用教程见 [development/releases/v0.6-logs.md](development/releases/v0.6-logs.md)。
 
-## 0.5.0 本地预览：可用的项目记忆 + 跨人交接
+## 0.5.0 本地预览：跨人交接（原项目记忆已在 v1.0.1 移除）
 
 - `memory add / list / search / show / approve / supersede / stale`：记忆有 `candidate → active` 生命周期，检索默认只取 active；正文在 `.harness/memory/{lessons,decisions}/`，状态在 `index.json`。
 - `memory` 不是 `analysis` 事实表：用于带证据的决策和教训；有 `source_task` / `tags` / `paths` / `confidence` 等字段。
@@ -322,6 +323,7 @@ AGENTS.md / CLAUDE.md             按需追加的工具入口
   CONTRACT.md                    通用工程契约
   project.md + config.json       团队维护的上下文与门禁
   roles/ + workflows/            角色与场景协议
+  standards/                    标准包注册表 + 按 workflow/role 选文档的 context map
   adapters/trae.md               TRAE 显式接入说明（按需）
   tasks/<id>/                    任务、上下文、交接、证据和交付
   backups/                       安装/升级变更前快照
@@ -336,7 +338,8 @@ AGENTS.md / CLAUDE.md             按需追加的工具入口
 - [关键设计决策 DECISIONS](development/DECISIONS.md)
 - [待办 TODO](development/TODO.md)
 - [原始设计资料归档](development/archive/README.md)
-- [企业级规范包](standards/enterprise-harness/INDEX.md)（导入的参考规范，尚未接入自动上下文策略）
+- [标准包与上下文使用](docs/standards.md)
+- [企业级规范包](standards/enterprise-harness/INDEX.md)（已安装并接入 `context_policy` / `task context`）
 - [HTML 工程报告](development/report/harness-report.html)
 
 ## 本仓库验证

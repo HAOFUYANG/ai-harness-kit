@@ -62,6 +62,41 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertTrue(complex_context["review_required"])
         self.assertFalse(complex_context["review_satisfied"])
 
+    def test_standards_pack_is_installed_and_routed_by_workflow_and_role(self):
+        index = read_json(self.root, ".harness/standards/index.json")
+        self.assertIn("enterprise-harness", index["packs"])
+        self.assertTrue(
+            (self.root / ".harness/standards/enterprise-harness/design-rules/"
+             "general-principles-standard.md").is_file())
+        context_map = read_json(self.root, ".harness/standards/enterprise-harness/context-map.json")
+        routed = {path for section in ("workflows", "roles")
+                  for profile in context_map[section].values()
+                  for key in ("must_read", "optional")
+                  for path in profile.get(key, [])}
+        self.assertEqual(set(context_map["documents"]), routed)
+
+        quick = new_task(self.root, "quick", "规范路由", acceptance=["ok"])
+        quick_context = task_context(self.root, quick["id"], "backend")
+        self.assertEqual(quick_context["context_policy"]["standard_packs"],
+                         ["enterprise-harness"])
+        quick_paths = [item["path"] for item in quick_context["standards"]["must_read"]]
+        self.assertTrue(any(path.endswith("/general-principles-standard.md") for path in quick_paths))
+        self.assertTrue(any(path.endswith("/java-coding-standard.md") for path in quick_paths))
+        self.assertFalse(any(path.endswith("/architecture-standard.md") for path in quick_paths))
+        self.assertTrue(all(item["exists"] for item in quick_context["standards"]["must_read"]))
+        self.assertFalse(quick_context["standards"]["missing"])
+        self.assertTrue(any(
+            item["path"].startswith(".harness/standards/enterprise-harness/")
+            for item in quick_context["must_read"]))
+
+        complex_task = new_task(self.root, "complex", "架构规范路由", acceptance=["ok"])
+        complex_context = task_context(self.root, complex_task["id"], "architect")
+        complex_paths = [item["path"] for item in complex_context["standards"]["must_read"]]
+        self.assertTrue(any(path.endswith("/architecture-standard.md") for path in complex_paths))
+        self.assertTrue(any(path.endswith("/domain-design-standard.md") for path in complex_paths))
+        self.assertTrue(any(path.endswith("/unit-test-standard.md") for path in complex_paths))
+        self.assertTrue(all(item["exists"] for item in complex_context["standards"]["must_read"]))
+
     def test_bugfix_finish_requires_named_source_evidence(self):
         task = new_task(self.root, "bugfix", "修复重复扣款", task_id="bug",
                         acceptance=["重复请求只扣一次"])

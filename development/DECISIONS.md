@@ -8,13 +8,13 @@
 | D-002 | **`task.json` 是唯一的任务状态源** | `tasks/index.json`、`progress.auto.json`、`analysis` 均为派生文件，可重建。不要手写索引。 |
 | D-003 | **证据先于自述：`check` + fingerprint** | 每个 gate 真实子进程运行，stdout/stderr 落入 run 目录；`check.json` 记录 exit_code/timed_out/seconds/fingerprint。`finish` 校验 fingerprint 仍有效。通过机械检查也不等于业务验收。 |
 | D-004 | **项目分析是可重算的派生事实，不是猜测** | `analyze` 只读、不安装依赖、不执行项目命令。每个事实带 source/confidence；无测试/无 git/未实测列为 gaps，不把候选 gate 说成已验证。 |
-| D-005 | **记忆与事实分离** | `analysis` 是项目事实/可重算；`memory` 是带证据的决策/教训，可替代（supersede）而不删除；新添默认 candidate，批准后才 active。search 默认只搜 active。 |
+| D-005 | **原 memory 已移除（v1.0.1）** | 不再生成 `.harness/memory/`，不再提供 memory CLI/提示。`analysis` 仍只表示可重算的项目事实；通用规范归 `standards/`，按 workflow/role 经 `task context` 选读。 |
 | D-006 | **当前不内置 skill / MCP**（v0.7 起） | 用户要求。v0.4–v0.6 的 `.opencode/skills/harness-*`、`.opencode/opencode.jsonc`、`.harness/skills|mcp/index.json`、`mcp_server.py` 已移除。v0.3 原有 OpenCode commands/agents 与 Codex 任务入口保留。未来若恢复，只能是显式 opt-in 的新设计。 |
 | D-007 | **自动任务进度是投影，不是证据** | `progress.auto.json` 随 `save_task` 自动更新，`state`/`next_actions` 是启发式。它不改变 validation status、不参与 `evidence_fingerprint`；`task progress` 按当前代码实时计算 `check_is_current`。 |
 | D-008 | **日志分两层，路径不搬** | task 内 `runs/<run-id>/` 保留原始证据；`.harness/logs/events.jsonl` append-only 跨任务事件只存元数据。两者都不是 task.json 状态源；不移动到 `logs/runs/`。 |
 | D-009 | **自动脱敏默认开启；脱敏不是绝对安全** | v0.6 写入时替换常见密码/token/private key/URL 密码/JWT/Bearer；`logs sanitize` 不留原文明文备份，防止二次泄漏。正则不是证明，仍要人工确认。 |
 | D-010 | **日志轮转不删除状态与证据索引** | v1.0.1：`logs archive` 将旧 run 日志以纯文本目录归档（`.harness/logs/archive/<task>/<run-id>/`），events 轮转为普通 `.jsonl`；不生成 tar/zip/gzip。保留 `check.json` 与 `archived.json` 桩，保护 `last_check.id` 与最近 `keep_latest_runs` 个 run。默认不删除归档（`logs prune` 尚未实现）。 |
-| D-011 | **更新调用新源的 upgrade，不创造第二套 installer** | `/harness-update` → source `harness.py upgrade --dry-run` 预检 → 正式 upgrade；更新前后对 protected snapshot（tasks/memory/notes/events/project 人工区）比较必须一致。不自动 replace-modified/合并冲突；成功才写 source/last_update。 |
+| D-011 | **更新调用新源的 upgrade，不创造第二套 installer** | `/harness-update` → source `harness.py upgrade --dry-run` 预检 → 正式 upgrade；更新前后对 protected snapshot（tasks/notes/events/project 人工区）比较必须一致。不自动 replace-modified/合并冲突；成功才写 source/last_update。 |
 | D-012 | **固定更新槽位，项目数据不碰** | `.harness/run.py`、`.harness/manifest.json`、`.harness/update.json`、`harness-update` 入口、runtime 的 update.py 是更新契约。`.harness/update.json` 是项目持久数据，不覆盖。受保护数据详见 v0.10 文档。 |
 | D-013 | **测试框架暂缓** | 用户明确尚未设计。demo 没有 test 脚本是已知 gap；doctor 如实提示，但不用它阻塞；`check` 只跑已配置 gates。 |
 | D-014 | **标准库运行时，不代替用户调模型** | 无第三方 Python 依赖、无 API Key 必需；harness 不自行调用付费模型。原生 subagent/外部调度需要宿主能力，当前 `task delegate` 仅产出 handoff，不自动启动进程。 |
@@ -25,12 +25,12 @@
 | D-019 | **升级前先做定义 catalog 检查** | 无效 JSON、ID 冲突、未知角色在写任何文件前报出；升级后重建合并后的 index。自定义文件与 protected data 均不可被升级改动。 |
 
 | D-020 | **上下文策略随 workflow，证据随任务** | quick 做 targeted just-in-time，bugfix 沿复现→日志→根因→回归，complex 先 survey 再定向深读。policy 是 prompt、task context 和 finish 校验的共同来源；证据必须带 source；摘要不是事实源，信息不足必须补读。 |
+| D-021 | **规范进入 workflow/role 的上下文入口** | 标准包安装到 `.harness/standards/`；workflow 的 `context_policy.standard_packs` 指向包，`context-map.json` 按 workflow/role 选文档，`task context` 返回并合并 `standards.must_read`。规范只作指导与检查依据，不自动执行原 hooks/gates；memory 已移除。 |
 
 ## 一直重申的边界
 
 - 不是完整的 workflow 调度器：`loop` 有界；`task delegate` 不会自动拉起 subagent。
 - 不是跨机器锁：`owner` 只是协作约定。
-- 不是语义记忆：`memory search` 是标准库关键词匹配，没有 embedding。
 - 不是“绝对安全”：日志脱敏是正则安全网；不要提交 `.env`/密钥/私有客户数据。
 - 不包含 repo-wiki / 扩展执行引擎；未实现的 `extensions/`、`wiki/` 不再默认生成（v1.0.1）。未来若实现，页面归入 `analysis/pages/`，不另起顶层知识层。
-- 不把 `progress.auto.json`、`analysis` 或 memory 当作业务验收的充分证据。
+- 不把 `progress.auto.json` 或 `analysis` 当作业务验收的充分证据。

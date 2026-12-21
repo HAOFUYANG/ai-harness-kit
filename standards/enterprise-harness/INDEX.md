@@ -23,16 +23,19 @@
 - 相关参考：`design-rules/ui-structure-reference.md` 与
   `design-rules/ui-spec-agent-reference.html`。
 
-## 与 ai-harness-kit 的对应关系（规划）
+## 接入 ai-harness-kit 的方式
 
-- `complex`：需求/架构/接口/数据/质量/UI/测试等规范作为调查和方案依据；
-  产出可在 `plan.md` / `context.md` 的对应章节引用规则 ID。
-- `bugfix`：优先引用复现、回归测试、异常/日志、安全和相邻路径检查项。
-- `quick`：只读取目标文件相关的少量检查项，不加载整套规范。
-- `review` / `finish`：可把 P0 条目转成 reviewer checklist 或 `task evidence` 的依据。
-
-这些映射是后续 `context_policy.required_standards` / `task context` 的接入点；目前这里只是
-已整理的规范来源，不会自动强制读取或执行。
+- `context-map.json` 定义每个 workflow / role 要读的规范文档。
+- workflow 的 `context_policy.standard_packs` 默认包含 `enterprise-harness`。
+- `task context <id> --role <role>` 解析出 `standards.must_read`（并入上下文入口）
+  和 `standards.optional_read`；引用时写明文档路径和规则 ID（例如 `API-001`）。
+- 默认对应关系：
+  - `quick`：设计总纲；再按角色读 Java / UI / 单测等当前相关条目。
+  - `bugfix`：设计总纲、单元测试、系统质量；再按角色补接口、数据或 Java 条目。
+  - `complex`：先读需求迭代、PRD、概要设计、架构、API、数据、系统质量、单测；
+    架构/前端/后端/测试等角色再读各自专题。
+  - `research`：规范索引；不强制读实现规范。
+- 这些规范用来指导阅读与检查，不替代真实源码和命令证据；原 hooks / gates 尚未自动启用。
 
 ## 重要边界
 

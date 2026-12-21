@@ -18,9 +18,6 @@
 - [ ] **Workflow/SubAgent 真正调度**
   - `task delegate` 当前只写 handoff，不会启动外部 agent；`loop` 也不管理 subagent。
   - 待设计：宿主能力抽象、并发/隔离（worktree）、结果校验、取消与回收。
-- [ ] **Memory 的自动召回与沉淀**
-  - 目前角色 prompt 指导“按需 memory search”；没有自动召回、从 finish 自动生成候选、embedding/语义检索。
-  - 待设计：retrieval 评分、context budget、source/stale 过期策略、自动候选审核流程。
 - [ ] **日志轮转后续**
   - 已实现：`logs archive`、`events` 轮转、retention 配置、`archived_run_count`。
   - 待实现：`logs prune`（真正删除旧归档）、archived events 查询、`logs tail/follow`、失败 run 更长保留、archive 写后完整性复验与崩溃残留清理。
@@ -33,19 +30,17 @@
   - 待设计：宿主 capability 发现、授权/确认、引用解析失败时的降级、结果证据如何进入 check。
 - [ ] **自定义 workflow 的自动入口**
   - 自定义 workflow 可通过 `task new <id>` 使用；尚未自动生成 `.opencode/.claude/.agents` 的 `/harness-<id>` 命令/agent 文件。
-- [ ] **企业规范包接入 context_policy**
-  - 已将 `asset-vault-master` 的设计规范整理到 `standards/enterprise-harness/`；
-    尚未接入 workflow 的 `required_standards` 和 `task context`，也未启用原 hooks/gates。
 - [ ] **旧任务目录的可读名称迁移**
   - v1.1.0 只对新任务使用可读命名；旧任务不会自动改名。若要批量迁移需更新 task.json.id、任务路径、证据引用并保留旧 ID 别名。
 - [ ] **旧自定义文件的迁移**
   - v0.10 以前手放在 `.harness/roles/`、`.harness/workflows/` 的非内置文件目前只是保留，并不会自动进入合并索引；需提示用户迁到 `.harness/custom/*.json`。
 - [ ] **日志脱敏范围**
-  - 目前仅 run 目录写入/清洗；`context.md`、`task.json.last_check`（旧数据）、memory、handoffs 等可能含敏感文本的文档不自动脱敏。
+  - 目前仅 run 目录写入/清洗；`context.md`、`task.json.last_check`（旧数据）、handoffs 等可能含敏感文本的文档不自动脱敏。
   - `logs audit` 不扫描 archive 内容；不保证漏报率。
 
 ## P2 — 后续能力
 
+- [ ] 标准包 hooks/gates 自动接入：当前只安装规范正文、索引与 context-map；原始覆盖率脚本仍是参考，不自动注册。
 - [ ] repo-wiki / 扩展执行模型：尚未实现；v1.0.1 已移除默认的 `wiki/` / `extensions/` 空占位。未来实现时，项目页面优先考虑放 `analysis/pages/`，不新增顶层知识目录。
 - [ ] `check.started` / `run.started` 事件；run 对比与失败原因聚合。
 - [ ] `task next` 的调度更强（按 `check_is_current`/owner/任务依赖）；目前是简单依赖+优先级启发式。

@@ -1,99 +1,14 @@
-"""Tests for Harness v0.5 memory and task handoff/progress."""
-import io
-import json
+"""Tests for task claim, checkpoint, handoff and progress behavior."""
 from pathlib import Path
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
 
 from harnesskit.install import install
-from harnesskit.memory import (
-    add_memory, approve_memory, get_memory, list_memory, load_memory_index,
-    search_memory, stale_memory, supersede_memory,
-)
 from harnesskit.storage import HarnessError, atomic, encoded, read_json
 from harnesskit.tasks import (
     check, checkpoint_task, claim_task, finish, load_progress, load_task, new_task,
 )
-from harnesskit.cli import main
-from harnesskit.tasks import task_path
-
-
-class MemoryTest(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.root = Path(self.tmp.name)
-        install(self.root, ["opencode"])
-
-    def test_memory_candidate_approval_search_supersede_and_stale(self):
-        entry = add_memory(
-            self.root, "lesson", "登录密码不能用 trim",
-            "输入密码的前后空格不能删除；保留原始输入。",
-            tags=["login", "password"], paths=["src/views/login/index.vue"],
-            source_task="task-1",
-        )
-        self.assertEqual(entry["id"], "L-0001")
-        self.assertEqual(entry["status"], "candidate")
-        self.assertEqual(search_memory(self.root, "密码"), [])  # candidate not recalled
-        found = search_memory(self.root, "密码", status="candidate")
-        self.assertEqual([item["id"] for item in found], ["L-0001"])
-
-        approved = approve_memory(self.root, "L-0001")
-        self.assertEqual(approved["status"], "active")
-        active = search_memory(self.root, "密码 login")
-        self.assertEqual([item["id"] for item in active], ["L-0001"])
-        self.assertIn("结论", active[0]["excerpt"] + get_memory(self.root, "L-0001")["body"])
-        self.assertEqual(len(list_memory(self.root, status="active")), 1)
-
-        decision = add_memory(self.root, "decision", "登录页只改单文件",
-                              "不要改登录 API。", status="active")
-        self.assertEqual(decision["id"], "ADR-0001")
-        self.assertEqual(decision["path"], ".harness/memory/decisions/ADR-0001.md")
-
-        replacement = add_memory(self.root, "lesson", "新密码规则",
-                                 "这条替代 L-0001。", status="active")
-        self.assertEqual(replacement["id"], "L-0002")
-        old = supersede_memory(self.root, "L-0001", "L-0002")
-        self.assertEqual(old["status"], "superseded")
-        self.assertEqual(old["superseded_by"], "L-0002")
-        self.assertNotIn("L-0001", [item["id"] for item in search_memory(self.root, "密码")])
-
-        marked = stale_memory(self.root, "L-0002")
-        self.assertEqual(marked["status"], "stale")
-        index = load_memory_index(self.root)
-        self.assertEqual(len(index["entries"]), 3)
-
-    def test_memory_validation_and_missing_ids(self):
-        with self.assertRaises(HarnessError):
-            add_memory(self.root, "lesson", "x", "  ")
-        with self.assertRaises(HarnessError):
-            get_memory(self.root, "L-9999")
-        with self.assertRaises(HarnessError):
-            search_memory(self.root, "")
-
-    def test_memory_cli_add_approve_search(self):
-        out = io.StringIO()
-        with redirect_stdout(out):
-            code = main(["--project", str(self.root), "memory", "add", "--type", "lesson",
-                         "--title", "CLI memory", "--body", "CLI body text", "--tag", "cli"])
-        self.assertEqual(code, 0)
-        entry = json.loads(out.getvalue())
-        self.assertEqual(entry["id"], "L-0001")
-        self.assertEqual(entry["status"], "candidate")
-
-        out = io.StringIO()
-        with redirect_stdout(out):
-            code = main(["--project", str(self.root), "memory", "approve", "L-0001"])
-        self.assertEqual(code, 0)
-        self.assertEqual(json.loads(out.getvalue())["status"], "active")
-
-        out = io.StringIO()
-        with redirect_stdout(out):
-            code = main(["--project", str(self.root), "memory", "search", "CLI"])
-        self.assertEqual(code, 0)
-        self.assertEqual(json.loads(out.getvalue())[0]["id"], "L-0001")
 
 
 class CheckpointTest(unittest.TestCase):

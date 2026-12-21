@@ -5,7 +5,7 @@
     "by": "ai-harness/analyze",
     "kit_version": "1.0.1"
   },
-  "input_digest": "sha256:2a77a033b92cc79f73322b62e45226c90415f7b2a8fcd744fffe52a830f0789b",
+  "input_digest": "sha256:e4cc791d5418ed877d9db9965685cd83ef22c87527895cbad0e6d21fbbd6f693",
   "project": {
     "name": "ai-harness-kit",
     "version": null,
@@ -26,8 +26,8 @@
   ],
   "languages": [
     "Python",
-    "HTML",
     "JSON",
+    "HTML",
     "YAML"
   ],
   "modules": [

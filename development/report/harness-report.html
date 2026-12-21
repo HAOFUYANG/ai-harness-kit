@@ -318,7 +318,7 @@ footer code{font-size:10.5px}
     <p class="hero-kicker">产品说明与使用指南</p>
     <h1>ai-harness-kit</h1>
     <p class="lede">面向 Claude Code、Codex、OpenCode、TRAE 的工程流程工具：用任务、检查、证据与交接管理 AI 开发。</p>
-    <p class="hero-meta"><span>Python 3.10+</span><span>标准库 · 无需 API Key</span><span>93 项自动化测试</span><span>9 个角色 · 4 种工作流程</span></p>
+    <p class="hero-meta"><span>Python 3.10+</span><span>标准库 · 无需 API Key</span><span>91 项自动化测试</span><span>9 个角色 · 4 种工作流程</span></p>
   </div>
 </header>
 
@@ -344,7 +344,7 @@ footer code{font-size:10.5px}
   <div class="grid g3">
     <div class="card"><span class="num">01 / TASK</span><h3>任务协议</h3><p>每个需求在 <code>task.json</code> 中记录目标、验收、状态、依赖和子任务；<code>brief.md</code>、<code>plan.md</code>、<code>context.md</code> 保存执行上下文。</p></div>
     <div class="card"><span class="num">02 / EVIDENCE</span><h3>检查与证据</h3><p>按 <code>config.gates</code> 运行项目自己的检查命令；<code>check.json</code> 保存 exit code、耗时、日志和内容指纹。</p></div>
-    <div class="card"><span class="num">03 / CONTEXT</span><h3>上下文与交接</h3><p><code>analysis/</code> 提供项目事实，<code>memory/</code> 保存经验，<code>handoff</code> 与自动进度记录下一步。</p></div>
+    <div class="card"><span class="num">03 / CONTEXT</span><h3>上下文与交接</h3><p><code>analysis/</code> 提供项目事实，<code>standards/</code> 按 workflow/role 选规范，<code>handoff</code> 与自动进度记录下一步。</p></div>
   </div>
 
   <div class="sec-head" style="margin-top:30px">
@@ -354,7 +354,7 @@ footer code{font-size:10.5px}
   <ol class="flow" aria-label="从需求到交付的七个步骤">
     <li><span class="n">01</span><h4>需求</h4><p>明确目标、范围和验收标准。</p><span class="art">acceptance</span></li>
     <li><span class="n">02</span><h4>任务</h4><p>创建任务、验收标准与执行所需上下文。</p><span class="art">task.json · brief.md · plan.md</span></li>
-    <li><span class="n">03</span><h4>上下文</h4><p>读取项目资料与已有经验。</p><span class="art">profile.json · analysis/ · memory/</span></li>
+    <li><span class="n">03</span><h4>上下文</h4><p>读取项目资料和适用的规范。</p><span class="art">profile.json · analysis/ · standards/</span></li>
     <li><span class="n">04</span><h4>执行</h4><p>按角色与工作流程实现，必要时拆分子任务。</p><span class="art">plan.md · context.md</span></li>
     <li><span class="n">05</span><h4>检查</h4><p>运行配置的 gates 并保存证据。</p><span class="art">runs/&lt;run-id&gt;/check.json</span></li>
     <li><span class="n">06</span><h4>验收</h4><p>机器检查通过后，由负责人确认业务验收。</p><span class="art">task.json.acceptance</span></li>
@@ -372,11 +372,11 @@ footer code{font-size:10.5px}
     <div class="card soft"><span class="pill">profile / analysis</span><h3>项目事实</h3><p><code>analyze</code> 只读生成的技术栈、命令、gates、风险与缺口。</p></div>
     <div class="card soft"><span class="pill">workflow / role</span><h3>流程与角色</h3><p>流程定义步骤、角色与交付物；内置定义与 <code>custom/</code> 自定义定义合并使用。</p></div>
     <div class="card soft"><span class="pill">handoff / progress</span><h3>交接与进度</h3><p>人工 checkpoint 与只追加交接记录；自动进度是当前任务状态的投影。</p></div>
-    <div class="card soft"><span class="pill">memory</span><h3>项目记忆</h3><p>lesson / decision 的 candidate → active 生命周期；可标记 stale 或被替代。</p></div>
-    <div class="card soft"><span class="pill">update / restore</span><h3>更新与恢复</h3><p>manifest 记录版本与校验值；更新保留任务与记忆，restore 按备份哈希回滚。</p></div>
+    <div class="card soft"><span class="pill">standards</span><h3>规范包</h3><p><code>context-map.json</code> 按 workflow / role 选文档，由 <code>task context</code> 返回 <code>standards.must_read</code>。</p></div>
+    <div class="card soft"><span class="pill">update / restore</span><h3>更新与恢复</h3><p>manifest 记录版本与校验值；更新保留任务与笔记，restore 按备份哈希回滚。</p></div>
   </div>
 
-  <div class="note" style="margin-top:24px"><strong>验证记录：</strong><a href="../validation/v0.11-demo-validation.md">演示项目验证</a> · <a href="../validation/v0.11-selfhost-validation.md">ai-harness-kit 自举验证</a> · <a href="../validation/v1.2-demo-validation.md">v1.0.1 三场景验证</a>。当前版本 v1.0.1，93 个自动化测试。
+  <div class="note" style="margin-top:24px"><strong>验证记录：</strong><a href="../validation/v0.11-demo-validation.md">演示项目验证</a> · <a href="../validation/v0.11-selfhost-validation.md">ai-harness-kit 自举验证</a> · <a href="../validation/v1.2-demo-validation.md">v1.0.1 三场景验证</a>。当前版本 v1.0.1，91 个自动化测试。
   </div>
   <div class="note warn"><strong>当前范围：</strong>不内置 skill / MCP；workflow step 的 <code>uses</code> 只做声明校验，不会自动执行；尚未设计测试框架与跨机器锁；<code>update</code> 仅支持本地源码位置；日志脱敏是规则匹配，不保证覆盖所有格式。</div>
 </section>
@@ -394,13 +394,13 @@ footer code{font-size:10.5px}
     <article class="card cap"><div class="cap-top"><span class="cap-ico">04</span><span class="pill green">v0.11</span></div><h3 class="cap-name">自定义定义</h3><div class="mini"><span>.harness/custom</span><i>→</i><span>load_catalog</span><i>→</i><span>index</span></div><p class="desc">用 JSON 新增或覆盖角色与工作流；workflow step 可以声明 <code>uses</code> 引用（skill / mcp / doc 等）。</p><button class="cap-link" data-open-process="custom">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">05</span><span class="pill green">已实现</span></div><h3 class="cap-name">质量门禁 check</h3><div class="mini"><span>fingerprint</span><i>→</i><span>gate subprocess</span><i>→</i><span>check.json</span></div><p class="desc">按 <code>config.gates</code> 运行真实子进程，记录退出码、超时和日志；检查前后对比内容指纹。</p><button class="cap-link" data-open-process="check">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">06</span><span class="pill green">已实现</span></div><h3 class="cap-name">受限循环 loop</h3><div class="mini"><span>worker</span><i>→</i><span>check</span><i>→</i><span>feedback</span><i>↺</i><span>round</span></div><p class="desc">按 <code>max_rounds</code> / <code>timeout</code> / <code>stagnation</code> 停止；失败日志保留，不无限重试。</p><button class="cap-link" data-open-process="loop">查看流程 →</button></article>
-    <article class="card cap"><div class="cap-top"><span class="cap-ico">07</span><span class="pill green">已实现</span></div><h3 class="cap-name">项目记忆 memory</h3><div class="mini"><span>add</span><i>→</i><span>candidate</span><i>→</i><span>approve</span><i>→</i><span>active</span></div><p class="desc">lesson / decision 从 candidate 到 active；检索默认只取 active，可标记 stale 或 supersede。</p><button class="cap-link" data-open-process="memory">查看流程 →</button></article>
+    <article class="card cap"><div class="cap-top"><span class="cap-ico">07</span><span class="pill green">v1.0.1</span></div><h3 class="cap-name">标准包 standards</h3><div class="mini"><span>context_policy</span><i>→</i><span>context-map</span><i>→</i><span>task context</span></div><p class="desc">企业规范安装到 <code>.harness/standards/</code>，按 workflow / role 选文档，加入 <code>standards.must_read</code>；引用时写文档路径和规则 ID。</p><button class="cap-link" data-open-process="standards">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">08</span><span class="pill green">已实现</span></div><h3 class="cap-name">交接与自动进度</h3><div class="mini"><span>claim</span><i>→</i><span>checkpoint</span><i>→</i><span>progress.auto</span></div><p class="desc"><code>claim</code> / <code>checkpoint</code> / <code>handoff</code> 记录进展；<code>progress.auto.json</code> 自动生成状态与 next_actions。</p><button class="cap-link" data-open-process="handoff">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">09</span><span class="pill green">已实现</span></div><h3 class="cap-name">日志与脱敏 logs</h3><div class="mini"><span>runs</span><i>→</i><span>redact</span><i>→</i><span>audit</span></div><p class="desc">run 目录保存检查、提示词与日志；写入时脱敏常见敏感值，<code>logs audit</code> / <code>sanitize</code> 处理旧日志。</p><button class="cap-link" data-open-process="logs">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">10</span><span class="pill green">v1.0.1</span></div><h3 class="cap-name">日志归档 archive</h3><div class="mini"><span>select</span><i>→</i><span>plain files</span><i>→</i><span>archived.json</span></div><p class="desc"><code>logs archive</code> 把旧 run 日志原样移到 <code>.harness/logs/archive/&lt;task&gt;/&lt;run-id&gt;/</code>；不压缩，保留 <code>check.json</code> 与索引，保护最近运行。</p><button class="cap-link" data-open-process="archive">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">11</span><span class="pill green">已实现</span></div><h3 class="cap-name">安全更新 update</h3><div class="mini"><span>/harness-update</span><i>→</i><span>dry-run</span><i>→</i><span>snapshot</span><i>→</i><span>upgrade</span></div><p class="desc">预检、备份、调用新源 upgrade；<code>protected_snapshot</code> 必须前后一致，异常时返回 backup_id 与恢复提示。</p><button class="cap-link" data-open-process="update">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">12</span><span class="pill green">已实现</span></div><h3 class="cap-name">备份恢复 restore</h3><div class="mini"><span>backup_id</span><i>→</i><span>hash guard</span><i>→</i><span>revert</span></div><p class="desc"><code>restore</code> 按备份的 before/after 哈希校验后回退；恢复本身也会产生可撤销的备份。</p><button class="cap-link" data-open-process="restore">查看流程 →</button></article>
-    <article class="card cap"><div class="cap-top"><span class="cap-ico">13</span><span class="pill green">已实现</span></div><h3 class="cap-name">状态与诊断 health</h3><div class="mini"><span>status</span><i>→</i><span>doctor</span><i>→</i><span>warnings</span></div><p class="desc"><code>status</code> 检查版本与 drift；<code>doctor</code> 汇总 gates、analysis 过期、memory、日志审计和定义问题。</p><button class="cap-link" data-open-process="health">查看流程 →</button></article>
+    <article class="card cap"><div class="cap-top"><span class="cap-ico">13</span><span class="pill green">已实现</span></div><h3 class="cap-name">状态与诊断 health</h3><div class="mini"><span>status</span><i>→</i><span>doctor</span><i>→</i><span>warnings</span></div><p class="desc"><code>status</code> 检查版本与 drift；<code>doctor</code> 汇总 gates、analysis 过期、标准包、日志审计和定义问题。</p><button class="cap-link" data-open-process="health">查看流程 →</button></article>
   </div>
   <div class="note">命令与参数见「操作手册」；数据文件与目录见「工程结构」。</div>
 </section>
@@ -517,16 +517,11 @@ python3 .harness/run.py task handoff &lt;任务编号&gt; \
 python3 .harness/run.py task progress &lt;任务编号&gt;</code></pre>
     </article>
     <article class="card manual-card">
-      <span class="pill blue">项目记忆</span><h3>项目记忆</h3>
-      <p>新增记忆为 candidate，确认后成为 active；过期后标记 stale 或由新条目 supersede。</p>
-      <pre class="code"><button class="copy" type="button">复制</button><code>python3 .harness/run.py memory search "登录 密码"
-python3 .harness/run.py memory add --type lesson \
-  --title "密码输入不能自动去掉首尾空格" \
-  --body "前后空格会被错误删除，应保留用户输入。" \
-  --tag login --path src/views/login/index.vue \
-  --source-task &lt;任务编号&gt;
-python3 .harness/run.py memory approve L-0001
-python3 .harness/run.py memory list --status candidate</code></pre>
+      <span class="pill blue">标准包</span><h3>标准包与上下文</h3>
+      <p>规范安装在 <code>.harness/standards/</code>；workflow 的 <code>context_policy.standard_packs</code> 与 <code>context-map.json</code> 决定要读哪些文档。</p>
+      <pre class="code"><button class="copy" type="button">复制</button><code>python3 .harness/run.py task context &lt;任务编号&gt; --role backend
+python3 .harness/run.py doctor
+cat .harness/standards/enterprise-harness/context-map.json</code></pre>
     </article>
     <article class="card manual-card">
       <span class="pill blue">日志与归档</span><h3>日志审计与归档</h3>
@@ -539,7 +534,7 @@ python3 .harness/run.py logs archive</code></pre>
     </article>
     <article class="card manual-card">
       <span class="pill orange">更新与恢复</span><h3>更新与恢复</h3>
-      <p>升级前先 <code>--dry-run</code>，升级保留任务与记忆；需要回退时按备份编号执行 <code>restore</code>。</p>
+      <p>升级前先 <code>--dry-run</code>，升级保留任务与笔记；需要回退时按备份编号执行 <code>restore</code>。</p>
       <pre class="code"><button class="copy" type="button">复制</button><code>/harness-update ../ai-harness-kit
 
 python3 .harness/run.py update --dry-run --source ../ai-harness-kit
@@ -554,17 +549,16 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       <thead><tr><th>命令</th><th>用途</th><th>写入</th></tr></thead>
       <tbody>
         <tr><td>status</td><td>看版本、工具、安装文件有没有被改过</td><td>不会</td></tr>
-        <tr><td>doctor</td><td>健康汇总：检查项、过期资料、记忆、日志、提醒</td><td>不会</td></tr>
+        <tr><td>doctor</td><td>健康汇总：检查项、过期资料、标准包、日志、提醒</td><td>不会</td></tr>
         <tr><td>analyze --refresh</td><td>重新读懂项目，更新项目资料和项目摘要</td><td>会更新资料；已有检查不覆盖</td></tr>
         <tr><td>task new / accept</td><td>建任务、改验收标准</td><td>会</td></tr>
         <tr><td>task delegate / collect</td><td>分给一个角色做 / 收下它的结果</td><td>会</td></tr>
-        <tr><td>task context</td><td>按 workflow/role 输出紧凑上下文索引</td><td>不会</td></tr>
+        <tr><td>task context --role</td><td>按 workflow / role 输出上下文和 <code>standards.must_read</code></td><td>不会</td></tr>
         <tr><td>task evidence</td><td>记录 finish 必需的带来源证据</td><td>会</td></tr>
         <tr><td>task reclassify</td><td>任务范围扩大时切换到更严格 workflow</td><td>会（旧检查失效）</td></tr>
         <tr><td>check</td><td>真正运行项目的检查，保存结果与日志</td><td>会写检查记录</td></tr>
         <tr><td>loop</td><td>有限轮“执行 → 检查 → 重试”的循环</td><td>会写运行记录</td></tr>
         <tr><td>task finish</td><td>人工验收后交付，写交付说明</td><td>会</td></tr>
-        <tr><td>memory ...</td><td>写经验、确认、搜索、标过时/替代</td><td>会</td></tr>
         <tr><td>logs summary / audit / sanitize / archive</td><td>看日志、检查敏感内容、清洗旧日志、收纳旧日志</td><td>后两个会；前两个只读</td></tr>
         <tr><td>update</td><td>升级 Harness；预演用 --dry-run</td><td>会</td></tr>
         <tr><td>restore</td><td>回到某次安装/升级前的备份状态</td><td>会（可再撤销）</td></tr>
@@ -585,7 +579,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
   </div>
 
   <div class="card tree-card" id="struct-source">
-    <div class="tree-head"><h3>ai-harness-kit /</h3><span>v1.0.1 · 93 个测试</span></div>
+    <div class="tree-head"><h3>ai-harness-kit /</h3><span>v1.0.1 · 91 个测试</span></div>
     <div class="tree">ai-harness-kit/
 ├─ <span class="d">harness.py</span>                   入口：python3 harness.py --project . &lt;命令&gt;
 ├─ <span class="d">harnesskit/</span>                   Harness 的全部程序（只用 Python 标准库）
@@ -593,7 +587,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
 │  ├─ install.py                    安装 / 升级 / 诊断 / 备份
 │  ├─ tasks.py                      任务、检查、循环、交付
 │  ├─ analysis.py                   读懂项目
-│  ├─ memory.py                     项目记忆（候选 / 生效 / 过时）
+│  ├─ standards.py                  安装标准包并按 workflow/role 选文档
 │  ├─ logs.py                       日志查看、检查、清洗、收纳
 │  ├─ redact.py                     敏感内容打码
 │  ├─ progress.py                   自动进度
@@ -606,7 +600,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
 ├─ <span class="d">docs/</span>                        给用户的说明（安装 / Loop / 版本管理）
 ├─ <span class="d">development/</span>                 维护者开发记录、验证、报告、历史（不安装到用户项目）
 ├─ <span class="d">standards/</span>                   可引用的企业规范包
-├─ <span class="d">tests/</span>                        93 个自动测试
+├─ <span class="d">tests/</span>                        91 个自动测试
 ├─ install.sh                      一键安装脚本
 ├─ pyproject.toml                  版本 1.0.1；Python 3.10 以上
 ├─ README.md / CHANGELOG.md
@@ -635,7 +629,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
 │     ├─ subtasks/&lt;编号&gt;/             分出去的子任务（交接 / 结果 / 审查）
 │     ├─ <span class="g">runs/&lt;运行编号&gt;/</span>            每次检查的详细记录和日志
 │     └─ delivery.md                     人工确认后的交付说明
-├─ <span class="p">memory/</span>                       项目记忆：index + 决策 (decisions/) + 教训 (lessons/)
+├─ <span class="p">standards/</span>                    企业标准包；index.json + context-map.json 按场景选读
 ├─ <span class="g">logs/</span>                          events.jsonl（发生过什么）+ archive/（旧日志）
 ├─ <span class="u">update.json + update/</span>          升级从哪里来、上次什么时候升过
 ├─ <span class="u">backups/</span>                        每次安装/升级之前的备份
@@ -649,9 +643,9 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       <h3>关键文件与目录</h3>
       <p><strong>任务看这里：</strong><code>.harness/tasks/&lt;task-id&gt;/task.json</code>（新任务如 <code>20261220-complex-新增度量效能模块-7f3a</code>）和同目录的 brief/context。<br>
       <strong>证据看这里：</strong><code>tasks/&lt;编号&gt;/runs/</code> 下的 check.json 与 gate 日志。<br>
-      <strong>经验看这里：</strong><code>.harness/memory/</code>，并且用 <code>memory search</code> 查。<br>
+      <strong>规范看这里：</strong><code>.harness/standards/</code>，先从 <code>task context</code> 的 <code>standards.must_read</code> 开始。<br>
       <strong>设置看这里：</strong><code>.harness/config.json</code>（检查命令、循环设置、日志保留规则）。</p>
-      <p class="small">任务状态记录当前情况，run 日志保留执行证据，memory 保存跨任务经验。这些文件职责分离，升级或清理时互不覆盖。</p>
+      <p class="small">任务状态记录当前情况，run 日志保留执行证据，标准包提供按场景选读的规范。这些文件职责分离。</p>
     </div>
     <div class="card">
       <h3>更新契约文件</h3>
@@ -680,7 +674,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <tr><td>自定义角色</td><td><code>.harness/custom/roles/&lt;id&gt;.json</code></td><td>新角色；覆盖内置同名 ID 时写 <code>"overrides"</code></td></tr>
         <tr><td>自定义工作流</td><td><code>.harness/custom/workflows/&lt;id&gt;.json</code></td><td>步骤、角色、交付物和 <code>uses</code> 引用</td></tr>
         <tr><td>自己的提示词 / 清单</td><td><code>.harness/custom/prompts/</code></td><td>可在 workflow step 里用 <code>doc:</code> 引用；不会自动执行</td></tr>
-        <tr><td>经验与决策</td><td><code>.harness/memory/</code></td><td>推荐用 <code>memory add/approve/search</code> 操作</td></tr>
+        <tr><td>规范正文与场景映射</td><td><code>.harness/standards/enterprise-harness/</code></td><td>由 <code>context-map.json</code> 按 workflow / role 选读；受管文件，不要单独改</td></tr>
         <tr><td>任务目标、计划、续接内容</td><td><code>.harness/tasks/&lt;id&gt;/{brief,plan,context}.md</code></td><td>验收用 <code>task accept</code>；状态用 task 命令，不手改索引</td></tr>
       </tbody>
     </table>
@@ -713,7 +707,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
     <div>
       <div class="card chartbox">
         <h3>自动化测试数量</h3>
-        <div class="tests-chart" aria-label="自动测试数：从 v0.4 的 52 个增加到 v1.0.1 的 93 个">
+        <div class="tests-chart" aria-label="自动测试数：从 v0.4 的 52 个增加到 v1.0.1 的 91 个">
           <div><b style="--h:56%" data-total="52"></b><span>0.4</span></div>
           <div><b style="--h:62%" data-total="58"></b><span>0.5</span></div>
           <div><b style="--h:69%" data-total="64"></b><span>0.6</span></div>
@@ -722,7 +716,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
           <div><b style="--h:80%" data-total="74"></b><span>0.9</span></div>
           <div><b style="--h:85%" data-total="79"></b><span>0.10</span></div>
           <div><b style="--h:90%" data-total="84"></b><span>0.11</span></div>
-          <div><b style="--h:100%" data-total="93"></b><span>1.0.1</span></div>
+          <div><b style="--h:100%" data-total="91"></b><span>1.0.1</span></div>
         </div>
       </div>
       <div class="card" style="margin-top:16px">
@@ -969,9 +963,9 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "write",
         "title": "补齐缺少的骨架",
-        "desc": "只新建缺少的 记忆、提示词、日志和自动进度文件；已有内容不重建。",
+        "desc": "只新建缺少的标准包、提示词、日志和自动进度文件；已有内容不重建。",
         "outputs": [
-          "memory/ · prompts/ · logs/"
+          "standards/ · prompts/ · logs/"
         ]
       },
       {
@@ -1388,57 +1382,48 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
     ]
   },
   {
-    "id": "memory",
-    "name": "项目记忆 memory",
-    "kind": "memory",
-    "tagline": "把“踩过的坑、定过的规矩”留下来给下一个人。先候选，经确认才算数。",
+    "id": "standards",
+    "name": "标准包 standards",
+    "kind": "standards",
+    "tagline": "安装企业规范，按当前 workflow 与角色只读相关条目，不把整套规范一次塞进上下文。",
     "steps": [
       {
-        "kind": "write",
-        "title": "写一条候选经验",
-        "desc": "`memory add` 记下 lesson（教训）或 decision（决策），例如“密码输入不能用 v-model.trim”。默认是候选状态。",
+        "kind": "read",
+        "title": "安装时复制标准包",
+        "desc": "`install` 把 `standards/` 复制到 `.harness/standards/`，写入 `index.json` 注册表与每个包的 `context-map.json`。",
         "outputs": [
-          "memory/index.json",
-          "正文文件"
+          ".harness/standards/enterprise-harness/"
         ]
       },
       {
         "kind": "read",
-        "title": "看看有哪些",
-        "desc": "`memory list` 可筛候选/已生效；`memory show` 看正文。候选默认不会被搜出来。",
+        "title": "按 workflow + role 选文档",
+        "desc": "workflow 的 `context_policy.standard_packs` 指定包；`task context --role` 读取 `context-map.json`，给出 `standards.must_read` 和 `optional_read`。",
         "outputs": [
-          "列表",
-          "正文"
-        ]
-      },
-      {
-        "kind": "write",
-        "title": "确认后才生效",
-        "desc": "`memory approve` 把候选变成 active（生效）。",
-        "outputs": [
-          "状态 = active"
+          "standards.must_read",
+          "standards.optional_read"
         ]
       },
       {
         "kind": "read",
-        "title": "按需搜索",
-        "desc": "`memory search \"登录 密码\"` 只搜生效内容，按标题、标签、路径、正文匹配；默认只给 5 条。",
+        "title": "读规范并引用规则 ID",
+        "desc": "只读选中的文档，引用时写文档路径和规则 ID（例如 API-001）。技术栈不匹配时只借鉴检查方法，不照搬实现约束。",
         "outputs": [
-          "相关经验"
+          "规范路径 + 规则 ID"
         ]
       },
       {
-        "kind": "write",
-        "title": "过期了就标记，不删除",
-        "desc": "内容过时用 `memory stale`；有新的替代就 `memory supersede 旧ID 新ID`。旧的保留，能查来历。",
+        "kind": "gate",
+        "title": "规范是上下文，不是自动门禁",
+        "desc": "原始 hooks/gates 仍只是参考，不会自动执行；真正的门禁来自 `.harness/config.json` 的 gates。",
         "outputs": [
-          "状态 = stale / superseded"
+          "check.json / runs/"
         ]
       }
     ],
     "notes": [
-      "记忆是带证据的参考，不是项目事实，也不是不能违反的规定。",
-      "目前是关键词搜索，不是“智能理解”；也没有自动写入，需要人或 Agent 主动添加。"
+      "规范是通用指导，不是必须逐条照搬的技术约束；它不能替代真实源码与命令证据。",
+      "`task context` 只返回选中的文档路径和字数，不把所有正文自动塞进上下文。"
     ]
   },
   {
@@ -1702,7 +1687,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "read",
         "title": "其他只读命令",
-        "desc": "`task list/show/next/progress`、`memory list/search/show`、`logs summary/show/audit` 都不会改状态。",
+        "desc": "`task list/show/next/progress`、`task context`、`logs summary/show/audit` 都不会改状态。",
         "outputs": [
           "JSON 结果"
         ]

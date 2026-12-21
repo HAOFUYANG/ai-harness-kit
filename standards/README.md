@@ -11,8 +11,10 @@
 
 ```text
 standards/
+├── index.json                   # 安装到 .harness/standards/ 的规范包注册表
 └── enterprise-harness/
-    ├── INDEX.md                 # 本仓库内规范包的总入口
+    ├── INDEX.md                 # 规范包总入口
+    ├── context-map.json         # 机器可读：workflow + role → 要读的规范文档
     ├── source.json              # 来源、导入日期、内容摘要
     ├── design-rules/            # 规范正文与场景索引
     │   └── README.md
@@ -23,9 +25,12 @@ standards/
 
 ## 使用边界
 
-- 这里是源仓库的标准包，不是业务项目的 `.harness` 运行目录；后续会由安装/上下文策略
-  按项目适用性复制或引用。
-- 当前导入**尚未**自动接入 `workflows/*.json.context_policy` 或 `task context`，也**不**自动
-  修改项目根目录的 `CLAUDE.md` / `AGENTS.md`。
-- 原始 hooks、gates 先保留为可追溯参考资料；接入前需要按本项目路径和失败语义适配。
-- 业务项目特有补充应放在该项目的 `.harness/custom/standards/`，不要改这里的企业标准原文。
+- 这里是源仓库的标准包；安装时会把整个 `standards/` 复制到项目的 `.harness/standards/`，
+  作为受管文件随版本升级。
+- 内置 workflow 的 `context_policy.standard_packs` 指向 `enterprise-harness`；
+  `task context <id> --role <role>` 读取 `standards/index.json` 和规范包的
+  `context-map.json`，把当前 workflow/role 选中的文档加入 `standards.must_read`。
+- 规范只是上下文和检查依据，**不会自动执行**原始 hooks、gates，也不自动修改项目根目录的
+  `CLAUDE.md` / `AGENTS.md`。需要执行的门禁仍写在项目的 `.harness/config.json`。
+- 企业规范默认面向 Java / Spring Boot / MySQL / aPaaS 与 Vue 3 + Ant Design Vue；
+  技术栈不匹配时只借鉴检查方法，不照搬具体实现约束。

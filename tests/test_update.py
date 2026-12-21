@@ -10,7 +10,6 @@ from unittest.mock import patch
 from harnesskit import __version__
 from harnesskit.cli import main
 from harnesskit.install import doctor, install
-from harnesskit.memory import add_memory
 from harnesskit.storage import HarnessError, read_json
 from harnesskit.tasks import new_task, task_path
 from harnesskit.update import (
@@ -27,7 +26,6 @@ class UpdateCommandTest(unittest.TestCase):
         self.root = Path(self.tmp.name)
         install(self.root, ["opencode"])
         new_task(self.root, "quick", "update test", "update-test", acceptance=["ok"])
-        add_memory(self.root, "lesson", "update memory", "memory must survive", paths=["."])
 
     def run_main(self, *args):
         out = io.StringIO()
@@ -87,8 +85,8 @@ class UpdateCommandTest(unittest.TestCase):
         (self.root / task_path("update-test", "progress.auto.json")).write_text("{}", encoding="utf-8")
         (self.root / ".harness/tasks/index.json").write_text("{}", encoding="utf-8")
         self.assertEqual(protected_snapshot(self.root), before)
-        memory = self.root / ".harness/memory/index.json"
-        memory.write_text(memory.read_text(encoding="utf-8") + " ", encoding="utf-8")
+        notes = self.root / ".harness/analysis/notes.md"
+        notes.write_text(notes.read_text(encoding="utf-8") + "\nmanual fact\n", encoding="utf-8")
         self.assertNotEqual(protected_snapshot(self.root), before)
 
     def test_protected_change_is_reported_and_source_is_not_saved(self):

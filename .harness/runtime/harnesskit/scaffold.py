@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from .content import (
-    HARNESS_README, LOGS_README, MEMORY_README,
+    HARNESS_README, LOGS_README,
     PROMPTS_README, PROMPT_TEMPLATES, ROLE_TOPICS, SHARED_RULES,
 )
 from .definitions import default_roles, default_workflows, load_catalog
@@ -117,7 +117,7 @@ def skeleton_files(tools) -> dict[str, bytes]:
         "- 入口：`/harness-update <source>` 或 `python3 .harness/run.py update --source <checkout>`。\n"
         "- 更新源、上次成功更新记录：`.harness/update.json`（本项目持久数据，升级不覆盖）。\n"
         "- 更新前可 `--dry-run`；它调用新源自己的 `harness.py upgrade`。\n"
-        "- 不要手改 `.harness/tasks`、`.harness/memory` 或受管文件；升级会校验 protected_unchanged。\n"
+        "- 不要手改 `.harness/tasks` 或受管文件；升级会校验 protected_unchanged。\n"
     ).encode()
     files[".harness/README.md"] = HARNESS_README.encode()
     files[".harness/prompts/README.md"] = PROMPTS_README.encode()
@@ -127,17 +127,6 @@ def skeleton_files(tools) -> dict[str, bytes]:
     for name, text in PROMPT_TEMPLATES.items():
         files[f".harness/prompts/templates/{name}"] = text.encode()
     files[".harness/logs/README.md"] = LOGS_README.encode()
-    files[".harness/memory/README.md"] = MEMORY_README.encode()
-    files[".harness/memory/index.json"] = _json({"schema_version": 1, "entries": []})
-    files[".harness/memory/inbox/README.md"] = (
-        "# memory/inbox\n\n候选记忆先放这里；经负责人/主 Agent 复核后才进入 active。\n"
-    ).encode()
-    files[".harness/memory/decisions/README.md"] = (
-        "# decisions\n\nADR-0001-<slug>.md。每条引用任务/代码/日期。\n"
-    ).encode()
-    files[".harness/memory/lessons/README.md"] = (
-        "# lessons\n\nL-0001-<slug>.md。每条写 Context / 结论 / 为什么 / 怎么用 / Evidence。\n"
-    ).encode()
     return files
 
 

@@ -35,38 +35,9 @@ def parser():
     analyze.add_argument("--refresh", action="store_true",
                          help="重新扫描并更新 profile/analysis（默认即刷新；保留参数用于显式表达）")
     analyze.add_argument("--dry-run", action="store_true", help="只显示将写入的文件，不修改项目")
-    update = commands.add_parser("update", help="用外部 harness 源码更新本项目，保护 task/memory")
+    update = commands.add_parser("update", help="用外部 harness 源码更新本项目，保护 task 等存量数据")
     update.add_argument("--source", help="新的 ai-harness-kit checkout 路径")
     update.add_argument("--dry-run", action="store_true", help="只预检，不修改项目")
-    memory = commands.add_parser("memory", help="项目记忆：候选/批准/检索/替代")
-    memory_subs = memory.add_subparsers(dest="memory_command", required=True)
-    memory_add = memory_subs.add_parser("add")
-    memory_add.add_argument("--type", dest="memory_type", choices=("lesson", "decision"), required=True)
-    memory_add.add_argument("--title", required=True)
-    memory_add.add_argument("--body")
-    memory_add.add_argument("--body-file", help="从文件读正文；- 表示 stdin")
-    memory_add.add_argument("--tag", dest="tags", action="append", default=[])
-    memory_add.add_argument("--path", dest="paths", action="append", default=[])
-    memory_add.add_argument("--source-task")
-    memory_add.add_argument("--confidence", choices=("verified", "inferred", "unknown"), default="inferred")
-    memory_add.add_argument("--status", choices=("candidate", "active"), default="candidate")
-    memory_list = memory_subs.add_parser("list")
-    memory_list.add_argument("--status", choices=("candidate", "active", "stale", "superseded", "rejected"))
-    memory_list.add_argument("--type", dest="memory_type", choices=("lesson", "decision"))
-    memory_list.add_argument("--tag")
-    memory_search = memory_subs.add_parser("search")
-    memory_search.add_argument("query")
-    memory_search.add_argument("--limit", type=int, default=5)
-    memory_search.add_argument("--status", default="active",
-                               choices=("active", "candidate", "stale", "superseded", "rejected", "all"))
-    memory_show = memory_subs.add_parser("show")
-    memory_show.add_argument("id")
-    for memory_action in ("approve", "stale"):
-        action_parser = memory_subs.add_parser(memory_action)
-        action_parser.add_argument("id")
-    memory_supersede = memory_subs.add_parser("supersede")
-    memory_supersede.add_argument("id")
-    memory_supersede.add_argument("new_id")
     logs = commands.add_parser("logs", help="查看任务运行日志、审计并脱敏")
     logs_subs = logs.add_subparsers(dest="logs_command", required=True)
     logs_summary = logs_subs.add_parser("summary", help="一览任务最近检查、交接与事件")
@@ -199,31 +170,6 @@ def execute(args, root):
         return status(root)
     if args.command == "doctor":
         return doctor(root)
-    if args.command == "memory":
-        from . import memory
-        if args.memory_command == "add":
-            body = args.body
-            if args.body_file:
-                body = (sys.stdin.read() if args.body_file == "-"
-                        else Path(args.body_file).expanduser().read_text(encoding="utf-8"))
-            return memory.add_memory(
-                root, args.memory_type, args.title, body or "", tags=args.tags, paths=args.paths,
-                source_task=args.source_task, confidence=args.confidence, status=args.status,
-            )
-        if args.memory_command == "list":
-            return memory.list_memory(root, status=args.status, memory_type=args.memory_type,
-                                      tag=args.tag)
-        if args.memory_command == "search":
-            return memory.search_memory(root, args.query, limit=args.limit, status=args.status)
-        if args.memory_command == "show":
-            return memory.get_memory(root, args.id)
-        if args.memory_command == "approve":
-            return memory.approve_memory(root, args.id)
-        if args.memory_command == "supersede":
-            return memory.supersede_memory(root, args.id, args.new_id)
-        if args.memory_command == "stale":
-            return memory.stale_memory(root, args.id)
-        raise HarnessError("未知 memory 命令")
     if args.command == "logs":
         from . import logs as logs_module
         if args.logs_command == "summary":
@@ -325,7 +271,6 @@ def main(argv=None):
         args.command in ("init", "upgrade") and args.dry_run) or (
         args.command == "analyze" and args.dry_run) or (
         args.command == "update" and args.dry_run) or (
-        args.command == "memory" and args.memory_command in ("list", "search", "show")) or (
         args.command == "logs" and args.logs_command in ("summary", "show", "audit")) or (
         args.command == "logs" and args.logs_command == "sanitize" and args.dry_run) or (
         args.command == "logs" and args.logs_command == "archive" and args.dry_run) or (

@@ -1,7 +1,7 @@
 # ai-harness-kit 项目目录
 
 本目录是装在业务仓库里的工程 Harness 壳。现有核心结构保持不变；项目分析、任务索引、
-日志、记忆和 workflow/role 元数据都通过 CLI / 文件提供。当前不安装内置 skill 或 MCP。
+日志、规范包和 workflow/role 元数据都通过 CLI / 文件提供。当前不安装内置 skill 或 MCP。
 
 | 路径 | 用途 |
 |---|---|
@@ -16,7 +16,7 @@
 | `tasks/` | 任务账本；`task.json` 是唯一状态源，`index.json` 是派生索引 |
 | `tasks/<id>/runs/` | 真实运行证据（不移动到 logs） |
 | `tasks/<id>/progress.auto.json` | 自动派生的当前进度/过期检查/下一步（不作为验收证据） |
-| `memory/` | 跨任务的经验与决策，`inbox` 是待审候选 |
+| `standards/` | 已安装的标准包；`task context` 按 workflow/role 选择要读的规范 |
 | `logs/events.jsonl` | 跨任务 append-only 事件账本 |
 | `logs/README.md` | 日志说明（现有 run 日志仍在 tasks/<id>/runs） |
 | `runtime/harnesskit/` | 随项目携带的 stdlib runtime |
@@ -29,6 +29,7 @@
 3. `profile.json`（先看 `confidence` / `gaps`）
 4. `analysis/index.json` 中与本角色相关的 topic
 5. 当前任务的 `brief.md` → `task.json` → `plan.md` → `context.md`
+6. `task context <id> --role <role>` 返回的 `standards.must_read`（只读与当前 workflow/role 相关的条目）
 
 ## 规则
 

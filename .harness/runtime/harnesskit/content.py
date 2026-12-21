@@ -49,7 +49,7 @@ SHARED_RULES = {
 2. `.harness/profile.json` — 机器事实（先看 confidence / gaps）；
 3. `.harness/analysis/index.json` → 只读当前角色相关 topic；
 4. 当前任务 `brief.md` → `task.json` → `plan.md` → `context.md`；
-5. 需要历史经验时才读 `.harness/memory/` 的相关条目。
+5. 需要规范依据时，读取 `task context` 返回的 `standards.must_read`。
 
 不要一次性读完整个仓库或全部 analysis；不要凭文件夹名猜规范。
 """,
@@ -58,7 +58,7 @@ SHARED_RULES = {
 - 只修改分配给自己的范围；发现范围外问题，写进 result/context 交回主 Agent。
 - 子任务输入只有 handoff.md（及其显式引用的文件）；输出是 result.md。
 - scope 是协作约定，不是权限隔离；不得据此假定可以运行危险操作。
-- 不把原始聊天记录、密钥、token 写进交接、结果或记忆文件。
+- 不把原始聊天记录、密钥、token 写进交接、结果或笔记。
 - 看不到依赖结果或验收标准有歧义时，先报告，不自行扩大范围。
 """,
 }
@@ -176,7 +176,7 @@ PROMPT_TEMPLATES = {
 HARNESS_README = """# ai-harness-kit 项目目录
 
 本目录是装在业务仓库里的工程 Harness 壳。现有核心结构保持不变；项目分析、任务索引、
-日志、记忆和 workflow/role 元数据都通过 CLI / 文件提供。当前不安装内置 skill 或 MCP。
+日志、规范包和 workflow/role 元数据都通过 CLI / 文件提供。当前不安装内置 skill 或 MCP。
 
 | 路径 | 用途 |
 |---|---|
@@ -191,7 +191,7 @@ HARNESS_README = """# ai-harness-kit 项目目录
 | `tasks/` | 任务账本；`task.json` 是唯一状态源，`index.json` 是派生索引 |
 | `tasks/<id>/runs/` | 真实运行证据（不移动到 logs） |
 | `tasks/<id>/progress.auto.json` | 自动派生的当前进度/过期检查/下一步（不作为验收证据） |
-| `memory/` | 跨任务的经验与决策，`inbox` 是待审候选 |
+| `standards/` | 已安装的标准包；`task context` 按 workflow/role 选择要读的规范 |
 | `logs/events.jsonl` | 跨任务 append-only 事件账本 |
 | `logs/README.md` | 日志说明（现有 run 日志仍在 tasks/<id>/runs） |
 | `runtime/harnesskit/` | 随项目携带的 stdlib runtime |
@@ -204,6 +204,7 @@ HARNESS_README = """# ai-harness-kit 项目目录
 3. `profile.json`（先看 `confidence` / `gaps`）
 4. `analysis/index.json` 中与本角色相关的 topic
 5. 当前任务的 `brief.md` → `task.json` → `plan.md` → `context.md`
+6. `task context <id> --role <role>` 返回的 `standards.must_read`（只读与当前 workflow/role 相关的条目）
 
 ## 规则
 
@@ -232,6 +233,7 @@ HARNESS_README_V06_SHA256 = "1fda5bc8156decb046c8cffac7d1e8a6c00cef6445b61426c76
 HARNESS_README_V07_SHA256 = "1c6b3d0b26d4cea89f2f794d0b2ecccb2437104668aa830a4bd4543c29beec0f"
 HARNESS_README_V010_SHA256 = "042a7d4066bad6392fbd08c932f3a0c9bf66757aae5250b62350777a095e91c8"
 HARNESS_README_V101_SHA256 = "273f9a9c35438d8f4f48ef748277f8c391aaccf33be314eefbc605a7a0fcb8b9"
+HARNESS_README_V101B_SHA256 = "877ee6ccb9637b200c06e418cd10acebc5e1839ac363400aa0deb8f4842f419b"
 
 LOGS_README = """# logs/
 
@@ -259,40 +261,3 @@ python3 .harness/run.py logs sanitize                # 给旧日志脱敏（不�
 
 LOGS_README_V05_SHA256 = "61c97cf4089c3b89285f52f5eccde5803f64fabed271cb0b7dfb570573223f13"
 LOGS_README_V101_SHA256 = "2d58bee7e487a2c86548c89be1e21db8135a655d1f7fe2beaf31c2733c56ae1a"
-
-MEMORY_README = """# memory/
-
-这里放**跨任务可复用的经验、决策、踩坑**，不是任务状态、也不是项目事实表。
-
-- `index.json`：机器索引（id / type / title / path / status / tags / paths / source_task）。
-- `decisions/`：`ADR-0001.md` 等决策记录。
-- `lessons/`：`L-0001.md` 等教训记录（正文可编辑）。
-- `inbox/`：可选的手写草稿；`memory add` 的 candidate 也在各自 type 目录，状态由 index 标记。
-
-记忆必须带依据（文件/任务 ID/命令/日期），并标状态：candidate / active / stale / superseded。
-不把完整聊天日志、密钥、临时截图写进来。
-
-## CLI
-
-```bash
-python3 .harness/run.py memory search "登录 密码"          # 默认只搜 active
-python3 .harness/run.py memory list --status candidate
-python3 .harness/run.py memory add --type lesson --title "..." --body "..." \
-  --tag login --path src/views/login/index.vue --source-task <task-id>
-python3 .harness/run.py memory approve L-0001               # candidate -> active
-python3 .harness/run.py memory supersede L-0001 L-0002      # 旧条目标记 superseded
-python3 .harness/run.py memory stale L-0001                 # 标记过时
-```
-
-新记忆默认 `candidate`；`approve` 后才进入 Agent 的默认 recall。`memory search` 是
-标准库关键词检索，不是向量搜索；默认只返回 5 条 active 摘要，正文用 `memory show` 查看。
-
-- `analysis/` = 从配置/代码扫描出来的项目事实（可重算）。
-- `memory/` = 人工/任务沉淀的长期经验（可引用但要带证据）。
-- `tasks/<id>/context.md` = 当前任务的工作记忆。
-- `tasks/<id>/progress.json` + `handoffs/` = 结构化进度与只追加的交接历史。
-"""
-
-# v0.4 shipped the pre-CLI memory README.  Upgrade may refresh only this exact
-# legacy default (never a human-edited README) to the v0.5 command documentation.
-MEMORY_README_V04_SHA256 = "d7818ee22443400cf0625da9cc399e37dbcc586fa2ce112dcd6050d8754e5258"

@@ -52,7 +52,7 @@
         ],
         "deferred_reads": [
           "全量项目分析",
-          "全量 memory",
+          "整份标准包",
           "历史 run 日志"
         ],
         "required_evidence": [],
@@ -62,6 +62,9 @@
           "数据库 schema / 数据迁移",
           "安全或权限敏感",
           "不可逆操作"
+        ],
+        "standard_packs": [
+          "enterprise-harness"
         ]
       },
       "subagent_policy": {
@@ -142,7 +145,7 @@
           "架构与接口/数据契约",
           "依赖与文件所有权",
           "风险、迁移与回滚",
-          "历史决策与相关 memory"
+          "相关标准条目与项目既有约定"
         ],
         "deferred_reads": [
           "原始任务日志（按需定位）"
@@ -152,7 +155,10 @@
           "architecture",
           "risks"
         ],
-        "escalate_if": []
+        "escalate_if": [],
+        "standard_packs": [
+          "enterprise-harness"
+        ]
       },
       "subagent_policy": {
         "allowed": true,
@@ -235,6 +241,9 @@
           "影响多个模块",
           "数据一致性或安全敏感",
           "不可逆操作"
+        ],
+        "standard_packs": [
+          "enterprise-harness"
         ]
       },
       "subagent_policy": {
@@ -307,7 +316,10 @@
           "sources",
           "comparison"
         ],
-        "escalate_if": []
+        "escalate_if": [],
+        "standard_packs": [
+          "enterprise-harness"
+        ]
       },
       "subagent_policy": {
         "allowed": true,

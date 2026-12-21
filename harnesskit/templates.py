@@ -22,9 +22,10 @@ WORKFLOWS = {
             "strategy": "minimal-just-in-time", "search_scope": "targeted",
             "analysis_topics": ["overview"],
             "required_reads": ["验收标准原文", "目标文件与直接调用方", "最近的相关测试", "目标文件附近的局部约定"],
-            "deferred_reads": ["全量项目分析", "全量 memory", "历史 run 日志"],
+            "deferred_reads": ["全量项目分析", "整份标准包", "历史 run 日志"],
             "required_evidence": [],
             "escalate_if": ["跨模块改动", "公共接口变更", "数据库 schema / 数据迁移", "安全或权限敏感", "不可逆操作"],
+            "standard_packs": ["enterprise-harness"],
         },
     },
     "complex": {
@@ -34,10 +35,11 @@ WORKFLOWS = {
         "context_policy": {
             "strategy": "survey-then-decide", "search_scope": "broad-then-targeted",
             "analysis_topics": ["overview", "architecture", "conventions", "ownership", "risks", "quality", "glossary"],
-            "required_reads": ["需求边界与验收原文", "架构与接口/数据契约", "依赖与文件所有权", "风险、迁移与回滚", "历史决策与相关 memory"],
+            "required_reads": ["需求边界与验收原文", "架构与接口/数据契约", "依赖与文件所有权", "风险、迁移与回滚", "相关标准条目与项目既有约定"],
             "deferred_reads": ["原始任务日志（按需定位）"],
             "required_evidence": ["requirements", "architecture", "risks"],
             "escalate_if": [],
+            "standard_packs": ["enterprise-harness"],
         },
     },
     "bugfix": {
@@ -51,6 +53,7 @@ WORKFLOWS = {
             "deferred_reads": ["全仓架构调查", "无关模块", "全部历史日志"],
             "required_evidence": ["reproduction", "root_cause", "regression"],
             "escalate_if": ["影响多个模块", "数据一致性或安全敏感", "不可逆操作"],
+            "standard_packs": ["enterprise-harness"],
         },
     },
     "research": {
@@ -64,6 +67,7 @@ WORKFLOWS = {
             "deferred_reads": ["无关资料全文"],
             "required_evidence": ["sources", "comparison"],
             "escalate_if": [],
+            "standard_packs": ["enterprise-harness"],
         },
     },
 }
@@ -75,6 +79,8 @@ CONTRACT = """# 工程协作契约
 不是事实源。quick 只做最小按需检索，bugfix 沿复现→日志→根因→回归，complex 先调查边界、
 架构、契约和风险再定向深读；出现升级条件时提示改用 complex；信息不足时补读原文并记录假设。
 项目已有具体规则优先于此通用模板。开始任务前明确目标、范围、可检验的验收和约束。
+通用规范来自 `.harness/standards/`，具体要读哪些由 `task context` 的 `standards.must_read` 给出；
+只读取当前 workflow / role 选中的文档，引用时注明文档路径和规则 ID。技术栈不匹配时只借鉴检查方法。
 
 `roles/index.json` 的 `context_topics` 只是角色的可选主题，不是要求一次全读；
 `workflows/index.json` 的 `roles` / `required_artifacts` / `context_policy` 是工作流元数据。
@@ -96,12 +102,11 @@ CONTRACT = """# 工程协作契约
 - Bug 修复先复现、定位根因；调研保留来源及日期，区分事实、推断和未知。
 - 不把测试跳过、进程退出 0 或 Agent 自述作为交付成功的充分证据。
 - 更新 Harness 自身用 `/harness-update` 或 `python3 .harness/run.py update ...`；不要手改
-  `.harness/tasks`、`.harness/memory` 或受管文件解决冲突。升级后的 `protected_unchanged` 必须为 true。
+  `.harness/tasks` 或受管文件解决冲突。升级后的 `protected_unchanged` 必须为 true。
 
-## 记忆与交接
-- 项目记忆在 `.harness/memory/`，它不是事实源，只是决策/教训上下文；引用时带 memory id。
-- 开始任务按需运行 `python3 .harness/run.py memory search "<关键词>"`（默认只返回 active）；
-  不要把整个 memory 一次加载。新经验用 `memory add` 进 candidate，确认后再 `memory approve`。
+## 标准与交接
+- 通用规范装在各项目的 `.harness/standards/`；先看 `task context` 的 `standards.must_read`，只按当前 workflow / role 选读。
+- 引用规范时写文档路径和规则 ID（如 API-001）；技术栈不匹配时只借鉴方法，不照搬实现约束。
 - 任务中断或换人时用 `task checkpoint <id> --summary ... --next ...` 写结构化进度；
   `task handoff <id> --by <你> --to <接手人> ...` 会追加 `handoffs/H-*.md` 并设置 owner。
 - `progress.auto.json` 自动写入 state/next_actions；人工补充的 checkpoint 与它分开保存。
@@ -133,8 +138,8 @@ COMMON_ROLE_GUIDANCE = (
     "`roles/index.json` 的 `context_topics` 只是可选主题，不要求默认全量阅读；"
     "信息不足时补读原文，不要用假设填空。\n"
     "开始或续接前用 `python3 .harness/run.py task progress <id>` 查看自动进度分析。\n"
-    "需要项目经验时，按关键词运行 `python3 .harness/run.py memory search \"<关键词>\"`，"
-    "只引用 active 且相关的 memory id。\n"
+    "需要规范依据时，先读 `task context` 的 `standards.must_read`，"
+    "只引用与当前任务相关的条目并写明文档路径/规则 ID。\n"
     "把 profile 中的 `inferred` / `unknown` 当假设，不当作已验证事实。\n"
     "仅操作分配的范围；发现范围外问题交回主 Agent。\n"
     "输出：成果、证据（命令/链接/日期）、风险、未决问题和下一步。\n"
@@ -195,6 +200,11 @@ def workflow_text(key, workflow=None):
             "- 先用 `task context <id> --role <role>` 查看当前上下文；信息不足时继续读原文，"
             "不要把摘要当事实或用假设填空。\n"
         )
+        if policy.get("standard_packs"):
+            policy_lines += (
+                f"- 标准包：{', '.join(policy['standard_packs'])}；"
+                "`task context` 会按当前 workflow / role 返回 `standards.must_read`。\n"
+            )
     review = "本工作流在交付前需要独立审查并留下 review.md。\n" if (
         (workflow.get("subagent_policy") or {}).get("review_required")) else ""
     return (f"# {workflow['title']}\n\n建议角色：{', '.join(workflow['roles'])}\n\n"
@@ -236,7 +246,7 @@ def update_entrypoints(tools):
 
 
 def update_command_text(tool):
-    description = "安全更新当前项目的 ai-harness-kit，保护已存在的 task/memory 等存量数据"
+    description = "安全更新当前项目的 ai-harness-kit，保护已存在的任务等存量数据"
     if tool == "codex":
         header = f"---\nname: harness-update\ndescription: {description}。\n---\n"
         request = "更新源路径来自本次用户消息中随技能提供的描述；如果消息里没有路径，就读取 `.harness/update.json` 的 source，仍没有则询问用户。"
@@ -251,7 +261,7 @@ def update_command_text(tool):
 {request}
 
 这是更新 Harness 自身能力的入口，不是业务功能任务，不要用 `task new` 创建任务。
-不要手删、重置或改写 `.harness/tasks`、`.harness/memory`、`.harness/analysis/notes.md`、
+不要手删、重置或改写 `.harness/tasks`、`.harness/analysis/notes.md`、
 `.harness/logs/events.jsonl` 或 `.harness/project.md` 的人工补充区。
 
 1. 在项目根目录读取 `.harness/manifest.json` 与 `.harness/update.json`。确认项目已经初始化。
@@ -266,11 +276,11 @@ def update_command_text(tool):
    更新由新源自己的 `harness.py upgrade` 完成；它会在写前备份并检查受保护内容。
    返回中 `protected_unchanged` 必须为 true；报告 from_version、to_version、backup_id、
    changed/removed 数量。若为 false，立即停止，按 `rollback_hint`/backup_id 处理，
-   不要继续改写 task 或 memory。
+   不要继续改写 task。
 5. 更新完成后运行 `python3 .harness/run.py status` 与 `doctor`；提醒用户重新打开会话，
    让新的命令/角色生效。不要声称未实际执行的验证。
 
-受保护数据包括任务状态/验收/交接、memory 条目、analysis/notes.md、logs/events.jsonl
+受保护数据包括任务状态/验收/交接、analysis/notes.md、logs/events.jsonl
 与 project.md 的人工补充区；`runs/` 日志可被安全脱敏/轮转，自动派生文件可刷新。
 """
 

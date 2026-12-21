@@ -54,7 +54,9 @@ class V04FeatureTest(unittest.TestCase):
             ".harness/workflows/index.json",
             ".harness/tasks/index.json",
             ".harness/logs/events.jsonl",
-            ".harness/memory/README.md",
+            ".harness/standards/index.json",
+            ".harness/standards/enterprise-harness/context-map.json",
+            ".harness/standards/enterprise-harness/design-rules/general-principles-standard.md",
             ".harness/prompts/shared/evidence.md",
         ):
             self.assertTrue((self.root / name).exists(), name)
@@ -64,6 +66,7 @@ class V04FeatureTest(unittest.TestCase):
             ".harness/mcp",
             ".harness/wiki",
             ".harness/extensions",
+            ".harness/memory",
             ".opencode/opencode.jsonc",
         ):
             self.assertFalse((self.root / name).exists(), name)
