@@ -133,20 +133,27 @@
           "must_read": [
             "design-rules/requirement-iteration-standard.md"
           ],
-          "optional": []
+          "optional": [],
+          "quick_must_read": []
         },
         "product": {
           "must_read": [
             "design-rules/requirement-iteration-standard.md",
             "design-rules/prd-standard.md"
           ],
-          "optional": []
+          "optional": [],
+          "quick_must_read": [
+            "design-rules/prd-standard.md"
+          ]
         },
         "researcher": {
           "must_read": [
             "design-rules/README.md"
           ],
-          "optional": []
+          "optional": [],
+          "quick_must_read": [
+            "design-rules/README.md"
+          ]
         },
         "architect": {
           "must_read": [
@@ -154,14 +161,20 @@
             "design-rules/architecture-standard.md",
             "design-rules/tech-stack-standard.md"
           ],
-          "optional": []
+          "optional": [],
+          "quick_must_read": [
+            "design-rules/architecture-standard.md"
+          ]
         },
         "frontend": {
           "must_read": [
             "design-rules/ui-design-standard.md",
             "design-rules/ui-structure-reference.md"
           ],
-          "optional": []
+          "optional": [],
+          "quick_must_read": [
+            "design-rules/ui-design-standard.md"
+          ]
         },
         "backend": {
           "must_read": [
@@ -169,14 +182,20 @@
             "design-rules/api-design-standard.md",
             "design-rules/data-design-standard.md"
           ],
-          "optional": []
+          "optional": [],
+          "quick_must_read": [
+            "design-rules/java-coding-standard.md"
+          ]
         },
         "qa": {
           "must_read": [
             "design-rules/unit-test-standard.md",
             "design-rules/system-quality-standard.md"
           ],
-          "optional": []
+          "optional": [],
+          "quick_must_read": [
+            "design-rules/unit-test-standard.md"
+          ]
         },
         "reviewer": {
           "must_read": [
@@ -185,14 +204,20 @@
             "design-rules/unit-test-standard.md",
             "design-rules/ui-design-standard.md"
           ],
-          "optional": []
+          "optional": [],
+          "quick_must_read": [
+            "design-rules/general-principles-standard.md"
+          ]
         },
         "devops": {
           "must_read": [
             "design-rules/project-init-standard.md",
             "design-rules/tech-stack-standard.md"
           ],
-          "optional": []
+          "optional": [],
+          "quick_must_read": [
+            "design-rules/project-init-standard.md"
+          ]
         }
       }
     }

@@ -34,6 +34,10 @@ python3 .harness/run.py task context <任务编号> --role backend
 原 hooks、gates、HTML 视觉参考和上游 skill/CLAUDE/AGENTS 已移到源码仓库
 `development/standards-reference/`，不随标准包安装，也不会自动执行。
 
+在 quick 流程中，标准范围进一步收紧：只保留 `general-principles-standard.md` 加当前角色的
+一份主规范（backend 为 `java-coding-standard.md`，qa 为 `unit-test-standard.md`），
+其余角色规范放入 `optional_read`。complex 才会使用 9 份核心设计规范加角色专题。
+
 ## 项目自己的标准包
 
 项目特有的通用开发场景规范应放在 custom 层，而不是 prompt：

@@ -10,13 +10,14 @@
 - loop 只回灌失败 gate 的日志尾部（每个最多 2000 字符，总预算 6000），完整日志仍在 runs 下。
 - 可读的自动命名：任务为 `<YYYYMMDD>-<workflow>-<slug>-<4hex>`，run 为 `<3位序号>-<UTC时间>-check-<4hex>`，subtask 为 `<2位序号>-<role>-<slug>-<4hex>`；显式/旧 ID 兼容。
 - 日志归档不再生成 `.tar.gz` / `.gz` / `.zip`：旧 run 日志原样复制到 `.harness/logs/archive/<task>/<run-id>/`，events 轮转成普通 `.jsonl`；retention 使用 `archive_after_days`。
-- 新增 `tests/test_v11_naming.py`、`tests/test_v12_context.py` 等测试，全量 91 tests 通过；OpenCode 三场景 demo 验证见 [v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
+- 新增 `tests/test_v11_naming.py`、`tests/test_v12_context.py` 等测试，全量 92 tests 通过；OpenCode 三场景 demo 验证见 [v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
 - 新增显式 `--allow-downgrade`：默认仍拒绝降级；当前发布线重置为 1.0.1 时可在确认后备份并同步受管文件。
 - 移除未实现的 `.harness/wiki/`、`.harness/extensions/` 默认占位；升级时只清理未被修改过的旧占位文件。
 - run 日志文件改用 `.txt` 后缀（`gate-N.txt`、`worker.txt`），不再生成或扫描 `.log`；升级时会把未被占用 `.txt` 的旧 `gate-*.log` / `worker.log` 原名迁移并更新 JSON 路径引用。
 - 标准包安装到 `.harness/standards/` 且只包含纯 Markdown（`INDEX.md`、`PROVENANCE.md`、`design-rules/*.md`）；workflow/role 路由移入 runtime 的 `harnesskit/standards_catalog.json`，workflow 的 `context_policy.standard_packs` 选择规范，`task context` 返回 `standards.must_read`。
 - 原标准包里的 hooks、gates、HTML 视觉参考、上游 `CLAUDE.md` / `AGENTS.md` / `SKILL.md` 和来源 JSON 移到 `development/standards-reference/`，不随标准包安装。
 - 移除 memory 功能：不再生成 `.harness/memory/`，删除 CLI、提示、doctor 统计和保护快照中的 memory 分支；旧空占位会在升级时清理。
+- `quick` 入口改为专属精简提示，不再套用 complex 的 delegate/review/证据说明；`plan.md` 在 quick 只作可选阅读，`required_artifacts` 不含 plan；标准只保留设计总纲 + 角色主规范，其余进入 `optional_read`。
 - 新增项目自定义标准包：`.harness/custom/standards/<pack-id>/*.md` + `.harness/custom/standards_catalog.json`，自定义 workflow 的 `context_policy.standard_packs` 可引用；`task context` 合并 `origin: custom` 文档；未知包进入 definitions issue / `standards.missing`。
 - 补齐上下文覆盖：共享 `.harness/prompts/shared/*.md` 进入 `must_read`；`optional_read` 增加到 analysis/index、notes、README、config、custom README、prompts README、当前任务的 progress / delivery / handoffs。
 

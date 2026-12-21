@@ -11,7 +11,7 @@ from harnesskit.tasks import (
     check, delegate, finish, load_task, loop, new_task, reclassify, record_evidence,
     review_subtask, task_context, task_path,
 )
-from harnesskit.templates import workflow_text
+from harnesskit.templates import task_command_text, workflow_text
 
 
 class ContextPolicyTest(unittest.TestCase):
@@ -49,6 +49,8 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertIn(".harness/analysis/overview.md", must_paths)
         self.assertNotIn(".harness/analysis/architecture.md", must_paths)
         self.assertIn(".harness/prompts/shared/evidence.md", must_paths)
+        self.assertNotIn(f".harness/tasks/{quick['id']}/plan.md", must_paths)
+        self.assertIn(f".harness/tasks/{quick['id']}/plan.md", context["optional_read"])
         for support in (".harness/analysis/index.json", ".harness/analysis/notes.md",
                         ".harness/README.md", ".harness/config.json",
                         ".harness/custom/README.md", ".harness/prompts/README.md"):
@@ -63,6 +65,7 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertIn("architecture", complex_context["context_policy"]["analysis_topics"])
         must_paths = [item["path"] for item in complex_context["must_read"]]
         self.assertIn(".harness/analysis/architecture.md", must_paths)
+        self.assertIn(f".harness/tasks/{complex_task['id']}/plan.md", must_paths)
         self.assertEqual(set(complex_context["pending_evidence"]),
                          {"requirements", "architecture", "risks"})
         self.assertTrue(complex_context["review_required"])
@@ -81,6 +84,8 @@ class ContextPolicyTest(unittest.TestCase):
                   for profile in context_map[section].values()
                   for key in ("must_read", "optional")
                   for path in profile.get(key, [])}
+        routed |= {path for profile in context_map["roles"].values()
+                   for path in profile.get("quick_must_read", [])}
         self.assertEqual(set(context_map["documents"]), routed)
 
         quick = new_task(self.root, "quick", "规范路由", acceptance=["ok"])
@@ -90,6 +95,10 @@ class ContextPolicyTest(unittest.TestCase):
         quick_paths = [item["path"] for item in quick_context["standards"]["must_read"]]
         self.assertTrue(any(path.endswith("/general-principles-standard.md") for path in quick_paths))
         self.assertTrue(any(path.endswith("/java-coding-standard.md") for path in quick_paths))
+        self.assertEqual(len(quick_paths), 2)  # quick: 总纲 + 角色主规范
+        self.assertFalse(any(path.endswith("/api-design-standard.md") for path in quick_paths))
+        self.assertTrue(any(path.endswith("/api-design-standard.md")
+                            for path in (item["path"] for item in quick_context["standards"]["optional_read"])))
         self.assertFalse(any(path.endswith("/architecture-standard.md") for path in quick_paths))
         self.assertTrue(all(item["exists"] for item in quick_context["standards"]["must_read"]))
         self.assertFalse(quick_context["standards"]["missing"])
@@ -151,6 +160,15 @@ class ContextPolicyTest(unittest.TestCase):
         issues = load_catalog(self.root)["issues"]
         self.assertTrue(any(issue["code"] == "unknown-standard-pack"
                             and "missing-pack" in issue["message"] for issue in issues))
+
+    def test_quick_command_is_lightweight(self):
+        quick_command = task_command_text("quick", "claude")
+        self.assertNotIn("task delegate", quick_command)
+        self.assertNotIn("required_evidence", quick_command)
+        self.assertNotIn("独立审查", quick_command)
+        self.assertIn("task reclassify", quick_command)
+        self.assertIn("task context", quick_command)
+        self.assertIn("task delegate", task_command_text("complex", "claude"))
 
     def test_bugfix_finish_requires_named_source_evidence(self):
         task = new_task(self.root, "bugfix", "修复重复扣款", task_id="bug",

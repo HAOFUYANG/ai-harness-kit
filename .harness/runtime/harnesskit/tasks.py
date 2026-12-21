@@ -197,7 +197,12 @@ def task_context(root, task_id, role=None):
     base = f".harness/tasks/{task['id']}"
     must_read = [
         ".harness/CONTRACT.md", ".harness/project.md",
-        f"{base}/brief.md", f"{base}/plan.md", f"{base}/context.md", f"{base}/task.json",
+        f"{base}/brief.md",
+    ]
+    if "plan.md" in (workflow.get("required_artifacts") or []):
+        must_read.append(f"{base}/plan.md")
+    must_read += [
+        f"{base}/context.md", f"{base}/task.json",
         workflow.get("prompt"),
     ]
     if role_record:
@@ -231,6 +236,8 @@ def task_context(root, task_id, role=None):
     for candidate in (f"{base}/progress.json", f"{base}/delivery.md"):
         if read_bytes(root, candidate) is not None:
             optional_read.append(candidate)
+    if f"{base}/plan.md" not in must_read and read_bytes(root, f"{base}/plan.md") is not None:
+        optional_read.append(f"{base}/plan.md")
     handoff_dir = root / base / "handoffs"
     if handoff_dir.is_dir():
         optional_read.extend(

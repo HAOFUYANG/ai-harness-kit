@@ -1,7 +1,7 @@
 # 开发历史
 
 这份文档按“问题 → 决策 → 改动 → 验证”记录迭代，而不是重复 CHANGELOG 的条目。
-当前发布 **v1.0.1**（2026-12-20），91 个测试通过；下方 v1.1.0 / v1.2.0 是开发阶段编号，内容已并入 1.0.1。
+当前发布 **v1.0.1**（2026-12-20），92 个测试通过；下方 v1.1.0 / v1.2.0 是开发阶段编号，内容已并入 1.0.1。
 
 ## 时间线总览
 
@@ -199,7 +199,7 @@
 - 所有角色不再统一要求读全部 analysis；需要先用 `task context <id> --role ...` 看 Context Pack。
 - `finish` 现在校验 required_evidence 和 complex 的独立 review 子任务；`task evidence` 记录来源证据；
   `task reclassify` 允许 quick 扩大后切换 complex；loop 只回灌失败 gate 尾部（2k/gate、总 6k）。
-- 新测试 `tests/test_v12_context.py`；全量 91 tests 通过。
+- 新测试 `tests/test_v12_context.py`；全量 92 tests 通过。
 - demo 三场景（quick 刷新按钮、bugfix 排行取消筛选、complex URL 状态同步）由 OpenCode 完成并验收，见 [v1.2-demo-validation.md](validation/v1.2-demo-validation.md)。
 
 ## 15. 本轮“开发日志整合”

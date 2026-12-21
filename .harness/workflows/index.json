@@ -33,7 +33,6 @@
       ],
       "required_artifacts": [
         "brief.md",
-        "plan.md",
         "context.md",
         "delivery.md"
       ],

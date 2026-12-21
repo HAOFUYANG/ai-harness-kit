@@ -22,9 +22,10 @@
 - `task reclassify` 支持任务范围扩大后切换 workflow；loop 仅回灌失败 gate 的日志尾部（总量 6000 字符预算）；
 - 新任务/运行/子任务使用可读目录名（中文 slug 保留），旧 ID 与显式 `--id` 兼容；
 - 日志归档改为纯文本目录与 `.jsonl` 轮转，不生成 zip / gzip / tar；
-- 91 个自动化测试通过；三场景 demo 验证见 [development/validation/v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
+- 92 个自动化测试通过；三场景 demo 验证见 [development/validation/v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
 - 安装企业标准包到 `.harness/standards/enterprise-harness/`：workflow 的 `context_policy.standard_packs` 与内置 `standards_catalog.json` 按 workflow/role 选读，`task context` 返回 `standards.must_read`；项目自己的规范包放 `.harness/custom/standards/<pack-id>/`，路由写 `.harness/custom/standards_catalog.json`。
 - 移除未实现的 `.harness/wiki/`、`.harness/extensions/` 默认占位和不再使用的 memory 功能（文件/CLI/提示/校验）；项目事实和规范分别留在 `analysis/`、`standards/`。
+- `quick` 改为轻量执行：专属入口提示、不强制计划文档、标准只带“设计总纲 + 1 份角色主规范”，其余进 optional；跨边界则 `task reclassify` 到 complex。
 
 设计说明见 [development/releases/v1.0.1.md](development/releases/v1.0.1.md)；开发阶段的细化记录保留在
 [development/releases/v1.1.0.md](development/releases/v1.1.0.md)、[development/releases/v1.2.0.md](development/releases/v1.2.0.md)。
