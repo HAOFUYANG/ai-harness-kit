@@ -313,10 +313,11 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     from .content import (
         HARNESS_README, HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256,
         HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256,
-        HARNESS_README_V101B_SHA256, LOGS_README, SHARED_RULES,
+        HARNESS_README_V101B_SHA256, HARNESS_README_V101C_SHA256,
+        LOGS_README, SHARED_RULES,
         LOGS_README_V05_SHA256, LOGS_README_V101_SHA256,
     )
-    from .scaffold import registry_files, skeleton_files
+    from .scaffold import CUSTOM_README, registry_files, skeleton_files
 
     catalog = load_catalog(root)
     bad_defs = blocking_issues(catalog)
@@ -369,7 +370,7 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
             and digest(legacy_harness_readme) in {
                 HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256,
                 HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256,
-                HARNESS_README_V101B_SHA256,
+                HARNESS_README_V101B_SHA256, HARNESS_README_V101C_SHA256,
             }
             and legacy_harness_readme != HARNESS_README.encode()):
         changes[".harness/README.md"] = HARNESS_README.encode()
@@ -385,6 +386,11 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
         payload = SHARED_RULES[content_name].encode()
         if legacy_prompt is not None and digest(legacy_prompt) == legacy_hash and legacy_prompt != payload:
             changes[relative] = payload
+    legacy_custom_readme = read_bytes(root, ".harness/custom/README.md")
+    if (legacy_custom_readme is not None
+            and digest(legacy_custom_readme) == "ac45b5f2cc80a675790dee0352bf99573ac1815a6f3b1ba1528fc495af485a27"
+            and legacy_custom_readme != CUSTOM_README.encode()):
+        changes[".harness/custom/README.md"] = CUSTOM_README.encode()
     for name, payload in registry_files(root, tools).items():
         # These are generated registries (role/workflow/skill/MCP metadata);
         # upgrade refreshes them so a new built-in skill/role appears in the index.

@@ -59,10 +59,6 @@
           "title": "页面结构细则",
           "when": "对齐 page-header / Split M 等页面结构基线。"
         },
-        "design-rules/ui-spec-agent-reference.html": {
-          "title": "UI Agent 视觉参考",
-          "when": "需要 Design Tokens 或组件 Demo 时在浏览器中参考。"
-        },
         "design-rules/unit-test-standard.md": {
           "title": "单元测试规范",
           "when": "编写 JUnit5 + Mockito 单测，检查测试准入与覆盖率。"
@@ -122,7 +118,6 @@
             "design-rules/java-coding-standard.md",
             "design-rules/ui-design-standard.md",
             "design-rules/ui-structure-reference.md",
-            "design-rules/ui-spec-agent-reference.html",
             "design-rules/project-init-standard.md"
           ]
         },
@@ -166,9 +161,7 @@
             "design-rules/ui-design-standard.md",
             "design-rules/ui-structure-reference.md"
           ],
-          "optional": [
-            "design-rules/ui-spec-agent-reference.html"
-          ]
+          "optional": []
         },
         "backend": {
           "must_read": [

@@ -34,6 +34,54 @@ python3 .harness/run.py task context <任务编号> --role backend
 原 hooks、gates、HTML 视觉参考和上游 skill/CLAUDE/AGENTS 已移到源码仓库
 `development/standards-reference/`，不随标准包安装，也不会自动执行。
 
+## 项目自己的标准包
+
+项目特有的通用开发场景规范应放在 custom 层，而不是 prompt：
+
+```text
+.harness/custom/
+├── standards_catalog.json          # 用户自己的标准包路由（元数据在标准目录外）
+└── standards/
+    └── project-payment/
+        ├── INDEX.md
+        └── api-change.md
+```
+
+`standards_catalog.json` 的结构和内置 catalog 相同：
+
+```json
+{
+  "schema_version": 1,
+  "packs": {
+    "project-payment": {
+      "title": "支付项目开发场景规范",
+      "entry": "INDEX.md",
+      "documents": {
+        "api-change.md": {"title": "接口变更场景", "when": "修改接口或 DTO 时"}
+      },
+      "workflows": {
+        "complex": {"must_read": ["api-change.md"], "optional": []}
+      },
+      "roles": {
+        "backend": {"must_read": ["api-change.md"], "optional": []}
+      }
+    }
+  }
+}
+```
+
+在自定义 workflow 的 `context_policy.standard_packs` 中加入它即可：
+
+```json
+"standard_packs": ["enterprise-harness", "project-payment"]
+```
+
+`task context` 会把匹配的 custom 文档与内置规范一起放进 `standards.must_read` /
+`optional_read`，每条带 `pack` 和 `origin: custom`。标准文档仍只允许 Markdown；
+catalog 是用户文件，不在 `standards/` 目录里。custom workflow 的 `context_policy`
+引用了不存在的标准包时，`load_catalog` 会产生 `unknown-standard-pack` issue，
+`doctor` / 升级前校验会报告，`task context` 也会给出 `standards.missing`。
+
 ## 适用性
 
 企业规范默认面向 Java 17 / Spring Boot / MySQL / aPaaS，前端为 Vue 3 + Ant Design Vue。

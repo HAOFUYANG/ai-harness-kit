@@ -48,6 +48,12 @@ class ContextPolicyTest(unittest.TestCase):
         must_paths = [item["path"] for item in context["must_read"]]
         self.assertIn(".harness/analysis/overview.md", must_paths)
         self.assertNotIn(".harness/analysis/architecture.md", must_paths)
+        self.assertIn(".harness/prompts/shared/evidence.md", must_paths)
+        for support in (".harness/analysis/index.json", ".harness/analysis/notes.md",
+                        ".harness/README.md", ".harness/config.json",
+                        ".harness/custom/README.md", ".harness/prompts/README.md"):
+            self.assertIn(support, context["optional_read"])
+        self.assertIn(".harness/analysis/architecture.md", context["optional_read"])
         self.assertIn("architecture", context["role"]["context_topics"])
         self.assertEqual(context["pending_evidence"], [])
         self.assertGreater(context["read_chars"], 0)
@@ -98,6 +104,53 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertTrue(any(path.endswith("/domain-design-standard.md") for path in complex_paths))
         self.assertTrue(any(path.endswith("/unit-test-standard.md") for path in complex_paths))
         self.assertTrue(all(item["exists"] for item in complex_context["standards"]["must_read"]))
+
+        # A project-owned pack lives outside the installed enterprise pack.
+        # Its catalog is separate from its Markdown documents.
+        atomic(self.root, ".harness/custom/standards/project-payment/INDEX.md",
+               b"# Project payment standards\n")
+        atomic(self.root, ".harness/custom/standards/project-payment/api-change.md",
+               b"# API change playbook\n\nCheck backward compatibility.\n")
+        atomic(self.root, ".harness/custom/standards_catalog.json", encoded({
+            "schema_version": 1,
+            "packs": {"project-payment": {
+                "title": "Payment project standards",
+                "entry": "INDEX.md",
+                "documents": {"api-change.md": {"title": "API change playbook", "when": "接口变更"}},
+                "workflows": {"payment": {"must_read": ["api-change.md"], "optional": []}},
+                "roles": {"backend": {"must_read": ["api-change.md"], "optional": []}},
+            }},
+        }))
+        atomic(self.root, ".harness/custom/workflows/payment.json", encoded({
+            "title": "Payment change",
+            "roles": ["lead", "backend"],
+            "steps": [{"title": "Read project standards and implement", "roles": ["backend"]}],
+            "deliverables": ["Code change"],
+            "context_policy": {
+                "analysis_topics": ["overview"],
+                "standard_packs": ["enterprise-harness", "project-payment"],
+            },
+        }))
+        payment_task = new_task(self.root, "payment", "支付字段调整", acceptance=["兼容旧调用"])
+        payment_context = task_context(self.root, payment_task["id"], "backend")
+        custom_docs = [item for item in payment_context["standards"]["must_read"]
+                       if item["pack"] == "project-payment"]
+        self.assertEqual([item["path"] for item in custom_docs],
+                         [".harness/custom/standards/project-payment/api-change.md"])
+        self.assertEqual([item["origin"] for item in payment_context["standards"]["packs"]],
+                         ["builtin", "custom"])
+        self.assertFalse(payment_context["standards"]["missing"])
+
+        # Unknown standard packs are a workflow-definition issue, not a silent typo.
+        atomic(self.root, ".harness/custom/workflows/broken-std.json", encoded({
+            "title": "Broken pack reference",
+            "roles": ["lead"],
+            "steps": [{"title": "noop"}],
+            "context_policy": {"standard_packs": ["missing-pack"]},
+        }))
+        issues = load_catalog(self.root)["issues"]
+        self.assertTrue(any(issue["code"] == "unknown-standard-pack"
+                            and "missing-pack" in issue["message"] for issue in issues))
 
     def test_bugfix_finish_requires_named_source_evidence(self):
         task = new_task(self.root, "bugfix", "修复重复扣款", task_id="bug",

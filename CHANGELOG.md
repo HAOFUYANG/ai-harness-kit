@@ -17,6 +17,8 @@
 - 标准包安装到 `.harness/standards/` 且只包含纯 Markdown（`INDEX.md`、`PROVENANCE.md`、`design-rules/*.md`）；workflow/role 路由移入 runtime 的 `harnesskit/standards_catalog.json`，workflow 的 `context_policy.standard_packs` 选择规范，`task context` 返回 `standards.must_read`。
 - 原标准包里的 hooks、gates、HTML 视觉参考、上游 `CLAUDE.md` / `AGENTS.md` / `SKILL.md` 和来源 JSON 移到 `development/standards-reference/`，不随标准包安装。
 - 移除 memory 功能：不再生成 `.harness/memory/`，删除 CLI、提示、doctor 统计和保护快照中的 memory 分支；旧空占位会在升级时清理。
+- 新增项目自定义标准包：`.harness/custom/standards/<pack-id>/*.md` + `.harness/custom/standards_catalog.json`，自定义 workflow 的 `context_policy.standard_packs` 可引用；`task context` 合并 `origin: custom` 文档；未知包进入 definitions issue / `standards.missing`。
+- 补齐上下文覆盖：共享 `.harness/prompts/shared/*.md` 进入 `must_read`；`optional_read` 增加到 analysis/index、notes、README、config、custom README、prompts README、当前任务的 progress / delivery / handoffs。
 
 ## 1.0.0 — 2026-12-20（正式版）
 

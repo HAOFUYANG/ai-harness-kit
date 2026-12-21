@@ -11,7 +11,7 @@
 | `analysis/` | 详细项目分析：overview / architecture / conventions / quality / ownership / risks / glossary / notes |
 | `roles/` | 默认角色 prompt；`index.json` 是合并默认与自定义角色后的元数据 |
 | `workflows/` | 默认 workflow prompt；`index.json` 是结构与引用元数据 |
-| `custom/` | 用户自定义角色/工作流（JSON 定义）及自定义提示词；升级不覆盖 |
+| `custom/` | 用户自定义角色、工作流、标准包（`standards/` + `standards_catalog.json`）及提示词；升级不覆盖 |
 | `prompts/` | 共享 prompt 规则和任务文件模板 |
 | `tasks/` | 任务账本；`task.json` 是唯一状态源，`index.json` 是派生索引 |
 | `tasks/<id>/runs/` | 真实运行证据（不移动到 logs） |

@@ -186,7 +186,7 @@ HARNESS_README = """# ai-harness-kit 项目目录
 | `analysis/` | 详细项目分析：overview / architecture / conventions / quality / ownership / risks / glossary / notes |
 | `roles/` | 默认角色 prompt；`index.json` 是合并默认与自定义角色后的元数据 |
 | `workflows/` | 默认 workflow prompt；`index.json` 是结构与引用元数据 |
-| `custom/` | 用户自定义角色/工作流（JSON 定义）及自定义提示词；升级不覆盖 |
+| `custom/` | 用户自定义角色、工作流、标准包（`standards/` + `standards_catalog.json`）及提示词；升级不覆盖 |
 | `prompts/` | 共享 prompt 规则和任务文件模板 |
 | `tasks/` | 任务账本；`task.json` 是唯一状态源，`index.json` 是派生索引 |
 | `tasks/<id>/runs/` | 真实运行证据（不移动到 logs） |
@@ -234,6 +234,7 @@ HARNESS_README_V07_SHA256 = "1c6b3d0b26d4cea89f2f794d0b2ecccb2437104668aa830a4bd
 HARNESS_README_V010_SHA256 = "042a7d4066bad6392fbd08c932f3a0c9bf66757aae5250b62350777a095e91c8"
 HARNESS_README_V101_SHA256 = "273f9a9c35438d8f4f48ef748277f8c391aaccf33be314eefbc605a7a0fcb8b9"
 HARNESS_README_V101B_SHA256 = "877ee6ccb9637b200c06e418cd10acebc5e1839ac363400aa0deb8f4842f419b"
+HARNESS_README_V101C_SHA256 = "385051d7bbd0268399a17df95ce1fdd9f437827948faa4a0b6c070d1f2625bd6"
 
 LOGS_README = """# logs/
 

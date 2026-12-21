@@ -394,7 +394,7 @@ footer code{font-size:10.5px}
     <article class="card cap"><div class="cap-top"><span class="cap-ico">04</span><span class="pill green">v0.11</span></div><h3 class="cap-name">自定义定义</h3><div class="mini"><span>.harness/custom</span><i>→</i><span>load_catalog</span><i>→</i><span>index</span></div><p class="desc">用 JSON 新增或覆盖角色与工作流；workflow step 可以声明 <code>uses</code> 引用（skill / mcp / doc 等）。</p><button class="cap-link" data-open-process="custom">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">05</span><span class="pill green">已实现</span></div><h3 class="cap-name">质量门禁 check</h3><div class="mini"><span>fingerprint</span><i>→</i><span>gate subprocess</span><i>→</i><span>check.json</span></div><p class="desc">按 <code>config.gates</code> 运行真实子进程，记录退出码、超时和日志；检查前后对比内容指纹。</p><button class="cap-link" data-open-process="check">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">06</span><span class="pill green">已实现</span></div><h3 class="cap-name">受限循环 loop</h3><div class="mini"><span>worker</span><i>→</i><span>check</span><i>→</i><span>feedback</span><i>↺</i><span>round</span></div><p class="desc">按 <code>max_rounds</code> / <code>timeout</code> / <code>stagnation</code> 停止；失败日志保留，不无限重试。</p><button class="cap-link" data-open-process="loop">查看流程 →</button></article>
-    <article class="card cap"><div class="cap-top"><span class="cap-ico">07</span><span class="pill green">v1.0.1</span></div><h3 class="cap-name">标准包 standards</h3><div class="mini"><span>context_policy</span><i>→</i><span>standards_catalog</span><i>→</i><span>task context</span></div><p class="desc">企业规范安装到 <code>.harness/standards/</code>，按 workflow / role 选文档，加入 <code>standards.must_read</code>；引用时写文档路径和规则 ID。</p><button class="cap-link" data-open-process="standards">查看流程 →</button></article>
+    <article class="card cap"><div class="cap-top"><span class="cap-ico">07</span><span class="pill green">v1.0.1</span></div><h3 class="cap-name">标准包 standards</h3><div class="mini"><span>context_policy</span><i>→</i><span>standards_catalog</span><i>→</i><span>task context</span></div><p class="desc">企业规范安装到 <code>.harness/standards/</code>，项目自己的规范放 <code>.harness/custom/standards/</code>；按 workflow / role 选文档，加入 <code>standards.must_read</code>。</p><button class="cap-link" data-open-process="standards">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">08</span><span class="pill green">已实现</span></div><h3 class="cap-name">交接与自动进度</h3><div class="mini"><span>claim</span><i>→</i><span>checkpoint</span><i>→</i><span>progress.auto</span></div><p class="desc"><code>claim</code> / <code>checkpoint</code> / <code>handoff</code> 记录进展；<code>progress.auto.json</code> 自动生成状态与 next_actions。</p><button class="cap-link" data-open-process="handoff">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">09</span><span class="pill green">已实现</span></div><h3 class="cap-name">日志与脱敏 logs</h3><div class="mini"><span>runs</span><i>→</i><span>redact</span><i>→</i><span>audit</span></div><p class="desc">run 目录保存检查、提示词与日志；写入时脱敏常见敏感值，<code>logs audit</code> / <code>sanitize</code> 处理旧日志。</p><button class="cap-link" data-open-process="logs">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">10</span><span class="pill green">v1.0.1</span></div><h3 class="cap-name">日志归档 archive</h3><div class="mini"><span>select</span><i>→</i><span>plain files</span><i>→</i><span>archived.json</span></div><p class="desc"><code>logs archive</code> 把旧 run 日志原样移到 <code>.harness/logs/archive/&lt;task&gt;/&lt;run-id&gt;/</code>；不压缩，保留 <code>check.json</code> 与索引，保护最近运行。</p><button class="cap-link" data-open-process="archive">查看流程 →</button></article>
@@ -613,7 +613,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
 ├─ <span class="u">manifest.json</span>                安装清单：版本、装了哪些工具、文件校验值
 ├─ <span class="u">run.py + runtime/</span>             项目里的 Harness 运行程序（可直接运行）
 ├─ <span class="d">CONTRACT.md + roles + workflows</span>  合作规则、角色手册、工作流程（默认）
-├─ <span class="p">custom/</span>                        你的角色 / 工作流 JSON、提示词；<strong>升级永不覆盖</strong>
+├─ <span class="p">custom/</span>                        你的角色 / 工作流 JSON、标准包、提示词；<strong>升级永不覆盖</strong>
 ├─ <span class="p">project.md</span>                    项目一页入口：自动摘要 + 你手写的补充区
 ├─ <span class="d">profile.json + analysis/</span>       项目的技术栈、命令、风险、缺口说明
 │  └─ <span class="p">notes.md</span>                     你确认过的项目知识，永不被自动覆盖
@@ -643,7 +643,8 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       <p><strong>任务看这里：</strong><code>.harness/tasks/&lt;task-id&gt;/task.json</code>（新任务如 <code>20261220-complex-新增度量效能模块-7f3a</code>）和同目录的 brief/context。<br>
       <strong>证据看这里：</strong><code>tasks/&lt;编号&gt;/runs/</code> 下的 check.json 与 gate 日志。<br>
       <strong>规范看这里：</strong><code>.harness/standards/</code>，先从 <code>task context</code> 的 <code>standards.must_read</code> 开始。<br>
-      <strong>设置看这里：</strong><code>.harness/config.json</code>（检查命令、循环设置、日志保留规则）。</p>
+      <strong>设置看这里：</strong><code>.harness/config.json</code>（检查命令、循环设置、日志保留规则）。<br>
+      <strong>上下文看这里：</strong><code>task context</code> 还会显式列出 shared prompts、analysis/index、notes、progress 和 handoffs。</p>
       <p class="small">任务状态记录当前情况，run 日志保留执行证据，标准包提供按场景选读的规范。这些文件职责分离。</p>
     </div>
     <div class="card">
@@ -673,7 +674,8 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <tr><td>自定义角色</td><td><code>.harness/custom/roles/&lt;id&gt;.json</code></td><td>新角色；覆盖内置同名 ID 时写 <code>"overrides"</code></td></tr>
         <tr><td>自定义工作流</td><td><code>.harness/custom/workflows/&lt;id&gt;.json</code></td><td>步骤、角色、交付物和 <code>uses</code> 引用</td></tr>
         <tr><td>自己的提示词 / 清单</td><td><code>.harness/custom/prompts/</code></td><td>可在 workflow step 里用 <code>doc:</code> 引用；不会自动执行</td></tr>
-        <tr><td>规范正文与场景映射</td><td><code>.harness/standards/enterprise-harness/</code></td><td>纯 Markdown；由 runtime 的 <code>standards_catalog.json</code> 按 workflow / role 选读；受管文件，不要单独改</td></tr>
+        <tr><td>企业规范正文</td><td><code>.harness/standards/enterprise-harness/</code></td><td>纯 Markdown；由 runtime 的 <code>standards_catalog.json</code> 按 workflow / role 选读；受管文件</td></tr>
+        <tr><td>项目自己的规范包</td><td><code>.harness/custom/standards/&lt;pack-id&gt;/*.md</code><br><code>.harness/custom/standards_catalog.json</code></td><td>纯 Markdown + 独立路由 catalog；在 custom workflow 的 <code>context_policy.standard_packs</code> 中引用</td></tr>
         <tr><td>任务目标、计划、续接内容</td><td><code>.harness/tasks/&lt;id&gt;/{brief,plan,context}.md</code></td><td>验收用 <code>task accept</code>；状态用 task 命令，不手改索引</td></tr>
       </tbody>
     </table>
@@ -1397,7 +1399,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "read",
         "title": "按 workflow + role 选文档",
-        "desc": "workflow 的 `context_policy.standard_packs` 指定包；`task context --role` 读取 runtime `standards_catalog.json`，给出 `standards.must_read` 和 `optional_read`。",
+        "desc": "workflow 的 `context_policy.standard_packs` 可指定内置和 custom 标准包；`task context --role` 读取 runtime `standards_catalog.json` 与 `.harness/custom/standards_catalog.json`，给出 `standards.must_read` / `optional_read`。",
         "outputs": [
           "standards.must_read",
           "standards.optional_read"

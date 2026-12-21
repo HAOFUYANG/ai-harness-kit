@@ -4,7 +4,35 @@
 
 - `roles/<id>.json`：新增角色
 - `workflows/<id>.json`：新增工作流程，`steps[].uses` 可声明 `skill` / `mcp` / `doc` 等引用
-- `prompts/`：你自己的提示词、检查清单、文档，可在 step 里用 `{"type": "doc", "target": "..."}` 引用
+- `standards/<pack-id>/*.md`：项目自己的通用开发场景规范（只放 Markdown）
+- `standards_catalog.json`：把这些规范按 workflow / role 路由给 `task context`
+- `prompts/`：你自己的提示词、检查清单、文档，可在 step 里用 `{"type": "doc", "target": "..."}` 引用；Harness 不自动扫描此目录
+
+项目标准包最小示例：
+
+```text
+.harness/custom/standards/project-payment/
+├── INDEX.md
+└── api-change.md
+
+.harness/custom/standards_catalog.json
+{
+  "schema_version": 1,
+  "packs": {
+    "project-payment": {
+      "title": "支付项目开发场景规范",
+      "entry": "INDEX.md",
+      "documents": {"api-change.md": {"title": "接口变更场景", "when": "改接口/DTO 时"}},
+      "workflows": {"complex": {"must_read": ["api-change.md"], "optional": []}},
+      "roles": {"backend": {"must_read": ["api-change.md"], "optional": []}}
+    }
+  }
+}
+```
+
+然后在 custom workflow 的 `context_policy.standard_packs` 中加 `project-payment`。
+规范文档不能放在 `standards/`（那是受管的内置标准）；路由 JSON 也不能放在
+`custom/standards/` 目录中。
 
 要改写内置角色/流程，用同名文件并显式写 `"overrides": "<id>"`。
 不写 `overrides` 的同名文件会作为冲突报出，不会悄悄覆盖内置定义。

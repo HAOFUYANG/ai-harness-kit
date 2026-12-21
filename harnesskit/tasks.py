@@ -18,6 +18,7 @@ from .redact import redact_file, redact_text, redact_value
 from .storage import HarnessError, atomic, digest, encoded, manifest, now, read_bytes, read_json, safe
 from .definitions import load_catalog, role_text_for
 from .templates import workflow_text
+from .content import SHARED_RULES
 
 
 def _read_task_documents(root):
@@ -203,6 +204,10 @@ def task_context(root, task_id, role=None):
         must_read.append(role_record.get("prompt"))
     analysis = [f".harness/analysis/{topic}.md" for topic in policy.get("analysis_topics", [])]
     must_read.extend(analysis)
+    for name in SHARED_RULES:
+        shared_prompt = f".harness/prompts/shared/{name}"
+        if read_bytes(root, shared_prompt) is not None:
+            must_read.append(shared_prompt)
     from .standards import standard_context
     standards = standard_context(root, list(policy.get("standard_packs") or []),
                                  task["workflow"]["id"], role)
@@ -211,6 +216,35 @@ def task_context(root, task_id, role=None):
             must_read.append(item["path"])
     optional_read = [".harness/profile.json",
                      ".harness/roles/index.json", ".harness/workflows/index.json"]
+    for candidate in (".harness/analysis/index.json", ".harness/analysis/notes.md",
+                      ".harness/README.md", ".harness/config.json",
+                      ".harness/custom/README.md", ".harness/prompts/README.md",
+                      ".harness/logs/README.md", ".harness/update/README.md",
+                      ".harness/adapters/trae.md"):
+        if read_bytes(root, candidate) is not None:
+            optional_read.append(candidate)
+    if role_record:
+        for topic in role_record.get("context_topics") or []:
+            candidate = f".harness/analysis/{topic}.md"
+            if candidate not in must_read and read_bytes(root, candidate) is not None:
+                optional_read.append(candidate)
+    for candidate in (f"{base}/progress.json", f"{base}/delivery.md"):
+        if read_bytes(root, candidate) is not None:
+            optional_read.append(candidate)
+    handoff_dir = root / base / "handoffs"
+    if handoff_dir.is_dir():
+        optional_read.extend(
+            path.relative_to(root).as_posix()
+            for path in sorted(handoff_dir.glob("H-*.md"))
+            if path.is_file()
+        )
+    subtask_dir = root / base / "subtasks"
+    if subtask_dir.is_dir():
+        optional_read.extend(
+            path.relative_to(root).as_posix()
+            for path in sorted(subtask_dir.rglob("*"))
+            if path.is_file() and path.name in {"handoff.md", "result.md", "review.md"}
+        )
     optional_read.extend(item["path"] for item in standards["optional_read"])
     for pack in standards["packs"]:
         entry = pack.get("entry") or {}

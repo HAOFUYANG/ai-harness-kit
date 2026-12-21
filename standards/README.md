@@ -29,5 +29,7 @@ standards/
   `source.json` 是来源材料，已移到源码仓库的 `development/standards-reference/`，
   不随标准包安装，也不是运行配置。
 - 需要执行的门禁仍写在项目的 `.harness/config.json`；`standard_packs` 只决定读哪些规范。
+- 项目自己的标准包放 `.harness/custom/standards/<pack-id>/`（纯 Markdown），路由写
+  `.harness/custom/standards_catalog.json`，不放进这里。
 - 企业规范默认面向 Java / Spring Boot / MySQL / aPaaS 与 Vue 3 + Ant Design Vue；
   技术栈不匹配时只借鉴检查方法，不照搬具体实现约束。

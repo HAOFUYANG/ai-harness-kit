@@ -362,6 +362,20 @@ def load_catalog(root: Path) -> dict:
                 record["overrides"] = identifier
             workflows[identifier] = record
 
+    try:
+        from .standards import standard_pack_ids
+        known_packs = set(standard_pack_ids(root))
+    except HarnessError as exc:
+        issues.append(_issue("invalid-standard-catalog", "workflow", "*", str(exc)))
+        known_packs = set()
+    for workflow_id, record in workflows.items():
+        for pack_id in record["context_policy"].get("standard_packs", []):
+            if pack_id not in known_packs:
+                issues.append(_issue(
+                    "unknown-standard-pack", "workflow", workflow_id,
+                    f"workflow.context_policy.standard_packs 引用了未知标准包：{pack_id}",
+                ))
+
     # Derived navigation fields are rebuilt from the final composed catalog.
     for role_id, role in roles.items():
         role["workflows"] = sorted(wid for wid, wf in workflows.items() if role_id in wf["roles"])

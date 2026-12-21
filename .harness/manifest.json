@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kit_version": "1.0.1",
   "installed_at": "2026-10-18T00:20:54.915852+00:00",
-  "updated_at": "2026-12-21T09:09:43.021107+00:00",
+  "updated_at": "2026-12-21T09:25:06.842688+00:00",
   "tools": [
     "claude",
     "codex",
@@ -252,7 +252,7 @@
     },
     ".harness/standards/README.md": {
       "kind": "file",
-      "sha256": "d5eec03c15885f1b2313fd65f412f52da0b2ec8e9f798ddf7157400e6be757a6",
+      "sha256": "8447f2569d20e9a19fc4ebc09086fa69d09d78a28d6923adcde49ae51120ec8a",
       "tier": "default"
     },
     ".harness/standards/enterprise-harness/INDEX.md": {
@@ -367,12 +367,12 @@
     },
     ".harness/runtime/harnesskit/content.py": {
       "kind": "file",
-      "sha256": "abce18e7fb278b465ab83b3c92991041f661018dbc3fa5be326db93be94668b3",
+      "sha256": "785ef2d5a18e608c7ea4ac3b31503bd67b1673d8e57949681d9a984541a2b578",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/definitions.py": {
       "kind": "file",
-      "sha256": "e8857383e1daab5a824a28c4cd440f9c1d858e3a9028156e47e6ebc61f971410",
+      "sha256": "3ccce08bff0316d23baff31a8dc3e555914c67f458021f9b0a5ab4c44f885dc2",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/events.py": {
@@ -382,7 +382,7 @@
     },
     ".harness/runtime/harnesskit/install.py": {
       "kind": "file",
-      "sha256": "deebe5e51670493a07ca75d53a1ec00c5acdc8adb5b980be9cb40527e6091a13",
+      "sha256": "69dcb7d4b240d75395ec6cb770dcf0680fc51b2e4b312236f99fff152c920806",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/logs.py": {
@@ -402,12 +402,12 @@
     },
     ".harness/runtime/harnesskit/scaffold.py": {
       "kind": "file",
-      "sha256": "b2ec83b9129fc64766c31a8f6bd3a09208993e79b7bf80803d295b9288f17b08",
+      "sha256": "51874b3731e9de1c97e52cc3059ac355449818872d5181f428b20f78ad0d16be",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/standards.py": {
       "kind": "file",
-      "sha256": "59b96960be01a79c8208166b9e3a3a86637f21e21ddf4d6406ccc3f9b6887ea5",
+      "sha256": "22f902f5c961aff9ac7de4320e79a6dad59c301f826db094cd22286f3d655839",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/storage.py": {
@@ -417,7 +417,7 @@
     },
     ".harness/runtime/harnesskit/tasks.py": {
       "kind": "file",
-      "sha256": "225031f44c908b6bb516b7090c950ea238f00ed8d10bfdf8ac2769e335fc3124",
+      "sha256": "f35d9e4f5900b92bbe13959eb853e98238d358a92f2a3f85330b3185e08c9603",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/templates.py": {
@@ -432,7 +432,7 @@
     },
     ".harness/runtime/harnesskit/standards_catalog.json": {
       "kind": "file",
-      "sha256": "085552205f73a568047ca6c33d15a7fdc609d48be997aa9bb7d99dfbfc9eab27",
+      "sha256": "797224a7b7b5732f77ba073dd10c53d44847d4298a09a2a8a9cf1181bdca87e6",
       "tier": "core"
     },
     ".harness/run.py": {

@@ -9,11 +9,15 @@ from __future__ import annotations
 
 import json
 from pathlib import Path, PurePosixPath
+import re
 
 from .storage import HarnessError, read_bytes
 
 STANDARDS_DIR = ".harness/standards"
+CUSTOM_STANDARDS_DIR = ".harness/custom/standards"
+CUSTOM_STANDARDS_CATALOG = ".harness/custom/standards_catalog.json"
 CATALOG_PATH = Path(__file__).with_name("standards_catalog.json")
+_PACK_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}")
 
 
 def load_standard_catalog() -> dict:
@@ -26,8 +30,45 @@ def load_standard_catalog() -> dict:
     return value
 
 
-def standard_pack_ids() -> list[str]:
-    return sorted(load_standard_catalog().get("packs", {}))
+def _load_custom_standard_packs(root: Path) -> tuple[dict, list[dict]]:
+    """Read the user-owned pack docs catalog; malformed data never crashes context."""
+    raw = read_bytes(root, CUSTOM_STANDARDS_CATALOG)
+    if raw is None:
+        return {}, []
+    try:
+        value = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError) as exc:
+        return {}, [{"pack": None, "path": CUSTOM_STANDARDS_CATALOG,
+                     "reason": f"自定义标准包 catalog 不是合法 JSON：{exc}"}]
+    if not isinstance(value, dict) or value.get("schema_version") != 1 or not isinstance(value.get("packs"), dict):
+        return {}, [{"pack": None, "path": CUSTOM_STANDARDS_CATALOG,
+                     "reason": "自定义标准包 catalog 必须包含 schema_version: 1 和 packs 对象"}]
+    builtin_ids = set(load_standard_catalog().get("packs", {}))
+    packs = {}
+    issues = []
+    for pack_id, meta in value["packs"].items():
+        if not isinstance(pack_id, str) or not _PACK_ID_RE.fullmatch(pack_id):
+            issues.append({"pack": str(pack_id), "path": CUSTOM_STANDARDS_CATALOG,
+                           "reason": "自定义标准包 id 不合法"})
+            continue
+        if pack_id in builtin_ids:
+            issues.append({"pack": pack_id, "path": CUSTOM_STANDARDS_CATALOG,
+                           "reason": "自定义标准包不能占用内置标准包 id"})
+            continue
+        if not isinstance(meta, dict):
+            issues.append({"pack": pack_id, "path": CUSTOM_STANDARDS_CATALOG,
+                           "reason": "标准包定义必须是对象"})
+            continue
+        packs[pack_id] = meta
+    return packs, issues
+
+
+def standard_pack_ids(root: Path | None = None) -> list[str]:
+    ids = set(load_standard_catalog().get("packs", {}))
+    if root is not None:
+        custom, _issues = _load_custom_standard_packs(Path(root))
+        ids.update(custom)
+    return sorted(ids)
 
 
 def builtin_standard_files() -> dict[str, str]:
@@ -66,7 +107,7 @@ def _safe_relative(value) -> str | None:
 
 
 def _doc_entries(root: Path, context_map: dict, base_relative: str, profile: dict,
-                 names: tuple[str, ...]) -> tuple[list[dict], list[dict]]:
+                 names: tuple[str, ...], pack_id: str) -> tuple[list[dict], list[dict]]:
     must, optional = [], []
     for name, target in zip(names, (must, optional)):
         values = profile.get(name) if isinstance(profile, dict) else None
@@ -82,6 +123,7 @@ def _doc_entries(root: Path, context_map: dict, base_relative: str, profile: dic
             data = read_bytes(root, path)
             meta = _doc_meta(context_map, relative)
             target.append({
+                "pack": pack_id,
                 "path": path,
                 "title": meta["title"],
                 "when": meta["when"],
@@ -105,20 +147,32 @@ def standard_context(root: Path, pack_ids: list[str], workflow_id: str,
 
     root = Path(root)
     try:
-        catalog = load_standard_catalog()
+        builtin = load_standard_catalog()["packs"]
     except HarnessError as exc:
         result["missing"].append({"pack": None, "path": CATALOG_PATH.name,
                                   "reason": str(exc)})
-        return result
+        builtin = {}
+    custom, custom_issues = _load_custom_standard_packs(root)
+    result["missing"].extend(custom_issues)
 
     seen: dict[str, dict] = {}
     for pack_id in pack_ids:
-        meta = catalog["packs"].get(pack_id)
-        if not isinstance(meta, dict):
+        if pack_id in builtin:
+            meta = builtin[pack_id]
+            base_relative = f"{STANDARDS_DIR}/{pack_id}"
+            origin = "builtin"
+        elif pack_id in custom:
+            meta = custom[pack_id]
+            base_relative = f"{CUSTOM_STANDARDS_DIR}/{pack_id}"
+            origin = "custom"
+        else:
             result["missing"].append({"pack": pack_id, "path": CATALOG_PATH.name,
                                       "reason": "未注册的标准包"})
             continue
-        base_relative = f"{STANDARDS_DIR}/{pack_id}"
+        if not isinstance(meta, dict):
+            result["missing"].append({"pack": pack_id, "path": CUSTOM_STANDARDS_CATALOG,
+                                      "reason": "标准包定义必须是对象"})
+            continue
         pack_entry = None
         entry_rel = _safe_relative(meta.get("entry"))
         if entry_rel:
@@ -132,6 +186,7 @@ def standard_context(root: Path, pack_ids: list[str], workflow_id: str,
         result["packs"].append({
             "id": pack_id,
             "title": str(meta.get("title") or pack_id),
+            "origin": origin,
             "entry": pack_entry,
             "scope_note": str(meta.get("scope_note") or ""),
         })
@@ -143,7 +198,8 @@ def standard_context(root: Path, pack_ids: list[str], workflow_id: str,
             if not isinstance(profiles, dict):
                 continue
             must, optional = _doc_entries(root, meta, base_relative,
-                                           profiles.get(key) or {}, ("must_read", "optional"))
+                                           profiles.get(key) or {}, ("must_read", "optional"),
+                                           pack_id)
             for item in must:
                 current = seen.setdefault(item["path"], dict(item, required=True))
                 current["required"] = True
@@ -153,4 +209,8 @@ def standard_context(root: Path, pack_ids: list[str], workflow_id: str,
 
     for path, item in seen.items():
         (result["must_read"] if item.pop("required") else result["optional_read"]).append(item)
+    for item in result["must_read"] + result["optional_read"]:
+        if not item["exists"]:
+            result["missing"].append({"pack": item["pack"], "path": item["path"],
+                                      "reason": "标准文档不存在"})
     return result
