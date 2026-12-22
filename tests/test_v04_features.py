@@ -48,8 +48,6 @@ class V04FeatureTest(unittest.TestCase):
         self.assertTrue(result["changed"])
         for name in (
             ".harness/profile.json",
-            ".harness/analysis/overview.md",
-            ".harness/analysis/index.json",
             ".harness/roles/index.json",
             ".harness/workflows/index.json",
             ".harness/tasks/index.json",
@@ -68,6 +66,7 @@ class V04FeatureTest(unittest.TestCase):
             ".harness/memory",
             ".harness/standards/index.json",
             ".harness/prompts/shared",
+            ".harness/analysis",
             ".harness/standards/enterprise-harness/context-map.json",
             ".harness/standards/enterprise-harness/hooks",
             ".harness/standards/enterprise-harness/gates",
@@ -94,21 +93,20 @@ class V04FeatureTest(unittest.TestCase):
 
         roles = read_json(self.root, ".harness/roles/index.json")
         self.assertEqual(roles["roles"]["frontend"]["prompt"], ".harness/roles/frontend.md")
-        self.assertIn("architecture", roles["roles"]["frontend"]["context_topics"])
+        self.assertNotIn("context_topics", roles["roles"]["frontend"])
         workflows = read_json(self.root, ".harness/workflows/index.json")
         self.assertEqual(set(workflows["workflows"]), set(WORKFLOWS))
         self.assertTrue(all("allowed" in w["subagent_policy"] for w in workflows["workflows"].values()))
 
         report = doctor(self.root)
-        self.assertIn("analysis", report)
+        self.assertIn("profile", report)
         self.assertNotIn("skills", report)
         self.assertNotIn("mcp_config_present", report)
 
-    def test_analyze_refresh_preserves_notes_and_updates_analysis(self):
+    def test_analyze_refresh_updates_profile_and_preserves_project_manual(self):
         write_package(self.root, {"build": "vite build"})
         install(self.root, ["opencode"])
-        notes = self.root / ".harness/analysis/notes.md"
-        notes.write_text("团队确认：这里只写人工确认信息", encoding="utf-8")
+        self.assertFalse((self.root / ".harness/analysis").exists())
         before = read_json(self.root, ".harness/profile.json")
         self.assertIn("missing-test", {g["kind"] for g in before["gaps"]})
 
@@ -117,7 +115,7 @@ class V04FeatureTest(unittest.TestCase):
         self.assertTrue(result["changed"])
         after = read_json(self.root, ".harness/profile.json")
         self.assertNotIn("missing-test", {g["kind"] for g in after["gaps"]})
-        self.assertEqual(notes.read_text(encoding="utf-8"), "团队确认：这里只写人工确认信息")
+        self.assertFalse((self.root / ".harness/analysis").exists())
 
         # project.md: generated summary refreshes while the manual appendix survives.
         project_path = self.root / ".harness/project.md"

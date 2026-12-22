@@ -7,7 +7,7 @@
 
 - [ ] **Context Pack 剩余预算**
   - 已去除共享规则重复：通用规则只在 `.harness/CONTRACT.md`，删除 `.harness/prompts/shared/*.md`，role / workflow 只保留差异。
-  - 去重后 demo complex + architect 的 `must_read` 仍为 26 项、约 8.85 万字符；bugfix + architect 为 17 项、约 4.9 万字符。
+  - 删除 analysis 文档后，demo complex + architect 的 `must_read` 为 19 项、约 8.34 万字符；bugfix + architect 为 14 项、约 4.8 万字符。
   - 待设计：读取预算提示，以及 `optional_read` 的优先级和“为什么可能读”的说明。
 - [ ] **role 没有进入主执行流程**
   - 内置 workflow 的 `roles` 只是建议名单；所有 builtin `steps` 都没有 `roles`（字符串步骤），没有把步骤指派给角色。
@@ -17,8 +17,8 @@
   - `task_context` 实时读取 workflow、custom 定义和 standards catalog；这些定义不在 `evidence_fingerprint` 中。
   - 待设计：把任务采用的定义快照纳入指纹，或在定义变化时让旧 check 失效。
 - [ ] **统一只读检索**
-  - 现在只有 workflow/role 路由，没有 analysis / standards 的 keyword 查询；未被 policy 选中的文档不容易发现。
-  - 待设计：只读 search 命令（analysis + 内置/自定义 standards），不引入向量库。
+  - 现在只有 workflow/role 路由，没有 standards 的 keyword 查询；未被 policy 选中的规范文档不容易发现。
+  - 待设计：只读 search 命令（内置/自定义 standards），不引入向量库。
 - [ ] **custom 标准 catalog 深层校验**
   - 当前只校验顶层 schema、pack id、内置 id 冲突；documents / workflows / roles / quick_must_read 的类型和引用还未逐项验证。
   - 待设计：在 `load_catalog` / `doctor` 中报出结构化 issue，不留静默跳过。
@@ -59,11 +59,11 @@
 ## P2 — 后续能力
 
 - [ ] 标准包 hooks/gates 自动接入：当前只安装规范正文、索引与 context-map；原始覆盖率脚本仍是参考，不自动注册。
-- [ ] repo-wiki / 扩展执行模型：尚未实现；v1.0.1 已移除默认的 `wiki/` / `extensions/` 空占位。未来实现时，项目页面优先考虑放 `analysis/pages/`，不新增顶层知识目录。
+- [ ] repo-wiki / 扩展执行模型：尚未实现；v1.0.1 已移除默认的 `wiki/` / `extensions/` 空占位。未来实现时再设计独立的知识页面位置，不新增顶层知识目录。
 - [ ] `check.started` / `run.started` 事件；run 对比与失败原因聚合。
 - [ ] `task next` 的调度更强（按 `check_is_current`/owner/任务依赖）；目前是简单依赖+优先级启发式。
 - [ ] 日志/报告中的 `worker` 工具调用与 token 使用——当前不记录，且需要隐私与成本权衡。
-- [ ] `analysis` 输入 digest 不含 `AGENTS.md` / `CLAUDE.md`（有意排除以避免安装时 stale）；
+- [ ] `profile.json` 的输入 digest 不含 `AGENTS.md` / `CLAUDE.md`（有意排除以避免安装时 stale）；
   项目规则改动后需人工 `analyze --refresh` 才反映。
 - [ ] 文档中的历史版本发布 URL 仍可能是旧 tag；发布流程需要更新。
 - [ ] Windows/跨平台路径与日志归档测试覆盖（当前核心测试在 macOS arm64 Python 3.11 跑）。
@@ -88,6 +88,7 @@
 - v0.11 文件归属层（manifest tier）、`.harness/custom/` 自定义角色/工作流、step `uses` 引用、合并索引、自定义定义校验与 doctor definitions。
 - v1.0.1 标准包 / 自定义标准包 / context 覆盖、quick 轻量化、移除 memory / wiki / extensions。
 - v1.0.1 上下文去重：CONTRACT 作为唯一共享规则来源，删除 shared prompts，role / workflow 仅保留自身差异。
+- v1.0.1 删除 `analysis/` 主题文档和 `analysis_topics` / `context_topics` 路由；`analyze` 只保留 `profile.json` 与 `project.md`。
 
 ## 关联文档
 

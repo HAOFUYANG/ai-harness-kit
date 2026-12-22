@@ -175,7 +175,7 @@ def task_context(root, task_id, role=None):
     """Return a compact, deterministic context index for one task and role.
 
     The result is navigation, not evidence: it points at the task files,
-    workflow context policy, relevant analysis topics and current obstacle.
+    workflow/role/standard references and the current obstacle.
     Full text stays in the source files so an agent can expand only when
     needed.  Nothing is written by this function.
     """
@@ -206,8 +206,6 @@ def task_context(root, task_id, role=None):
     ]
     if role_record:
         must_read.append(role_record.get("prompt"))
-    analysis = [f".harness/analysis/{topic}.md" for topic in policy.get("analysis_topics", [])]
-    must_read.extend(analysis)
     from .standards import standard_context
     standards = standard_context(root, list(policy.get("standard_packs") or []),
                                  task["workflow"]["id"], role)
@@ -216,18 +214,12 @@ def task_context(root, task_id, role=None):
             must_read.append(item["path"])
     optional_read = [".harness/profile.json",
                      ".harness/roles/index.json", ".harness/workflows/index.json"]
-    for candidate in (".harness/analysis/index.json", ".harness/analysis/notes.md",
-                      ".harness/README.md", ".harness/config.json",
+    for candidate in (".harness/README.md", ".harness/config.json",
                       ".harness/custom/README.md", ".harness/prompts/README.md",
                       ".harness/logs/README.md", ".harness/update/README.md",
                       ".harness/adapters/trae.md"):
         if read_bytes(root, candidate) is not None:
             optional_read.append(candidate)
-    if role_record:
-        for topic in role_record.get("context_topics") or []:
-            candidate = f".harness/analysis/{topic}.md"
-            if candidate not in must_read and read_bytes(root, candidate) is not None:
-                optional_read.append(candidate)
     for candidate in (f"{base}/progress.json", f"{base}/delivery.md"):
         if read_bytes(root, candidate) is not None:
             optional_read.append(candidate)
@@ -282,9 +274,7 @@ def task_context(root, task_id, role=None):
                      "strategy": policy.get("strategy"),
                      "search_scope": policy.get("search_scope")},
         "context_policy": policy,
-        "role": {"id": role,
-                 "context_topics": list(role_record.get("context_topics") or [])}
-        if role_record else None,
+        "role": {"id": role} if role_record else None,
         "must_read": files,
         "optional_read": list(dict.fromkeys(optional_read)),
         "standards": standards,

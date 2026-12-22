@@ -1,4 +1,4 @@
-"""Read-only, evidence-first project analysis for the harness scaffold.
+"""Read-only, evidence-first project scanning for the harness scaffold.
 
 The analyzer intentionally has no third-party dependencies and never runs
 project commands.  It is an accelerator for project-specific context, not a
@@ -15,11 +15,8 @@ from typing import Any
 
 
 from . import __version__
-from .content import ANALYSIS_TOPICS, ROLE_TOPICS
 from .storage import apply, encoded, read_bytes
 
-ANALYSIS_VERSION = 1
-ANALYSIS_DIR = ".harness/analysis"
 PROFILE = ".harness/profile.json"
 OLD_PROJECT_PLACEHOLDER = (
     "# 项目上下文（项目维护，升级保留）\n\n"
@@ -51,17 +48,6 @@ _EXT_LANG = {
     ".css": "CSS", ".scss": "CSS", ".less": "CSS", ".html": "HTML",
     ".json": "JSON", ".yaml": "YAML", ".yml": "YAML",
 }
-_ROLE_BY_DIR = {
-    "api": "backend", "server": "backend", "store": "backend", "stores": "frontend",
-    "router": "frontend", "routes": "frontend", "views": "frontend",
-    "pages": "frontend", "components": "frontend", "composables": "frontend",
-    "layouts": "frontend", "styles": "frontend", "assets": "frontend",
-    "utils": "frontend", "types": "frontend", "hooks": "frontend",
-    "models": "backend", "services": "backend", "tests": "qa", "test": "qa",
-    "mock": "frontend", "mocks": "qa", "docs": "architect",
-    "deploy": "devops", ".github": "devops", "scripts": "devops",
-}
-
 _GATE_CANDIDATES = {
     "typecheck": ("type-check", "typecheck", "check:types", "types"),
     "lint": ("lint:check", "lint"),
@@ -240,27 +226,6 @@ def _languages(root: Path) -> list[str]:
     return [lang for lang, _ in sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:8]]
 
 
-def _modules(root: Path) -> list[dict[str, str]]:
-    modules: list[dict[str, str]] = []
-    for base in ("src", "apps", "packages"):
-        root_dir = root / base
-        if not root_dir.is_dir() or root_dir.is_symlink():
-            continue
-        try:
-            children = sorted(p for p in root_dir.iterdir() if p.is_dir() and not p.is_symlink() and not p.name.startswith("."))
-        except OSError:
-            continue
-        for child in children[:80]:
-            rel = child.relative_to(root).as_posix()
-            role = _ROLE_BY_DIR.get(child.name, "module")
-            modules.append({"path": rel, "role": role})
-    if not modules:
-        for name in ("docs", "tests", "test", "scripts"):
-            if (root / name).is_dir():
-                modules.append({"path": name, "role": _ROLE_BY_DIR.get(name, "module")})
-    return modules
-
-
 def _file_names(root: Path, candidates: tuple[str, ...]) -> list[str]:
     return [name for name in candidates if (root / name).is_file()]
 
@@ -308,7 +273,7 @@ def _input_digest(root: Path) -> str:
 
 
 def current_input_digest(root: Path) -> str:
-    """Public helper for doctor: does the stored analysis still match inputs?"""
+    """Public helper for doctor: does the stored profile still match inputs?"""
     return _input_digest(Path(root))
 
 
@@ -333,7 +298,7 @@ def _facts(profile: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def build_analysis(root: Path) -> dict[str, Any]:
-    """Return profile + human documents + generated project.md, without writing."""
+    """Return the profile and generated project.md without writing."""
     root = Path(root)
     pkg = _load_json(root, "package.json")
     node = _detect_node(root, pkg)
@@ -348,11 +313,6 @@ def build_analysis(root: Path) -> dict[str, Any]:
         commands.update(node["commands"])
         gates = node["gates"]
         excluded_scripts = node["excluded_scripts"]
-    if not stacks:
-        # still show an honest unknown stack in the docs
-        stacks = []
-    pm = node["package_manager"] if node else None
-    modules = _modules(root)
 
     gaps: list[dict[str, Any]] = []
     if not gates:
@@ -378,49 +338,14 @@ def build_analysis(root: Path) -> dict[str, Any]:
     for index, risk in enumerate(risks, 1):
         risk["id"] = f"R-{index:03d}"
 
-    unknowns: list[dict[str, Any]] = [
-        {"id": "U-001", "question": "真实模块依赖方向尚未静态分析；architecture.md 只映射目录。",
-         "source": "architecture"},
-    ]
-    if modules:
-        unknowns.append({"id": "U-002", "question": "各目录的长期所有权（CODEOWNERS 等）未提供。",
-                         "source": "ownership"})
-
-    # File/config conventions are evidence, not guesses.
     config_names = ("tsconfig.json", "eslint.config.ts", "eslint.config.js", "eslint.config.mjs",
                     ".prettierrc", ".prettierrc.json", ".prettierrc.yaml", ".prettierrc.yml",
                     ".editorconfig", "stylelint.config.cjs", "stylelint.config.js", "vite.config.ts",
                     "vite.config.js", "uno.config.ts", "tailwind.config.ts", ".husky")
     configs = _file_names(root, config_names) + (["husky"] if (root / ".husky").is_dir() else [])
-    # `<script setup lang="ts">` prevalence (inferred, not a requirement).
-    setup_ts = 0
-    vue_files = 0
-    src = root / "src"
-    if src.is_dir():
-        for parent, dirs, files in os.walk(src, followlinks=False):
-            dirs[:] = sorted(d for d in dirs if d not in _IGNORED_DIRS and not (Path(parent) / d).is_symlink())
-            for name in files:
-                if name.endswith(".vue"):
-                    vue_files += 1
-                    text = _read_text(root, Path(parent, name).relative_to(root).as_posix(), 80_000)
-                    if re.search(r"<script\s+setup\s+lang=[\"']ts[\"']", text):
-                        setup_ts += 1
-
-    # documents index is built before profile so both agree.
-    docs: list[dict[str, Any]] = []
-    try:
-        from .definitions import load_catalog
-        role_topics = {rid: value.get("context_topics", [])
-                       for rid, value in load_catalog(root)["roles"].items()}
-    except (OSError, ValueError, TypeError):
-        role_topics = dict(ROLE_TOPICS)
-    for topic in ANALYSIS_TOPICS:
-        load_for = sorted(role for role, topics in role_topics.items() if topic in topics)
-        docs.append({"topic": topic, "path": f"{ANALYSIS_DIR}/{topic}.md", "load_for": load_for})
 
     profile: dict[str, Any] = {
         "schema_version": 1,
-        "analysis_version": ANALYSIS_VERSION,
         "generated": {"by": "ai-harness/analyze", "kit_version": __version__},
         "input_digest": _input_digest(root),
         "project": {
@@ -433,114 +358,26 @@ def build_analysis(root: Path) -> dict[str, Any]:
         "runtime": runtime,
         "stacks": stacks,
         "languages": _languages(root),
-        "modules": modules,
         "commands": commands,
         "gates": gates,
         "gaps": gaps,
         "risks": risks,
-        "unknowns": unknowns,
         "detected_configs": configs,
         "facts": [],
-        "documents": docs,
     }
     profile["facts"] = _facts(profile)
 
-    def header(topic: str) -> str:
-        return (f"# {topic}\n\n"
-                "> 由 `.harness/analyze` 生成。机器事实以 `profile.json` 为准；"
-                "本文件是便于阅读的摘要。没有证据的地方不要当成事实。\n\n")
-
+    # Human-readable one-page entry.  It deliberately has no generated topic tree.
     project = profile["project"]
-    runtime_line = ", ".join(f"{k}={v}" for k, v in runtime.items() if v) or "（未发现）"
-    stack_lines = "\n".join(
-        f"- {s['name']} `{s.get('declared') or '未声明版本'}` — {s.get('source')}" for s in stacks
-    ) or "- （未识别到已知技术栈）"
-    gate_lines = "\n".join(
-        f"- `{g['name']}`: `{' '.join(g['argv'])}` — {g['argv'] and g.get('source','')} "
-        f"（{g.get('status','candidate')}）" for g in gates
-    ) or "- 无可用候选 gate"
-    gap_lines = "\n".join(f"- [{g['id']}] {g['detail']}" for g in gaps) or "- 暂无"
-    risk_lines = "\n".join(f"- [{r['id']}] {r['detail']}" for r in risks) or "- 暂无"
-    unknown_lines = "\n".join(f"- [{u['id']}] {u['question']}" for u in unknowns) or "- 暂无"
-    module_lines = "\n".join(f"- `{m['path']}` — {m['role']}" for m in modules) or "- （未发现可识别的模块目录）"
-
-    docs_text: dict[str, str] = {}
-    docs_text["overview.md"] = header("Overview") + (
-        f"- **项目**：{project['name']} {project.get('version') or ''}\n"
-        f"- **类型**：{', '.join(project.get('kind') or [])}\n"
-        f"- **技术栈**：{', '.join(s['name'] for s in stacks) or '未识别'}\n"
-        f"- **语言**：{', '.join(profile['languages']) or '未识别'}\n"
-        f"- **运行时**：{runtime_line}\n"
-        f"- **License**：{project.get('license') or '未识别'}\n"
-        f"- **Git**：{'有' if project['git'] else '无（无法用 git 证据）'}\n\n"
-        "## 主要技术栈\n\n" + stack_lines + "\n\n"
-        "## 模块（仅目录映射）\n\n" + module_lines + "\n\n"
-        "## 如何继续\n\n"
-        "1. 先读 `project.md` 和 `profile.json`。\n"
-        "2. 根据 `analysis/index.json` 只读当前角色相关的 topic。\n"
-        "3. 任何未验证的命令都是 candidate；不要把它说成已经通过。\n"
-    )
-    docs_text["architecture.md"] = header("Architecture") + (
-        "## 目录 / 模块映射\n\n" + module_lines + "\n\n"
-        "> 这是目录推断，不包含静态依赖图。真实调用关系需读代码。\n\n"
-        "## 入口与构建线索\n\n"
-        + "\n".join(f"- `{name}`" for name in (["package.json"] if pkg else []))
-        + "\n\n## 未知\n\n" + unknown_lines + "\n"
-    )
-    conv_lines = "\n".join(f"- `{c}`" for c in configs) or "- 未发现常见配置文件"
-    setup_line = (f"- 在 {vue_files} 个 `.vue` 文件中，{setup_ts} 个使用 `<script setup lang=\"ts\">`（inferred，不是硬性规定）\n"
-                  if vue_files else "")
-    docs_text["conventions.md"] = header("Conventions") + (
-        "## 已发现的配置文件\n\n" + conv_lines + "\n\n"
-        "## 可推断的代码约定\n\n" + setup_line +
-        "- 不要从文件存在推断规则内容；实际 lint/format/type 规则以配置文件为准。\n"
-        "- 请把确认过的项目规范写进 `.harness/analysis/notes.md` 或 `project.md` 人工区。\n"
-    )
-    docs_text["quality.md"] = header("Quality") + (
-        "## 常用命令（来自配置）\n\n"
-        + ("\n".join(f"- `{k}`: `{' '.join(v)}`" for k, v in commands.items()
-                     if isinstance(v, list) and v and k != "scripts") or "- 无")
-        + "\n\n## 候选 Gates\n\n" + gate_lines + "\n\n"
-        "> 状态 `candidate` 表示来自配置解析，尚未实际运行验证。check 会运行真正的 gate 并留下证据。\n\n"
-        "## 缺口\n\n" + gap_lines + "\n\n"
-        "## 风险\n\n" + risk_lines + "\n"
-    )
-    role_paths: dict[str, list[str]] = {}
-    for item in modules:
-        role = item["role"]
-        role_paths.setdefault(role, []).append(item["path"])
-    ownership_lines = "\n".join(
-        f"- **{role}**：{', '.join('`'+p+'`' for p in paths)}（目录推断，约定不是权限隔离）"
-        for role, paths in sorted(role_paths.items()) if role in {"frontend", "backend", "qa", "architect", "devops"}
-    ) or "- 无明确模块所有权；按任务 brief 的 scope 分配。"
-    docs_text["ownership.md"] = header("Ownership") + (
-        "以下仅依据目录名做的**角色 suggestions**，不代表已获授权：\n\n" + ownership_lines + "\n\n"
-        "- `reviewer`：默认只读全仓，不代表可以改文件。\n"
-        "- 真实允许操作的 scope 由当前任务 brief / 人工确认决定。\n"
-    )
-    docs_text["risks.md"] = header("Risks") + (
-        "## Gaps\n\n" + gap_lines + "\n\n## Risks\n\n" + risk_lines +
-        "\n\n## Unknowns\n\n" + unknown_lines + "\n"
-    )
-    docs_text["glossary.md"] = header("Glossary") + (
-        "（待项目负责人补充术语；自动分析不应编造业务含义。）\n\n"
-        "| 术语 | 含义 | 来源 |\n|---|---|---|\n"
-    )
-
-    index = {
-        "schema_version": 1,
-        "input_digest": profile["input_digest"],
-        "documents": docs,
-    }
-
-    # Machine-readable project entry.  It deliberately stays readable by humans.
     tech = " · ".join(f"{s['name']} {s.get('declared') or ''}".strip() for s in stacks[:12]) or "（未识别）"
+    runtime_line = ", ".join(f"{k}={v}" for k, v in runtime.items() if v) or "（未发现）"
     gates_show = "\n".join(
         f"- `{g['name']}`: `{' '.join(g['argv'])}`（candidate）" for g in gates
     ) or "- 未配置候选 gate"
+    gap_lines = "\n".join(f"- [{g['id']}] {g['detail']}" for g in gaps) or "- 暂无"
     project_md = f"""# 项目上下文（ai-harness-kit 自动摘要）
 
-> 本文件是可人工维护的一页入口；详细事实在 `profile.json` 与 `analysis/`。
+> 本文件是可人工维护的一页入口；机器事实在 `profile.json`。
 > 自动快照 `input_digest`：`{profile['input_digest']}`。
 > 命令是否通过仍须看 `check/runs` 的真实证据，不要只看本页。
 
@@ -562,7 +399,7 @@ def build_analysis(root: Path) -> dict[str, Any]:
 
 ## 阅读顺序
 
-`.harness/CONTRACT.md` → 本文件 → `profile.json` → `analysis/index.json` → 当前任务文件。
+`.harness/CONTRACT.md` → 本文件 → `profile.json` → 当前任务文件。
 
 ## 人工补充区（自动分析不覆盖）
 
@@ -570,12 +407,7 @@ def build_analysis(root: Path) -> dict[str, Any]:
 - 目录所有权：
 - 其它：
 """
-    files = {f"{ANALYSIS_DIR}/{name}": text.encode() for name, text in docs_text.items()}
-    files[f"{ANALYSIS_DIR}/index.json"] = encoded(index)
-    files[f"{ANALYSIS_DIR}/notes.md"] = ("# 人工备注\n\n"
-                                         "（这里写项目特有、经确认的补充；自动分析不会覆盖本文件。）\n").encode()
-    return {"profile": profile, "files": files, "project_md": project_md,
-            "index": index}
+    return {"profile": profile, "project_md": project_md}
 
 
 PROJECT_MD_START = "# 项目上下文（ai-harness-kit 自动摘要）"
@@ -601,22 +433,15 @@ def merge_project_md(current_text: str | None, generated: str) -> str | None:
 
 
 def analyze_files(root: Path, *, refresh: bool = True) -> dict[str, bytes]:
-    """Return desired generated files, deciding what may be replaced.
+    """Return the two generated facts files: profile.json and project.md.
 
-    ``analysis/*.md`` except ``notes.md`` and ``profile.json`` are regenerable.
-    ``project.md`` is refreshed only when it is missing, still the old 0.3.x
-    template, or structurally an auto-generated page (its human appendix below
-    PROJECT_MANUAL_HEADING is preserved).
+    ``profile.json`` is regenerable machine data.  ``project.md`` is refreshed
+    only when missing, still the old 0.3.x template, or structurally an
+    auto-generated page (its human appendix below PROJECT_MANUAL_HEADING is
+    preserved).  No analysis topic documents are generated.
     """
     data = build_analysis(root)
-    desired: dict[str, bytes] = {}
-    for name, payload in data["files"].items():
-        if name.endswith("/notes.md") and read_bytes(root, name) is not None:
-            continue
-        if not refresh and read_bytes(root, name) is not None:
-            continue
-        desired[name] = payload
-    desired[PROFILE] = encoded(data["profile"])
+    desired: dict[str, bytes] = {PROFILE: encoded(data["profile"])}
     current_project = read_bytes(root, ".harness/project.md")
     merged_project = merge_project_md(
         None if current_project is None else current_project.decode("utf-8", errors="replace"),

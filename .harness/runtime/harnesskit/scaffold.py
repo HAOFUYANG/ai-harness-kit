@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from .content import (
     HARNESS_README, LOGS_README,
-    PROMPTS_README, PROMPT_TEMPLATES, ROLE_TOPICS,
+    PROMPTS_README, PROMPT_TEMPLATES,
 )
 from .definitions import default_roles, default_workflows, load_catalog
 from .storage import encoded
@@ -58,7 +58,6 @@ CUSTOM_README = """# custom/ — 用户自定义定义
 {
   "title": "安全审查",
   "description": "从权限、机密性和攻击面审查变更。",
-  "context_topics": ["overview", "conventions", "quality", "risks"],
   "instructions": "先读 brief 与相关 diff，再逐条列出安全发现。"
 }
 ```
@@ -90,7 +89,6 @@ def _public_role(role):
         "title": role["title"], "description": role["description"],
         "prompt": role["prompt"], "mode": role.get("mode", "subagent"),
         "workflows": list(role.get("workflows") or []),
-        "context_topics": list(role.get("context_topics") or []),
         "origin": role.get("origin", "builtin"), "uses": list(role.get("uses") or []),
     }
     if role.get("overrides"):

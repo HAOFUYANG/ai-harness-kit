@@ -4,6 +4,7 @@
 当前发布 **v1.0.1**（2026-12-20），92 个测试通过；下方 v1.1.0 / v1.2.0 是开发阶段编号，内容已并入 1.0.1。
 
 上下文去重（2026-12-22）：共享规则统一到 `.harness/CONTRACT.md`，删除 `.harness/prompts/shared/*.md`，role / workflow prompt 仅保留差异；quick 必读继续收紧，complex 仍保留重流程。
+删除 analysis 主题文档（2026-12-22）：保留 `profile.json` / `project.md`，移除 `.harness/analysis/`、workflow `analysis_topics` 与 role `context_topics`；doctor 的 `analysis` 字段改为 `profile`。
 
 ## 时间线总览
 

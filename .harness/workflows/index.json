@@ -40,9 +40,6 @@
       "context_policy": {
         "strategy": "minimal-just-in-time",
         "search_scope": "targeted",
-        "analysis_topics": [
-          "overview"
-        ],
         "required_reads": [
           "验收标准原文",
           "目标文件与直接调用方",
@@ -130,15 +127,6 @@
       "context_policy": {
         "strategy": "survey-then-decide",
         "search_scope": "broad-then-targeted",
-        "analysis_topics": [
-          "overview",
-          "architecture",
-          "conventions",
-          "ownership",
-          "risks",
-          "quality",
-          "glossary"
-        ],
         "required_reads": [
           "需求边界与验收原文",
           "架构与接口/数据契约",
@@ -213,11 +201,6 @@
       "context_policy": {
         "strategy": "evidence-first",
         "search_scope": "failure-chain",
-        "analysis_topics": [
-          "overview",
-          "quality",
-          "risks"
-        ],
         "required_reads": [
           "环境、输入、预期与实际结果",
           "最小复现步骤",
@@ -299,10 +282,6 @@
       "context_policy": {
         "strategy": "sources-first",
         "search_scope": "source-led",
-        "analysis_topics": [
-          "overview",
-          "glossary"
-        ],
         "required_reads": [
           "决策问题与比较维度",
           "一手来源与日期",

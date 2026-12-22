@@ -21,7 +21,6 @@ WORKFLOWS = {
         "required_artifacts": ["brief.md", "context.md", "delivery.md"],
         "context_policy": {
             "strategy": "minimal-just-in-time", "search_scope": "targeted",
-            "analysis_topics": ["overview"],
             "required_reads": ["验收标准原文", "目标文件与直接调用方", "最近的相关测试", "目标文件附近的局部约定"],
             "deferred_reads": ["全量项目分析", "整份标准包", "历史 run 日志"],
             "required_evidence": [],
@@ -35,7 +34,6 @@ WORKFLOWS = {
         "deliverables": ["架构决策与执行计划", "子任务交接与实现", "回归和审查证据", "迁移及回滚说明"],
         "context_policy": {
             "strategy": "survey-then-decide", "search_scope": "broad-then-targeted",
-            "analysis_topics": ["overview", "architecture", "conventions", "ownership", "risks", "quality", "glossary"],
             "required_reads": ["需求边界与验收原文", "架构与接口/数据契约", "依赖与文件所有权", "风险、迁移与回滚", "相关标准条目与项目既有约定"],
             "deferred_reads": ["原始任务日志（按需定位）"],
             "required_evidence": ["requirements", "architecture", "risks"],
@@ -49,7 +47,6 @@ WORKFLOWS = {
         "deliverables": ["复现与根因", "修复与回归测试", "验证记录与影响范围"],
         "context_policy": {
             "strategy": "evidence-first", "search_scope": "failure-chain",
-            "analysis_topics": ["overview", "quality", "risks"],
             "required_reads": ["环境、输入、预期与实际结果", "最小复现步骤", "失败日志的关键错误", "相关调用链与最近改动", "根因及验证证据", "回归测试与相邻路径"],
             "deferred_reads": ["全仓架构调查", "无关模块", "全部历史日志"],
             "required_evidence": ["reproduction", "root_cause", "regression"],
@@ -63,7 +60,6 @@ WORKFLOWS = {
         "deliverables": ["来源清单与证据", "对比矩阵", "建议与待验证假设"],
         "context_policy": {
             "strategy": "sources-first", "search_scope": "source-led",
-            "analysis_topics": ["overview", "glossary"],
             "required_reads": ["决策问题与比较维度", "一手来源与日期", "事实、推断与未知"],
             "deferred_reads": ["无关资料全文"],
             "required_evidence": ["sources", "comparison"],
@@ -83,9 +79,8 @@ CONTRACT = """# 工程协作契约
 通用规范来自 `.harness/standards/`，具体要读哪些由 `task context` 的 `standards.must_read` 给出；
 只读取当前 workflow / role 选中的文档，引用时注明文档路径和规则 ID。技术栈不匹配时只借鉴检查方法。
 
-`roles/index.json` 的 `context_topics` 只是角色的可选主题，不是要求一次全读；
-`workflows/index.json` 的 `roles` / `required_artifacts` / `context_policy` 是工作流元数据。
-不要用 `analysis/notes.md` 或 `project.md` 的人工区替代 `check` 的真实检查证据。
+`roles/index.json` 与 `workflows/index.json` 是合并后的结构元数据，不替代原文；
+不要用 `project.md` 的人工区替代 `check` 的真实检查证据。
 
 ## 执行与上下文
 - 快速任务直接实施并验证；复杂任务先维护 plan.md，逐阶段更新 context.md。
@@ -257,7 +252,7 @@ def update_command_text(tool):
 {request}
 
 这是更新 Harness 自身能力的入口，不是业务功能任务，不要用 `task new` 创建任务。
-不要手删、重置或改写 `.harness/tasks`、`.harness/analysis/notes.md`、
+不要手删、重置或改写 `.harness/tasks`、
 `.harness/logs/events.jsonl` 或 `.harness/project.md` 的人工补充区。
 
 1. 在项目根目录读取 `.harness/manifest.json` 与 `.harness/update.json`。确认项目已经初始化。
@@ -276,7 +271,7 @@ def update_command_text(tool):
 5. 更新完成后运行 `python3 .harness/run.py status` 与 `doctor`；提醒用户重新打开会话，
    让新的命令/角色生效。不要声称未实际执行的验证。
 
-受保护数据包括任务状态/验收/交接、analysis/notes.md、logs/events.jsonl
+受保护数据包括任务状态/验收/交接、logs/events.jsonl
 与 project.md 的人工补充区；`runs/` 日志可被安全脱敏/轮转，自动派生文件可刷新。
 """
 
@@ -300,7 +295,7 @@ def task_command_text(kind, tool):
 
 1. 读取 `.harness/CONTRACT.md` 和 `.harness/workflows/index.json` 中 `quick` 的 `prompt`
    （内置为 `.harness/workflows/quick.md`），按 quick 的上下文策略开始；
-   不预读全量 analysis、整份标准包或历史日志。
+   不预读整份标准包或历史日志。
 2. 概括最小目标和可观察的验收；信息足够就直接执行：
    `python3 .harness/run.py task new quick <标题> --accept <验收标准>`。
    从返回 JSON 读取实际任务 ID。
@@ -328,7 +323,7 @@ quick 默认不需要独立 review、必需 evidence 或计划文档；从 workf
 1. 定位当前项目根目录，读取 `.harness/CONTRACT.md` 与
    `.harness/workflows/index.json` 中 `{kind}` 的 `prompt`（尤其其 `context_policy`）；
    内置流程对应 `.harness/workflows/{kind}.md`，若被用户覆盖则按索引里的路径读取。
-   不要先全量加载 analysis 或历史日志；先按本工作流的上下文策略开始。
+   不要先全量加载历史日志；先按本工作流的上下文策略开始。
    如果没有安装 Harness，说明需先 init，不自行修改全局配置。
 2. 根据用户描述确定目标和可观察的验收；有足够信息就直接执行，缺少任务目标时询问目标。
    从项目根目录调用 `python3 .harness/run.py task new {kind} <标题> --accept <验收标准>`。
@@ -336,7 +331,7 @@ quick 默认不需要独立 review、必需 evidence 或计划文档；从 workf
    不指定 `--id` 时会生成 `YYYYMMDD-{kind}-<标题slug>-<4位随机码>` 的可读任务 ID；
    也可以显式使用 `--id <短名称>`。从返回 JSON 读取实际任务 ID。
    创建后运行 `python3 .harness/run.py task context <任务ID> --role <角色>`，按返回的
-   must_read / analysis_topics 读取，而不是一次读完所有分析。
+   must_read 读取，而不是一次读完所有标准。
    用户明确要求继续已有任务时先 task show 对应 ID，按该任务实际工作流续接，避免重复创建。
 3. 立即执行工作流，不能停在创建资料。角色按需读取；复杂任务维护计划与依赖，
    使用 task delegate 明确范围和交接。当前平台支持并获授权时调用原生子 Agent，

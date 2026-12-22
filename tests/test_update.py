@@ -85,8 +85,8 @@ class UpdateCommandTest(unittest.TestCase):
         (self.root / task_path("update-test", "progress.auto.json")).write_text("{}", encoding="utf-8")
         (self.root / ".harness/tasks/index.json").write_text("{}", encoding="utf-8")
         self.assertEqual(protected_snapshot(self.root), before)
-        notes = self.root / ".harness/analysis/notes.md"
-        notes.write_text(notes.read_text(encoding="utf-8") + "\nmanual fact\n", encoding="utf-8")
+        project_md = self.root / ".harness/project.md"
+        project_md.write_text(project_md.read_text(encoding="utf-8") + "\nmanual fact\n", encoding="utf-8")
         self.assertNotEqual(protected_snapshot(self.root), before)
 
     def test_protected_change_is_reported_and_source_is_not_saved(self):

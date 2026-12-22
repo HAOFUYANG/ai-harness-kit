@@ -104,7 +104,7 @@ def _prune_legacy_builtins(root, old, records, changes):
 def _prune_empty_builtin_dirs(root):
     for relative in (".opencode/skills", ".harness/skills", ".harness/mcp",
                      ".harness/extensions", ".harness/wiki", ".harness/memory",
-                     ".harness/prompts/shared"):
+                     ".harness/prompts/shared", ".harness/analysis"):
         folder = root / relative
         if not folder.is_dir():
             continue
@@ -307,15 +307,14 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     if conflicts and not replace_modified:
         raise HarnessError("本地修改/同名文件冲突（未写入）：\n" + "\n".join(conflicts) +
                            "\n人工合并后重试，或使用 --replace-modified（保留备份）")
-    # v0.4 additive project analysis.  It never moves or renames an
-    # existing file: missing-only bootstraps and generated analysis files
-    # are added around the v0.3 core.
+    # Analyze produces only profile.json and project.md; legacy analysis
+    # topic documents are retired on upgrade.
     from .analysis import analyze_files, build_analysis
     from .content import (
         HARNESS_README, HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256,
         HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256,
         HARNESS_README_V101B_SHA256, HARNESS_README_V101C_SHA256,
-        HARNESS_README_V101D_SHA256, LOGS_README, PROMPTS_README,
+        HARNESS_README_V101D_SHA256, HARNESS_README_V101E_SHA256, LOGS_README, PROMPTS_README,
         LOGS_README_V05_SHA256, LOGS_README_V101_SHA256,
     )
     from .scaffold import CUSTOM_README, registry_files, skeleton_files
@@ -346,8 +345,7 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
             config_value["gates"] = suggested_gates
             changes[config] = encoded(config_value)
 
-    # Generated analysis may refresh; notes.md is human-owned and skipped by
-    # analyze_files; project.md's manual appendix is preserved there.
+    # Refresh profile/project only; project.md's manual appendix is preserved.
     for name, payload in analysis_desired.items():
         if read_bytes(root, name) != payload:
             changes[name] = payload
@@ -359,6 +357,11 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
             changes.setdefault(name, payload)
     _retire_placeholder_files(root, changes)
     _retire_empty_memory_scaffold(root, changes)
+    analysis_dir = root / ".harness/analysis"
+    if analysis_dir.is_dir():
+        for path in sorted(analysis_dir.rglob("*")):
+            if path.is_file():
+                changes[path.relative_to(root).as_posix()] = None
     if read_bytes(root, ".harness/runtime/harnesskit/memory.py") is not None:
         changes[".harness/runtime/harnesskit/memory.py"] = None
     legacy_logs_readme = read_bytes(root, ".harness/logs/README.md")
@@ -372,7 +375,7 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
                 HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256,
                 HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256,
                 HARNESS_README_V101B_SHA256, HARNESS_README_V101C_SHA256,
-                HARNESS_README_V101D_SHA256,
+                HARNESS_README_V101D_SHA256, HARNESS_README_V101E_SHA256,
             }
             and legacy_harness_readme != HARNESS_README.encode()):
         changes[".harness/README.md"] = HARNESS_README.encode()
@@ -388,7 +391,10 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
         changes[".harness/prompts/README.md"] = PROMPTS_README.encode()
     legacy_custom_readme = read_bytes(root, ".harness/custom/README.md")
     if (legacy_custom_readme is not None
-            and digest(legacy_custom_readme) == "ac45b5f2cc80a675790dee0352bf99573ac1815a6f3b1ba1528fc495af485a27"
+            and digest(legacy_custom_readme) in {
+                "ac45b5f2cc80a675790dee0352bf99573ac1815a6f3b1ba1528fc495af485a27",
+                "42c806d771d9307f374558b9863e77d24510668842f34d42a68d0351957f82fe",
+            }
             and legacy_custom_readme != CUSTOM_README.encode()):
         changes[".harness/custom/README.md"] = CUSTOM_README.encode()
     for name, payload in registry_files(root, tools).items():
@@ -504,24 +510,24 @@ def doctor(root):
         profile = {}
         current_input_digest = None
     if isinstance(profile, dict) and profile:
-        result["analysis"] = {
+        result["profile"] = {
             "input_digest": profile.get("input_digest"),
             "stale": current_input_digest is not None
             and current_input_digest(root) != profile.get("input_digest"),
         }
-        if result["analysis"]["stale"]:
-            warnings.append("analysis 可能已过期；可运行 analyze --refresh")
+        if result["profile"]["stale"]:
+            warnings.append("project profile 可能已过期；可运行 analyze --refresh")
         from .analysis import LEGACY_PROJECT_MD_START, PROJECT_MD_START
         project_text = (read_bytes(root, ".harness/project.md") or b"").decode("utf-8", errors="replace")
         if (project_text.startswith((PROJECT_MD_START, LEGACY_PROJECT_MD_START))
-                and result["analysis"].get("input_digest") not in project_text):
-            result["analysis"]["project_summary_stale"] = True
+                and result["profile"].get("input_digest") not in project_text):
+            result["profile"]["project_summary_stale"] = True
             warnings.append("project.md 摘要不是最新分析；可运行 analyze --refresh")
         result["gaps"] = profile.get("gaps", [])
         result["risks"] = profile.get("risks", [])
         for gap in profile.get("gaps", []):
             if isinstance(gap, dict) and gap.get("severity") in {"warning", "error"}:
-                # analysis.py only sees candidate gates parsed from project
+                # analyze only sees candidate gates parsed from project
                 # manifests.  A manually configured gate list can already
                 # resolve these two gaps; do not emit a warning that says
                 # check/loop/finish cannot pass while real gates are set.

@@ -13,7 +13,7 @@ class SelfHostingDoctorTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         # A Python-only repo has no package.json candidate gates, which is
-        # exactly the case where analysis.py reports no-gates + missing-test.
+        # exactly the case where analyze reports no-gates + missing-test.
         install(self.root, ["opencode"])
 
     def _write_gates(self, gates):

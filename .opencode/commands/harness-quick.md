@@ -10,7 +10,7 @@ $ARGUMENTS
 
 1. 读取 `.harness/CONTRACT.md` 和 `.harness/workflows/index.json` 中 `quick` 的 `prompt`
    （内置为 `.harness/workflows/quick.md`），按 quick 的上下文策略开始；
-   不预读全量 analysis、整份标准包或历史日志。
+   不预读整份标准包或历史日志。
 2. 概括最小目标和可观察的验收；信息足够就直接执行：
    `python3 .harness/run.py task new quick <标题> --accept <验收标准>`。
    从返回 JSON 读取实际任务 ID。

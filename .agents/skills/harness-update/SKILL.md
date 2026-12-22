@@ -8,7 +8,7 @@ description: 安全更新当前项目的 ai-harness-kit，保护已存在的任�
 更新源路径来自本次用户消息中随技能提供的描述；如果消息里没有路径，就读取 `.harness/update.json` 的 source，仍没有则询问用户。
 
 这是更新 Harness 自身能力的入口，不是业务功能任务，不要用 `task new` 创建任务。
-不要手删、重置或改写 `.harness/tasks`、`.harness/analysis/notes.md`、
+不要手删、重置或改写 `.harness/tasks`、
 `.harness/logs/events.jsonl` 或 `.harness/project.md` 的人工补充区。
 
 1. 在项目根目录读取 `.harness/manifest.json` 与 `.harness/update.json`。确认项目已经初始化。
@@ -27,5 +27,5 @@ description: 安全更新当前项目的 ai-harness-kit，保护已存在的任�
 5. 更新完成后运行 `python3 .harness/run.py status` 与 `doctor`；提醒用户重新打开会话，
    让新的命令/角色生效。不要声称未实际执行的验证。
 
-受保护数据包括任务状态/验收/交接、analysis/notes.md、logs/events.jsonl
+受保护数据包括任务状态/验收/交接、logs/events.jsonl
 与 project.md 的人工补充区；`runs/` 日志可被安全脱敏/轮转，自动派生文件可刷新。

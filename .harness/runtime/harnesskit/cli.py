@@ -31,9 +31,9 @@ def parser():
                              help="显式允许安装低于项目 manifest 的版本（会先备份）")
     commands.add_parser("status", help="查看 CLI/项目版本及受管文件变更")
     commands.add_parser("doctor", help="检查配置、门禁与工具可用性")
-    analyze = commands.add_parser("analyze", help="只读扫描当前项目并生成 project profile / analysis")
+    analyze = commands.add_parser("analyze", help="只读扫描当前项目并生成 project profile / project.md")
     analyze.add_argument("--refresh", action="store_true",
-                         help="重新扫描并更新 profile/analysis（默认即刷新；保留参数用于显式表达）")
+                         help="重新扫描并更新 profile.json / project.md（默认即刷新；保留参数用于显式表达）")
     analyze.add_argument("--dry-run", action="store_true", help="只显示将写入的文件，不修改项目")
     update = commands.add_parser("update", help="用外部 harness 源码更新本项目，保护 task 等存量数据")
     update.add_argument("--source", help="新的 ai-harness-kit checkout 路径")

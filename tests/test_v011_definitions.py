@@ -50,7 +50,6 @@ class DefinitionLayerTest(unittest.TestCase):
         write_json(self.root / ".harness/custom/roles/security-reviewer.json", {
             "title": "安全审查",
             "description": "从权限、机密性和攻击面审查变更。",
-            "context_topics": ["overview", "conventions", "quality", "risks"],
             "instructions": "检查敏感数据与权限，逐条写出证据。",
         })
         write_json(self.root / ".harness/custom/workflows/security-review.json", {
@@ -97,7 +96,7 @@ class DefinitionLayerTest(unittest.TestCase):
         path = self.root / ".harness/custom/roles/lead.json"
         write_json(path, {
             "title": "我的负责人", "description": "自定义负责人。",
-            "instructions": "用自己的方式负责交付。", "context_topics": ["overview"],
+            "instructions": "用自己的方式负责交付。",
         })
         catalog = load_catalog(self.root)
         self.assertTrue(any(item["code"] == "id-collision" for item in catalog["issues"]))

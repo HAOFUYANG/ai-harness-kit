@@ -8,9 +8,8 @@
 通用规范来自 `.harness/standards/`，具体要读哪些由 `task context` 的 `standards.must_read` 给出；
 只读取当前 workflow / role 选中的文档，引用时注明文档路径和规则 ID。技术栈不匹配时只借鉴检查方法。
 
-`roles/index.json` 的 `context_topics` 只是角色的可选主题，不是要求一次全读；
-`workflows/index.json` 的 `roles` / `required_artifacts` / `context_policy` 是工作流元数据。
-不要用 `analysis/notes.md` 或 `project.md` 的人工区替代 `check` 的真实检查证据。
+`roles/index.json` 与 `workflows/index.json` 是合并后的结构元数据，不替代原文；
+不要用 `project.md` 的人工区替代 `check` 的真实检查证据。
 
 ## 执行与上下文
 - 快速任务直接实施并验证；复杂任务先维护 plan.md，逐阶段更新 context.md。

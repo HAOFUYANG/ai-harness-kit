@@ -69,9 +69,6 @@ def _protected_paths(root: Path) -> list[str]:
                     continue
                 result.append(path.relative_to(root).as_posix())
 
-    notes = root / ".harness/analysis/notes.md"
-    if notes.is_file() and not notes.is_symlink():
-        result.append(notes.relative_to(root).as_posix())
     events = root / ".harness/logs/events.jsonl"
     if events.is_file() and not events.is_symlink():
         result.append(events.relative_to(root).as_posix())
@@ -89,7 +86,7 @@ def _protected_paths(root: Path) -> list[str]:
 
 
 def protected_snapshot(root: Path) -> dict:
-    """A stable digest over task state and human notes."""
+    """A stable digest over task state, manual project notes and event history."""
     files = _protected_paths(root)
     hasher = hashlib.sha256()
     count = 0

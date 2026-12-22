@@ -1,7 +1,7 @@
 # 项目上下文（ai-harness-kit 自动摘要）
 
-> 本文件是可人工维护的一页入口；详细事实在 `profile.json` 与 `analysis/`。
-> 自动快照 `input_digest`：`sha256:28d8f6d148b5b92b454ef2aaff5e161c161e163292e4f108d5773ff36c4d2bdf`。
+> 本文件是可人工维护的一页入口；机器事实在 `profile.json`。
+> 自动快照 `input_digest`：`sha256:e6c589da9a5ad30bf6dda7dec9287e889c61f2aa5e03c27cfa7aa8a0eb31daee`。
 > 命令是否通过仍须看 `check/runs` 的真实证据，不要只看本页。
 
 ## 项目
@@ -23,7 +23,7 @@
 
 ## 阅读顺序
 
-`.harness/CONTRACT.md` → 本文件 → `profile.json` → `analysis/index.json` → 当前任务文件。
+`.harness/CONTRACT.md` → 本文件 → `profile.json` → 当前任务文件。
 
 ## 人工补充区（自动分析不覆盖）
 

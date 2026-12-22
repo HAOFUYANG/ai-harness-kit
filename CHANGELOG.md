@@ -5,7 +5,7 @@
 本版整合 v1.0.0 之后的全部改动（开发阶段曾用 1.1.0 / 1.2.0 编号）：
 
 - workflow 新增 `context_policy`：`quick` 用 minimal-just-in-time，`bugfix` 用 evidence-first，`complex` 用 survey-then-decide。
-- workflow prompt、CONTRACT 与角色共享指引先看当前任务 `task context` 和 policy，不再对所有角色统一要求全读 analysis。
+- workflow prompt、CONTRACT 与角色共享指引先看当前任务 `task context` 和 policy，不再对所有角色统一要求全量读取项目资料。
 - 新增 `task context`、`task evidence`、`task reclassify`；`finish` 校验 workflow 的 required_evidence 与 complex 的独立 review 要求。
 - loop 只回灌失败 gate 的日志尾部（每个最多 2000 字符，总预算 6000），完整日志仍在 runs 下。
 - 可读的自动命名：任务为 `<YYYYMMDD>-<workflow>-<slug>-<4hex>`，run 为 `<3位序号>-<UTC时间>-check-<4hex>`，subtask 为 `<2位序号>-<role>-<slug>-<4hex>`；显式/旧 ID 兼容。
@@ -19,8 +19,10 @@
 - 移除 memory 功能：不再生成 `.harness/memory/`，删除 CLI、提示、doctor 统计和保护快照中的 memory 分支；旧空占位会在升级时清理。
 - `quick` 入口改为专属精简提示，不再套用 complex 的 delegate/review/证据说明；`plan.md` 在 quick 只作可选阅读，`required_artifacts` 不含 plan；标准只保留设计总纲 + 角色主规范，其余进入 `optional_read`。
 - 新增项目自定义标准包：`.harness/custom/standards/<pack-id>/*.md` + `.harness/custom/standards_catalog.json`，自定义 workflow 的 `context_policy.standard_packs` 可引用；`task context` 合并 `origin: custom` 文档；未知包进入 definitions issue / `standards.missing`。
-- 补齐上下文覆盖：`optional_read` 增加 analysis/index、notes、README、config、custom README、prompts README、当前任务的 progress / delivery / handoffs。
+- 补齐上下文覆盖：`optional_read` 增加 README、config、custom README、prompts README、当前任务的 progress / delivery / handoffs。
 - 去重：通用规则只由 `.harness/CONTRACT.md` 承担，role / workflow 只保留各自差异；删除 `.harness/prompts/shared/*.md`，不再重复读取。
+- 清理 `analysis/`：移除生成主题文档、
+  `analysis_topics` / `context_topics` 路由及对应上下文；`analyze` 只生成 `profile.json` 和 `project.md`，doctor 的新鲜度字段改为 `profile`。
 
 ## 1.0.0 — 2026-12-20（正式版）
 

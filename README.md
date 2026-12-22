@@ -24,7 +24,8 @@
 - 日志归档改为纯文本目录与 `.jsonl` 轮转，不生成 zip / gzip / tar；
 - 92 个自动化测试通过；三场景 demo 验证见 [development/validation/v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
 - 安装企业标准包到 `.harness/standards/enterprise-harness/`：workflow 的 `context_policy.standard_packs` 与内置 `standards_catalog.json` 按 workflow/role 选读，`task context` 返回 `standards.must_read`；项目自己的规范包放 `.harness/custom/standards/<pack-id>/`，路由写 `.harness/custom/standards_catalog.json`。
-- 移除未实现的 `.harness/wiki/`、`.harness/extensions/` 默认占位和不再使用的 memory 功能（文件/CLI/提示/校验）；项目事实和规范分别留在 `analysis/`、`standards/`。
+- 移除未实现的 `.harness/wiki/`、`.harness/extensions/` 默认占位和不再使用的 memory 功能（文件/CLI/提示/校验）；项目事实留在 `profile.json` / `project.md`，规范留在 `standards/`。
+- 移除 `.harness/analysis/` 的生成主题文档及 `analysis_topics` / `context_topics` 引用；`analyze` 只生成 `profile.json` 和 `project.md`。
 - `quick` 改为轻量执行：专属入口提示、不强制计划文档、标准只带“设计总纲 + 1 份角色主规范”，其余进 optional；跨边界则 `task reclassify` 到 complex。
 
 设计说明见 [development/releases/v1.0.1.md](development/releases/v1.0.1.md)；开发阶段的细化记录保留在

@@ -8,7 +8,6 @@
 | `CONTRACT.md` | 通用工程协作契约 |
 | `project.md` | 一页入口：项目摘要 + 规则优先级 + 导航 |
 | `profile.json` | 机器可读项目事实（analyze 生成） |
-| `analysis/` | 详细项目分析：overview / architecture / conventions / quality / ownership / risks / glossary / notes |
 | `roles/` | 默认角色 prompt；`index.json` 是合并默认与自定义角色后的元数据 |
 | `workflows/` | 默认 workflow prompt；`index.json` 是结构与引用元数据 |
 | `custom/` | 用户自定义角色、工作流、标准包（`standards/` + `standards_catalog.json`）及提示词；升级不覆盖 |
@@ -27,9 +26,8 @@
 1. `CONTRACT.md`
 2. `project.md`
 3. `profile.json`（先看 `confidence` / `gaps`）
-4. `analysis/index.json` 中与本角色相关的 topic
-5. 当前任务的 `brief.md` → `task.json` → `plan.md` → `context.md`
-6. `task context <id> --role <role>` 返回的 `standards.must_read`（只读与当前 workflow/role 相关的条目）
+4. 当前任务的 `brief.md` → `task.json` → `plan.md` → `context.md`
+5. `task context <id> --role <role>` 返回的 `standards.must_read`（只读与当前 workflow/role 相关的条目）
 
 ## 规则
 
@@ -37,7 +35,7 @@
 - 不要编辑 `.harness/manifest.json`；它管理 kit 受管文件的哈希。
 - 默认角色/流程文件由 Harness 维护；自定义新增或覆盖用 `.harness/custom/`，覆盖必须写 `overrides`。
 - workflow 的 `steps[].uses` 只是能力引用声明（skill / mcp / doc 等）；宿主未确认时不要声称已经调用。
-- `analysis/` 由 analyze 生成；人工补充放 `analysis/notes.md` / `project.md`。
+- analyze 生成 `profile.json` 和 `project.md` 摘要；人工补充写在 `project.md` 的人工区。
 - `task.json` 是任务状态的唯一事实源；`tasks/index.json` 可重建，不手写。
 - 只有 `check` 通过且负责人确认业务验收后，才可 `task finish`。
 

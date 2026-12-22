@@ -344,7 +344,7 @@ footer code{font-size:10.5px}
   <div class="grid g3">
     <div class="card"><span class="num">01 / TASK</span><h3>任务协议</h3><p>每个需求在 <code>task.json</code> 中记录目标、验收、状态、依赖和子任务；<code>brief.md</code>、<code>plan.md</code>、<code>context.md</code> 保存执行上下文。</p></div>
     <div class="card"><span class="num">02 / EVIDENCE</span><h3>检查与证据</h3><p>按 <code>config.gates</code> 运行项目自己的检查命令；<code>check.json</code> 保存 exit code、耗时、日志和内容指纹。</p></div>
-    <div class="card"><span class="num">03 / CONTEXT</span><h3>上下文与交接</h3><p><code>analysis/</code> 提供项目事实，<code>standards/</code> 按 workflow/role 选规范，<code>handoff</code> 与自动进度记录下一步。</p></div>
+    <div class="card"><span class="num">03 / CONTEXT</span><h3>上下文与交接</h3><p><code>profile.json</code> 与 <code>project.md</code> 提供项目事实，<code>standards/</code> 按 workflow/role 选规范，<code>handoff</code> 与自动进度记录下一步。</p></div>
   </div>
 
   <div class="sec-head" style="margin-top:30px">
@@ -354,7 +354,7 @@ footer code{font-size:10.5px}
   <ol class="flow" aria-label="从需求到交付的七个步骤">
     <li><span class="n">01</span><h4>需求</h4><p>明确目标、范围和验收标准。</p><span class="art">acceptance</span></li>
     <li><span class="n">02</span><h4>任务</h4><p>创建任务、验收标准与执行所需上下文。</p><span class="art">task.json · brief.md · plan.md</span></li>
-    <li><span class="n">03</span><h4>上下文</h4><p>读取项目资料和适用的规范。</p><span class="art">profile.json · analysis/ · standards/</span></li>
+    <li><span class="n">03</span><h4>上下文</h4><p>读取项目资料和适用的规范。</p><span class="art">profile.json · project.md · standards/</span></li>
     <li><span class="n">04</span><h4>执行</h4><p>按角色与工作流程实现，必要时拆分子任务。</p><span class="art">plan.md · context.md</span></li>
     <li><span class="n">05</span><h4>检查</h4><p>运行配置的 gates 并保存证据。</p><span class="art">runs/&lt;run-id&gt;/check.json</span></li>
     <li><span class="n">06</span><h4>验收</h4><p>机器检查通过后，由负责人确认业务验收。</p><span class="art">task.json.acceptance</span></li>
@@ -369,7 +369,7 @@ footer code{font-size:10.5px}
     <div class="card soft"><span class="pill">task.json</span><h3>任务</h3><p>目标、验收、状态、依赖与子任务的状态源；任务索引是派生文件。</p></div>
     <div class="card soft"><span class="pill">check / gates</span><h3>检查</h3><p>按 <code>config.json</code> 真实运行的命令；结果记录退出码、耗时与日志。</p></div>
     <div class="card soft"><span class="pill">fingerprint</span><h3>内容指纹</h3><p>源码、配置、验收和任务文件的摘要；内容变化后旧 check 不再有效。</p></div>
-    <div class="card soft"><span class="pill">profile / analysis</span><h3>项目事实</h3><p><code>analyze</code> 只读生成的技术栈、命令、gates、风险与缺口。</p></div>
+    <div class="card soft"><span class="pill">profile / project</span><h3>项目事实</h3><p><code>analyze</code> 只读生成的技术栈、命令、gates、风险与缺口。</p></div>
     <div class="card soft"><span class="pill">workflow / role</span><h3>流程与角色</h3><p>流程定义步骤、角色与交付物；内置定义与 <code>custom/</code> 自定义定义合并使用。</p></div>
     <div class="card soft"><span class="pill">handoff / progress</span><h3>交接与进度</h3><p>人工 checkpoint 与只追加交接记录；自动进度是当前任务状态的投影。</p></div>
     <div class="card soft"><span class="pill">standards</span><h3>规范包</h3><p><code>standards_catalog.json</code> 按 workflow / role 选文档，由 <code>task context</code> 返回 <code>standards.must_read</code>。</p></div>
@@ -388,7 +388,7 @@ footer code{font-size:10.5px}
     <p>每项能力由对应命令与文件组成；点击“查看流程”可定位到执行步骤。</p>
   </div>
   <div class="grid g3">
-    <article class="card cap"><div class="cap-top"><span class="cap-ico">01</span><span class="pill green">已实现</span></div><h3 class="cap-name">项目分析 analyze</h3><div class="mini"><span>scan</span><i>→</i><span>profile.json</span><i>→</i><span>analysis/</span></div><p class="desc">只读扫描仓库，生成技术栈、命令、候选 gates、风险与 gaps；不执行项目代码。</p><button class="cap-link" data-open-process="analyze">查看流程 →</button></article>
+    <article class="card cap"><div class="cap-top"><span class="cap-ico">01</span><span class="pill green">已实现</span></div><h3 class="cap-name">项目扫描 analyze</h3><div class="mini"><span>scan</span><i>→</i><span>profile.json</span><i>→</i><span>project.md</span></div><p class="desc">只读扫描仓库，生成技术栈、命令、候选 gates、风险、缺口与项目摘要；不执行项目代码。</p><button class="cap-link" data-open-process="analyze">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">02</span><span class="pill green">已实现</span></div><h3 class="cap-name">任务管理 task</h3><div class="mini"><span>task new</span><i>→</i><span>accept</span><i>→</i><span>check</span><i>→</i><span>finish</span></div><p class="desc">用 <code>task.json</code> 维护目标、验收、状态、依赖和子任务；<code>brief</code>、<code>plan</code>、<code>context</code> 随任务保存。</p><button class="cap-link" data-open-process="task">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">03</span><span class="pill green">已实现</span></div><h3 class="cap-name">角色与工作流</h3><div class="mini"><span>roles</span><i>→</i><span>workflows</span><i>→</i><span>handoff</span></div><p class="desc">内置 9 个角色和 4 种工作流（quick / complex / bugfix / research），按任务类型选择步骤与参与角色。</p><button class="cap-link" data-open-process="task">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">04</span><span class="pill green">v0.11</span></div><h3 class="cap-name">自定义定义</h3><div class="mini"><span>.harness/custom</span><i>→</i><span>load_catalog</span><i>→</i><span>index</span></div><p class="desc">用 JSON 新增或覆盖角色与工作流；workflow step 可以声明 <code>uses</code> 引用（skill / mcp / doc 等）。</p><button class="cap-link" data-open-process="custom">查看流程 →</button></article>
@@ -400,7 +400,7 @@ footer code{font-size:10.5px}
     <article class="card cap"><div class="cap-top"><span class="cap-ico">10</span><span class="pill green">v1.0.1</span></div><h3 class="cap-name">日志归档 archive</h3><div class="mini"><span>select</span><i>→</i><span>plain files</span><i>→</i><span>archived.json</span></div><p class="desc"><code>logs archive</code> 把旧 run 日志原样移到 <code>.harness/logs/archive/&lt;task&gt;/&lt;run-id&gt;/</code>；不压缩，保留 <code>check.json</code> 与索引，保护最近运行。</p><button class="cap-link" data-open-process="archive">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">11</span><span class="pill green">已实现</span></div><h3 class="cap-name">安全更新 update</h3><div class="mini"><span>/harness-update</span><i>→</i><span>dry-run</span><i>→</i><span>snapshot</span><i>→</i><span>upgrade</span></div><p class="desc">预检、备份、调用新源 upgrade；<code>protected_snapshot</code> 必须前后一致，异常时返回 backup_id 与恢复提示。</p><button class="cap-link" data-open-process="update">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">12</span><span class="pill green">已实现</span></div><h3 class="cap-name">备份恢复 restore</h3><div class="mini"><span>backup_id</span><i>→</i><span>hash guard</span><i>→</i><span>revert</span></div><p class="desc"><code>restore</code> 按备份的 before/after 哈希校验后回退；恢复本身也会产生可撤销的备份。</p><button class="cap-link" data-open-process="restore">查看流程 →</button></article>
-    <article class="card cap"><div class="cap-top"><span class="cap-ico">13</span><span class="pill green">已实现</span></div><h3 class="cap-name">状态与诊断 health</h3><div class="mini"><span>status</span><i>→</i><span>doctor</span><i>→</i><span>warnings</span></div><p class="desc"><code>status</code> 检查版本与 drift；<code>doctor</code> 汇总 gates、analysis 过期、标准包、日志审计和定义问题。</p><button class="cap-link" data-open-process="health">查看流程 →</button></article>
+    <article class="card cap"><div class="cap-top"><span class="cap-ico">13</span><span class="pill green">已实现</span></div><h3 class="cap-name">状态与诊断 health</h3><div class="mini"><span>status</span><i>→</i><span>doctor</span><i>→</i><span>warnings</span></div><p class="desc"><code>status</code> 检查版本与 drift；<code>doctor</code> 汇总 gates、profile 过期、标准包、日志审计和定义问题。</p><button class="cap-link" data-open-process="health">查看流程 →</button></article>
   </div>
   <div class="note">命令与参数见「操作手册」；数据文件与目录见「工程结构」。</div>
 </section>
@@ -468,7 +468,7 @@ footer code{font-size:10.5px}
   <div class="manual-grid">
     <article class="card manual-card">
       <span class="pill green">状态与诊断</span><h3>状态检查</h3>
-      <p>只读命令：查看版本、受管文件 drift、gates、analysis 是否过期以及日志审计结果。</p>
+      <p>只读命令：查看版本、受管文件 drift、gates、profile 是否过期以及日志审计结果。</p>
       <pre class="code"><button class="copy" type="button">复制</button><code>cd /Users/haofuyang/Desktop/Harness/vue3-element-admin-master
 python3 .harness/run.py status
 python3 .harness/run.py doctor
@@ -585,7 +585,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
 │  ├─ cli.py                        命令行入口
 │  ├─ install.py                    安装 / 升级 / 诊断 / 备份
 │  ├─ tasks.py                      任务、检查、循环、交付
-│  ├─ analysis.py                   读懂项目
+│  ├─ analysis.py                   扫描并生成 profile/project
 │  ├─ standards.py                  安装标准包并按 workflow/role 选文档
 │  ├─ logs.py                       日志查看、检查、清洗、收纳
 │  ├─ redact.py                     敏感内容打码
@@ -615,9 +615,8 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
 ├─ <span class="d">CONTRACT.md + roles + workflows</span>  合作规则、角色手册、工作流程（默认）
 ├─ <span class="p">custom/</span>                        你的角色 / 工作流 JSON、标准包、提示词；<strong>升级永不覆盖</strong>
 ├─ <span class="p">project.md</span>                    项目一页入口：自动摘要 + 你手写的补充区
-├─ <span class="d">profile.json + analysis/</span>       项目的技术栈、命令、风险、缺口说明
-│  └─ <span class="p">notes.md</span>                     你确认过的项目知识，永不被自动覆盖
-├─ <span class="d">prompts/</span>                      AI 的提示词模板和共享规则
+├─ <span class="d">profile.json + project.md</span>       项目的技术栈、命令、风险、缺口说明
+├─ <span class="d">prompts/</span>                      任务文件参考模板（不是共享规则来源）
 ├─ <span class="p">tasks/</span>                        任务记录
 │  └─ &lt;任务编号&gt;/
 │     ├─ <span class="p">task.json</span>                  目标、验收、状态、子任务、上次检查
@@ -644,7 +643,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       <strong>证据看这里：</strong><code>tasks/&lt;编号&gt;/runs/</code> 下的 check.json 与 gate 日志。<br>
       <strong>规范看这里：</strong><code>.harness/standards/</code>，先从 <code>task context</code> 的 <code>standards.must_read</code> 开始。<br>
       <strong>设置看这里：</strong><code>.harness/config.json</code>（检查命令、循环设置、日志保留规则）。<br>
-      <strong>上下文看这里：</strong><code>task context</code> 会列出 CONTRACT、当前 workflow/role、分析、标准和任务文件；不再重复加载 shared prompts。</p>
+      <strong>上下文看这里：</strong><code>task context</code> 会列出 CONTRACT、当前 workflow/role、项目事实、标准和任务文件；不再重复加载 shared prompts。</p>
       <p class="small">任务状态记录当前情况，run 日志保留执行证据，标准包提供按场景选读的规范。这些文件职责分离。</p>
     </div>
     <div class="card">
@@ -670,7 +669,6 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       <tbody>
         <tr><td>检查命令、Loop、日志保留</td><td><code>.harness/config.json</code></td><td><code>gates</code> / <code>loop</code> / <code>logging.retention</code></td></tr>
         <tr><td>项目规则、团队约定</td><td><code>.harness/project.md</code> 的“人工补充区”</td><td><code>analyze</code> 不覆盖手写补充</td></tr>
-        <tr><td>项目备注</td><td><code>.harness/analysis/notes.md</code></td><td>自动分析不覆盖</td></tr>
         <tr><td>自定义角色</td><td><code>.harness/custom/roles/&lt;id&gt;.json</code></td><td>新角色；覆盖内置同名 ID 时写 <code>"overrides"</code></td></tr>
         <tr><td>自定义工作流</td><td><code>.harness/custom/workflows/&lt;id&gt;.json</code></td><td>步骤、角色、交付物和 <code>uses</code> 引用</td></tr>
         <tr><td>自己的提示词 / 清单</td><td><code>.harness/custom/prompts/</code></td><td>可在 workflow step 里用 <code>doc:</code> 引用；不会自动执行</td></tr>
@@ -680,7 +678,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       </tbody>
     </table>
   </div>
-  <div class="note" style="margin-top:14px"><strong>不要手改：</strong><code>manifest.json</code>、<code>runtime/</code>、<code>run.py</code>、内置 <code>roles/</code> 与 <code>workflows/</code>、自动生成的 <code>profile.json</code> / <code>analysis/</code>（<code>notes.md</code> 除外）、<code>roles/index.json</code>、<code>workflows/index.json</code>、<code>tasks/index.json</code> 和 <code>progress.auto.json</code>。要覆盖内置角色或工作流，使用 <code>.harness/custom/</code> 下同名 JSON 并显式写 <code>"overrides": "&lt;id&gt;"</code>。</div>
+  <div class="note" style="margin-top:14px"><strong>不要手改：</strong><code>manifest.json</code>、<code>runtime/</code>、<code>run.py</code>、内置 <code>roles/</code> 与 <code>workflows/</code>、自动生成的 <code>profile.json</code> / <code>project.md</code> 自动摘要（人工补充区除外）、<code>roles/index.json</code>、<code>workflows/index.json</code>、<code>tasks/index.json</code> 和 <code>progress.auto.json</code>。要覆盖内置角色或工作流，使用 <code>.harness/custom/</code> 下同名 JSON 并显式写 <code>"overrides": "&lt;id&gt;"</code>。</div>
 </section>
 
 <!-- ======================= 06 ITERATION ======================= -->
@@ -743,10 +741,10 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <li><span class="pri">P1</span><span>升级后旧检查会过期 <small>因为更新也会改提示词和入口文件；要不要把这些不算进“文件有没有变”，需要再设计。</small></span></li>
         <li><span class="pri">P1</span><span>多人同时改同一个任务 <small>现在只有“负责人”的记录，没有跨电脑的锁，冲突要靠 Git 或人协调。</small></span></li>
         <li><span class="pri">P1</span><span>自动叫起多个 AI 助手 <small>现在<code>delegate</code> 只写交接单，真要分给别的助手还需要外部工具支持。</small></span></li>
-        <li><span class="pri">P1</span><span>Context Pack 剩余预算 <small>已把共享规则收敛到 CONTRACT 并删除 shared prompts；复杂场景仍有 26 项、约 8.85 万字符，context budget 与 optional 优先级仍待设计。</small></span></li>
+        <li><span class="pri">P1</span><span>Context Pack 剩余预算 <small>已把共享规则收敛到 CONTRACT 并删除 shared prompts；删除 analysis 文档后复杂场景仍有 19 项、约 8.34 万字符，context budget 与 optional 优先级仍待设计。</small></span></li>
         <li><span class="pri">P1</span><span>role 没有进入主执行流程 <small>workflow.roles 只是建议名单，builtin steps 都没有指定角色；task_context 只有手动传 --role 才加载 role prompt，task delegate 是当前唯一实际使用 role 的路径。</small></span></li>
         <li><span class="pri">P1</span><span>workflow / 标准定义变化没有进 check 快照 <small>task context 实时读 custom 定义和 standards catalog；改了它们，旧 check 仍可能显示有效。</small></span></li>
-        <li><span class="pri">P1</span><span>没有统一只读检索 <small>analysis / standards 只能靠 workflow 路由，没被选中的文档难以按关键词发现。</small></span></li>
+        <li><span class="pri">P1</span><span>没有统一只读检索 <small>标准文档只能靠 workflow 路由，没被选中的文档难以按关键词发现。</small></span></li>
         <li><span class="pri">P1</span><span>custom 标准 catalog 校验还不够深 <small>documents / workflows / roles / quick_must_read 的类型和引用还没有逐项报告。</small></span></li>
         <li><span class="pri">P1</span><span>日志归档的后续 <small>还不能真正删除旧归档、查询已归档事件、一直跟踪日志；归档后的 worker 详情读不到。</small></span></li>
         <li><span class="pri">P1</span><span>从网上更新 <small>现在只能指定本地源码文件夹，还不能写 Git 地址自动下载。</small></span></li>
@@ -801,7 +799,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       "验证记录",
       "交付说明"
     ],
-    "note": "上下文策略 minimal-just-in-time：默认只读目标文件、直接调用点、最近测试和局部约定，不默认做全量分析；标准只带设计总纲 + 一份角色主规范，plan.md 只作可选项，不要求 delegate / review / required evidence；跨模块、公共接口、数据迁移或安全敏感时用 task reclassify 升级 complex。 推荐角色：lead 牵头，backend 实现，qa 验证。"
+    "note": "上下文策略 minimal-just-in-time：默认只读目标文件、直接调用点、最近测试和局部约定，不默认做全量读取；标准只带设计总纲 + 一份角色主规范，plan.md 只作可选项，不要求 delegate / review / required evidence；跨模块、公共接口、数据迁移或安全敏感时用 task reclassify 升级 complex。 推荐角色：lead 牵头，backend 实现，qa 验证。"
   },
   {
     "id": "complex",
@@ -961,7 +959,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "read",
         "title": "读懂这个项目",
-        "desc": "只读查看 `package.json` 等：项目用了什么、能跑哪些检查；填好 `profile.json` 和 `analysis/`。空的检查列表才会自动补候选。",
+        "desc": "只读查看 `package.json` 等：项目用了什么、能跑哪些检查；生成 `profile.json` 和 `project.md`。空的检查列表才会自动补候选。",
         "outputs": [
           "项目资料"
         ]
@@ -1009,7 +1007,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
   },
   {
     "id": "analyze",
-    "name": "项目分析 analyze",
+    "name": "项目扫描 analyze",
     "kind": "analyze",
     "tagline": "只看、不跑：把项目里真实存在的信息整理出来，告诉 AI 从哪里开始读。",
     "steps": [
@@ -1041,10 +1039,10 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "write",
         "title": "生成项目说明",
-        "desc": "写 `profile.json`、`analysis/` 里的 7 篇说明和目录索引；`notes.md` 里的手写内容不会被覆盖。",
+        "desc": "写 `profile.json` 和 `project.md` 自动摘要；项目人工补充区不会被覆盖。",
         "outputs": [
           "profile.json",
-          "analysis/*.md"
+          "project.md"
         ]
       },
       {
@@ -1089,7 +1087,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "read",
         "title": "先读资料，再动手",
-        "desc": "读项目说明、相关分析、适用规范和任务文件；按对应工作流程与角色去做。"
+        "desc": "读项目说明、项目事实、适用规范和任务文件；按对应工作流程与角色去做。"
       },
       {
         "kind": "write",
@@ -1155,7 +1153,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "check",
         "title": "校验定义形状",
-        "desc": "角色需要 `title`、`description`、`instructions`、合法 `context_topics`；工作流需要 `roles`、`steps`。每个 step 可以是字符串，或 `{id,title,description,roles,uses}`。",
+        "desc": "角色需要 `title`、`description`、`instructions`；工作流需要 `roles`、`steps`。每个 step 可以是字符串，或 `{id,title,description,roles,uses}`。",
         "outputs": [
           "normalized definitions"
         ]
@@ -1579,7 +1577,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "read",
         "title": "给受保护数据拍快照",
-        "desc": "升级前，对 任务的目标/验收/交接、`analysis/notes.md`、事件日志和 `project.md` 人工补充区算一个校验值。",
+        "desc": "升级前，对 任务的目标/验收/交接、事件日志和 `project.md` 人工补充区算一个校验值。",
         "outputs": [
           "升级前快照"
         ]
@@ -1677,7 +1675,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "read",
         "title": "`doctor`：健康汇总",
-        "desc": "把 status、可用检查命令、任务入口、分析是否过期、缺口、标准包状态、日志审计放在一起看。",
+        "desc": "把 status、可用检查命令、任务入口、profile 是否过期、缺口、标准包状态、日志审计放在一起看。",
         "outputs": [
           "健康汇总"
         ]
@@ -1685,7 +1683,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "gate",
         "title": "看提醒，不是看红叉",
-        "desc": "例如“没有配置质量检查”“没有测试脚本”“分析过期了”“标准包缺文档”“日志里发现可疑内容”。按提醒去处理。",
+        "desc": "例如“没有配置质量检查”“没有测试脚本”“profile 过期了”“标准包缺文档”“日志里发现可疑内容”。按提醒去处理。",
         "outputs": [
           "warnings"
         ]

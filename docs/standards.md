@@ -90,4 +90,4 @@ catalog 是用户文件，不在 `standards/` 目录里。custom workflow 的 `c
 
 企业规范默认面向 Java 17 / Spring Boot / MySQL / aPaaS，前端为 Vue 3 + Ant Design Vue。
 技术栈不匹配时只借鉴检查方法，不照搬具体实现约束。规范是受管文件，升级会更新，不要直接手改；
-团队自己的补充写进 `.harness/project.md` 人工补充区或 `.harness/analysis/notes.md`。
+团队自己的补充写进 `.harness/project.md` 人工补充区。

@@ -33,8 +33,8 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertEqual(quick["strategy"], "minimal-just-in-time")
         self.assertEqual(bugfix["strategy"], "evidence-first")
         self.assertEqual(complex_policy["strategy"], "survey-then-decide")
-        self.assertNotIn("architecture", quick["analysis_topics"])
-        self.assertIn("architecture", complex_policy["analysis_topics"])
+        self.assertNotIn("analysis_topics", quick)
+        self.assertNotIn("analysis_topics", complex_policy)
         self.assertEqual(set(bugfix["required_evidence"]),
                          {"reproduction", "root_cause", "regression"})
         self.assertTrue(workflows["complex"]["subagent_policy"]["review_required"])
@@ -44,27 +44,23 @@ class ContextPolicyTest(unittest.TestCase):
     def test_task_context_is_mode_specific_and_surfaces_missing_evidence(self):
         quick = new_task(self.root, "quick", "新增筛选", acceptance=["筛选结果正确"])
         context = task_context(self.root, quick["id"], "backend")
-        self.assertEqual(context["context_policy"]["analysis_topics"], ["overview"])
         must_paths = [item["path"] for item in context["must_read"]]
-        self.assertIn(".harness/analysis/overview.md", must_paths)
-        self.assertNotIn(".harness/analysis/architecture.md", must_paths)
+        self.assertFalse(any("/analysis/" in path for path in must_paths + context["optional_read"]))
         self.assertFalse(any("prompts/shared" in path for path in must_paths))
         self.assertNotIn(f".harness/tasks/{quick['id']}/plan.md", must_paths)
         self.assertIn(f".harness/tasks/{quick['id']}/plan.md", context["optional_read"])
-        for support in (".harness/analysis/index.json", ".harness/analysis/notes.md",
-                        ".harness/README.md", ".harness/config.json",
+        for support in (".harness/README.md", ".harness/config.json",
                         ".harness/custom/README.md", ".harness/prompts/README.md"):
             self.assertIn(support, context["optional_read"])
-        self.assertIn(".harness/analysis/architecture.md", context["optional_read"])
-        self.assertIn("architecture", context["role"]["context_topics"])
+        self.assertEqual(context["role"], {"id": "backend"})
         self.assertEqual(context["pending_evidence"], [])
         self.assertGreater(context["read_chars"], 0)
 
         complex_task = new_task(self.root, "complex", "重构状态机", acceptance=["兼容旧数据"])
         complex_context = task_context(self.root, complex_task["id"], "architect")
-        self.assertIn("architecture", complex_context["context_policy"]["analysis_topics"])
+        self.assertNotIn("analysis_topics", complex_context["context_policy"])
         must_paths = [item["path"] for item in complex_context["must_read"]]
-        self.assertIn(".harness/analysis/architecture.md", must_paths)
+        self.assertFalse(any("/analysis/" in path for path in must_paths))
         self.assertIn(f".harness/tasks/{complex_task['id']}/plan.md", must_paths)
         self.assertEqual(set(complex_context["pending_evidence"]),
                          {"requirements", "architecture", "risks"})
@@ -136,7 +132,6 @@ class ContextPolicyTest(unittest.TestCase):
             "steps": [{"title": "Read project standards and implement", "roles": ["backend"]}],
             "deliverables": ["Code change"],
             "context_policy": {
-                "analysis_topics": ["overview"],
                 "standard_packs": ["enterprise-harness", "project-payment"],
             },
         }))
@@ -219,7 +214,7 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertEqual(reloaded["status"], "in_progress")
         self.assertIn("工作流重新分类", (self.root / task_path("upgrade", "context.md")).read_text())
         context = task_context(self.root, "upgrade", "architect")
-        self.assertIn("architecture", context["context_policy"]["analysis_topics"])
+        self.assertEqual(context["workflow"]["id"], "complex")
         self.assertTrue(context["review_required"])
 
     def test_loop_feedback_omits_passing_logs_and_bounds_failed_tail(self):

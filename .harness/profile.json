@@ -1,11 +1,10 @@
 {
   "schema_version": 1,
-  "analysis_version": 1,
   "generated": {
     "by": "ai-harness/analyze",
     "kit_version": "1.0.1"
   },
-  "input_digest": "sha256:28d8f6d148b5b92b454ef2aaff5e161c161e163292e4f108d5773ff36c4d2bdf",
+  "input_digest": "sha256:e6c589da9a5ad30bf6dda7dec9287e889c61f2aa5e03c27cfa7aa8a0eb31daee",
   "project": {
     "name": "ai-harness-kit",
     "version": null,
@@ -30,16 +29,6 @@
     "HTML",
     "YAML"
   ],
-  "modules": [
-    {
-      "path": "docs",
-      "role": "architect"
-    },
-    {
-      "path": "tests",
-      "role": "qa"
-    }
-  ],
   "commands": {},
   "gates": [],
   "gaps": [
@@ -57,18 +46,6 @@
     }
   ],
   "risks": [],
-  "unknowns": [
-    {
-      "id": "U-001",
-      "question": "真实模块依赖方向尚未静态分析；architecture.md 只映射目录。",
-      "source": "architecture"
-    },
-    {
-      "id": "U-002",
-      "question": "各目录的长期所有权（CODEOWNERS 等）未提供。",
-      "source": "ownership"
-    }
-  ],
   "detected_configs": [],
   "facts": [
     {
@@ -82,82 +59,6 @@
       "text": "Python",
       "source": "pyproject.toml",
       "confidence": "verified"
-    }
-  ],
-  "documents": [
-    {
-      "topic": "overview",
-      "path": ".harness/analysis/overview.md",
-      "load_for": [
-        "architect",
-        "backend",
-        "devops",
-        "frontend",
-        "lead",
-        "product",
-        "qa",
-        "researcher",
-        "reviewer"
-      ]
-    },
-    {
-      "topic": "architecture",
-      "path": ".harness/analysis/architecture.md",
-      "load_for": [
-        "architect",
-        "backend",
-        "devops",
-        "frontend"
-      ]
-    },
-    {
-      "topic": "conventions",
-      "path": ".harness/analysis/conventions.md",
-      "load_for": [
-        "backend",
-        "frontend",
-        "reviewer"
-      ]
-    },
-    {
-      "topic": "quality",
-      "path": ".harness/analysis/quality.md",
-      "load_for": [
-        "backend",
-        "devops",
-        "frontend",
-        "lead",
-        "qa",
-        "reviewer"
-      ]
-    },
-    {
-      "topic": "ownership",
-      "path": ".harness/analysis/ownership.md",
-      "load_for": [
-        "architect",
-        "backend",
-        "frontend",
-        "lead"
-      ]
-    },
-    {
-      "topic": "risks",
-      "path": ".harness/analysis/risks.md",
-      "load_for": [
-        "architect",
-        "devops",
-        "qa",
-        "reviewer"
-      ]
-    },
-    {
-      "topic": "glossary",
-      "path": ".harness/analysis/glossary.md",
-      "load_for": [
-        "product",
-        "researcher"
-      ]
     }
   ]
 }

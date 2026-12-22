@@ -28,6 +28,7 @@
 | D-021 | **规范进入 workflow/role 的上下文入口** | 标准包安装到 `.harness/standards/` 时只放 Markdown；workflow 的 `context_policy.standard_packs` 指向包，随 runtime 的 `standards_catalog.json` 按 workflow/role 选文档，`task context` 返回并合并 `standards.must_read`。规范只作指导与检查依据；原 hooks/gates/HTML/upstream skill 已移到 `development/standards-reference/`，不随包安装；memory 已移除。 |
 | D-022 | **quick 是极简执行路径，不是缩小版 complex** | quick 用专属精简入口；plan 仅可选，不要求 delegate/独立 review/required evidence；标准只带设计总纲 + 1 份角色主规范，其余为 optional。跨模块、接口/数据迁移、安全权限等场景必须 `task reclassify` 到 complex。 |
 | D-023 | **共享规则只有一个权威来源** | 通用协作规则只写 `.harness/CONTRACT.md`；role / workflow 文件只保留自身差异。删除 `.harness/prompts/shared/*.md` 及重复的 role 通用指南，避免同一规则重复进入 Context Pack。`prompts/` 仅保留参考模板。 |
+| D-024 | **不再生成 analysis 主题文档** | `analyze` 只生成 `profile.json` 与 `project.md`；删除 `.harness/analysis/` 生成文档以及 workflow `analysis_topics`、role `context_topics` 的路由，避免目录启发式文档占用 Context Pack。 |
 
 ## 一直重申的边界
 

@@ -43,7 +43,6 @@
 {
   "title": "安全审查",
   "description": "从权限、机密性和攻击面审查变更。",
-  "context_topics": ["overview", "conventions", "quality", "risks"],
   "instructions": "先读 brief 与相关 diff，再逐条列出安全发现。"
 }
 ```

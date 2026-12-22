@@ -28,7 +28,6 @@ from pathlib import Path
 import re
 from typing import Any
 
-from .content import ANALYSIS_TOPICS, ROLE_TOPICS
 from .storage import HarnessError
 from .templates import ROLES, WORKFLOWS
 
@@ -43,7 +42,6 @@ _DEFAULT_ARTIFACTS = ["brief.md", "plan.md", "context.md", "delivery.md"]
 _DEFAULT_CONTEXT_POLICY = {
     "strategy": "targeted",
     "search_scope": "targeted",
-    "analysis_topics": ["overview"],
     "required_reads": [],
     "deferred_reads": [],
     "required_evidence": [],
@@ -88,18 +86,13 @@ def _normalize_context_policy(value: Any) -> dict:
     result = dict(_DEFAULT_CONTEXT_POLICY)
     for key in ("strategy", "search_scope"):
         result[key] = _text(value.get(key, result[key]), f"workflow.context_policy.{key}")
-    for key in ("analysis_topics", "required_reads", "deferred_reads",
+    for key in ("required_reads", "deferred_reads",
                 "required_evidence", "escalate_if", "standard_packs"):
         result[key] = _string_list(value.get(key, result[key]),
                                    f"workflow.context_policy.{key}")
-    unknown_topics = sorted(set(result["analysis_topics"]) - set(ANALYSIS_TOPICS))
-    if unknown_topics:
-        raise HarnessError("workflow.context_policy.analysis_topics 包含未知主题："
-                           + ", ".join(unknown_topics))
     for key in result["required_evidence"]:
         if not _EVIDENCE_KEY_RE.fullmatch(key):
             raise HarnessError("workflow.context_policy.required_evidence 的 key 必须是小写字母开头的 slug")
-    result["analysis_topics"] = list(dict.fromkeys(result["analysis_topics"]))
     result["required_evidence"] = list(dict.fromkeys(result["required_evidence"]))
     result["standard_packs"] = list(dict.fromkeys(result["standard_packs"]))
     return result
@@ -225,7 +218,6 @@ def default_roles() -> dict[str, dict]:
             "description": description,
             "prompt": f".harness/roles/{identifier}.md",
             "mode": "subagent",
-            "context_topics": list(ROLE_TOPICS.get(identifier, ["overview"])),
             "origin": "builtin",
             "uses": [],
         }
@@ -259,14 +251,10 @@ def _load_custom_role(path: Path, identifier: str, payload: Any, issues: list[di
             "description": _text(payload.get("description"), "role.description"),
             "prompt": f"{CUSTOM_ROLES}/{path.name}",
             "mode": str(payload.get("mode", "subagent")),
-            "context_topics": _string_list(payload.get("context_topics", ["overview"]), "role.context_topics"),
             "instructions": _text(payload.get("instructions"), "role.instructions"),
             "uses": normalize_references(payload.get("uses", [])),
             "origin": "custom",
         }
-        unknown = [topic for topic in record["context_topics"] if topic not in ANALYSIS_TOPICS]
-        if unknown:
-            raise HarnessError("未知 analysis topic: " + ", ".join(unknown))
         override = payload.get("overrides")
         if override is not None and override != identifier:
             raise HarnessError("overrides 必须等于文件名中的 id")
