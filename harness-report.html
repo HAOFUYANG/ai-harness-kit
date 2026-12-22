@@ -744,6 +744,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <li><span class="pri">P1</span><span>多人同时改同一个任务 <small>现在只有“负责人”的记录，没有跨电脑的锁，冲突要靠 Git 或人协调。</small></span></li>
         <li><span class="pri">P1</span><span>自动叫起多个 AI 助手 <small>现在<code>delegate</code> 只写交接单，真要分给别的助手还需要外部工具支持。</small></span></li>
         <li><span class="pri">P1</span><span>Context Pack 剩余预算 <small>已把共享规则收敛到 CONTRACT 并删除 shared prompts；复杂场景仍有 26 项、约 8.85 万字符，context budget 与 optional 优先级仍待设计。</small></span></li>
+        <li><span class="pri">P1</span><span>role 没有进入主执行流程 <small>workflow.roles 只是建议名单，builtin steps 都没有指定角色；task_context 只有手动传 --role 才加载 role prompt，task delegate 是当前唯一实际使用 role 的路径。</small></span></li>
         <li><span class="pri">P1</span><span>workflow / 标准定义变化没有进 check 快照 <small>task context 实时读 custom 定义和 standards catalog；改了它们，旧 check 仍可能显示有效。</small></span></li>
         <li><span class="pri">P1</span><span>没有统一只读检索 <small>analysis / standards 只能靠 workflow 路由，没被选中的文档难以按关键词发现。</small></span></li>
         <li><span class="pri">P1</span><span>custom 标准 catalog 校验还不够深 <small>documents / workflows / roles / quick_must_read 的类型和引用还没有逐项报告。</small></span></li>

@@ -9,6 +9,10 @@
   - 已去除共享规则重复：通用规则只在 `.harness/CONTRACT.md`，删除 `.harness/prompts/shared/*.md`，role / workflow 只保留差异。
   - 去重后 demo complex + architect 的 `must_read` 仍为 26 项、约 8.85 万字符；bugfix + architect 为 17 项、约 4.9 万字符。
   - 待设计：读取预算提示，以及 `optional_read` 的优先级和“为什么可能读”的说明。
+- [ ] **role 没有进入主执行流程**
+  - 内置 workflow 的 `roles` 只是建议名单；所有 builtin `steps` 都没有 `roles`（字符串步骤），没有把步骤指派给角色。
+  - `task context` 只有显式传 `--role` 才会加载角色 prompt；入口提示里只是 `<角色>` 占位，不保证会被选择。`task delegate` 是当前唯一实际把 role prompt 写进 handoff 的路径。
+  - 待改：workflow steps 声明角色；`task context` 返回 step-role、按当前 role 过滤步骤并自动加载对应 role prompt；没有 role 时明确选择或默认 `lead`；补回归测试。
 - [ ] **workflow / 标准定义变更与 check 快照**
   - `task_context` 实时读取 workflow、custom 定义和 standards catalog；这些定义不在 `evidence_fingerprint` 中。
   - 待设计：把任务采用的定义快照纳入指纹，或在定义变化时让旧 check 失效。
