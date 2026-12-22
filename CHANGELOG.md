@@ -18,6 +18,7 @@
 - 原标准包里的 hooks、gates、HTML 视觉参考、上游 `CLAUDE.md` / `AGENTS.md` / `SKILL.md` 和来源 JSON 移到 `development/standards-reference/`，不随标准包安装。
 - 移除 memory 功能：不再生成 `.harness/memory/`，删除 CLI、提示、doctor 统计和保护快照中的 memory 分支；旧空占位会在升级时清理。
 - `quick` 入口改为专属精简提示，不再套用 complex 的 delegate/review/证据说明；`plan.md` 在 quick 只作可选阅读，`required_artifacts` 不含 plan；标准只保留设计总纲 + 角色主规范，其余进入 `optional_read`。
+- 新增 `starlink-task` 代码研发流程与 `/starlink-task`（Claude / OpenCode）/ `$starlink-task`（Codex）入口：`developer` 读取 `.harness/skills/starlink-task/SKILL.md`，支持前端、后端或全栈开发，并接入 `uses: skill:starlink-task` 声明；历史任务只在依赖、文件重叠或重复故障时定向读取。
 - 新增项目自定义标准包：`.harness/custom/standards/<pack-id>/*.md` + `.harness/custom/standards_catalog.json`，自定义 workflow 的 `context_policy.standard_packs` 可引用；`task context` 合并 `origin: custom` 文档；未知包进入 definitions issue / `standards.missing`。
 - 补齐上下文覆盖：`optional_read` 增加 README、config、custom README、prompts README、当前任务的 progress / delivery / handoffs。
 - 去重：通用规则只由 `.harness/CONTRACT.md` 承担，role / workflow 只保留各自差异；删除 `.harness/prompts/shared/*.md`，不再重复读取。
