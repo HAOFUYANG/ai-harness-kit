@@ -342,7 +342,7 @@ AGENTS.md / CLAUDE.md             按需追加的工具入口
 - [标准包与上下文使用](docs/standards.md)
 - [Context Pack 文件覆盖](docs/context.md)
 - [企业级规范包](standards/enterprise-harness/INDEX.md)（已安装并接入 `context_policy` / `task context`）
-- [HTML 工程报告](development/report/harness-report.html)
+- [HTML 工程报告](harness-report.html)
 
 ## 本仓库验证
 
