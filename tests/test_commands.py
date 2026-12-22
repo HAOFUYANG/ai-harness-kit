@@ -21,7 +21,7 @@ class CommandsTest(unittest.TestCase):
         install(self.root, ["claude", "codex", "opencode", "trae"])
         report = doctor(self.root)
         entries = report["task_entrypoints"]
-        self.assertEqual(len(entries), 12)
+        self.assertEqual(len(entries), 15)
         installed = read_json(self.root, ".harness/manifest.json")
         for entry in entries:
             self.assertTrue(entry["installed"])
@@ -31,22 +31,25 @@ class CommandsTest(unittest.TestCase):
             header, body = text.removeprefix("---\n").split("\n---\n", 1)
             self.assertIn("description:", header)
             self.assertIn(f".harness/workflows/{entry['kind']}.md", body)
+            expected_name = entry["invoke"].lstrip("/$")
             if entry["tool"] == "codex":
                 self.assertEqual(path.name, "SKILL.md")
-                self.assertEqual(path.parent.name, f"harness-{entry['kind']}")
+                self.assertEqual(path.parent.name, expected_name)
                 self.assertIn(f"name: {path.parent.name}", header)
                 self.assertNotIn("$ARGUMENTS", text)
                 self.assertTrue(entry["invoke"].startswith("$"))
             else:
-                self.assertEqual(path.stem, f"harness-{entry['kind']}")
+                self.assertEqual(path.stem, expected_name)
                 self.assertIn("$ARGUMENTS", body)
                 self.assertTrue(entry["invoke"].startswith("/"))
+        self.assertIn("/starlink-task", {entry["invoke"] for entry in entries
+                                           if entry["tool"] == "claude"})
         self.assertFalse((self.root / ".codex/prompts").exists())
         self.assertFalse((self.root / ".trae/commands").exists())
 
     def test_selection_does_not_install_other_platform_commands(self):
         install(self.root, ["opencode"])
-        self.assertEqual(len(doctor(self.root)["task_entrypoints"]), 4)
+        self.assertEqual(len(doctor(self.root)["task_entrypoints"]), 5)
         self.assertFalse((self.root / ".claude").exists())
         self.assertFalse((self.root / ".agents").exists())
 

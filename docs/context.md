@@ -10,6 +10,7 @@
 | 工程协作契约、项目入口 | `.harness/CONTRACT.md`、`.harness/project.md` |
 | 当前任务文档 | `tasks/<id>/brief.md`、`context.md`、`task.json`；`plan.md` 必读于 complex 等非 quick 流程，quick 只放 `optional_read` |
 | 当前 workflow / role prompt | `.harness/workflows/*.md`、`.harness/roles/*.md`；custom 时是 JSON 路径 |
+| workflow skill | workflow 的 `skill_files` 声明，例如 `starlink-task` 的 `.harness/skills/starlink-task/SKILL.md` |
 | 按 workflow / role 选择的标准规范 | `.harness/standards/**` 和 `.harness/custom/standards/**` |
 
 `optional_read` 还提供 `.harness/profile.json`、`.harness/README.md`、`.harness/config.json`、
@@ -30,6 +31,9 @@
 `.harness/analysis/` 已删除；`analyze` 现在只生成 `.harness/profile.json` 和 `.harness/project.md`，不再生成分析主题文档。
 `task context` 的 `standards.missing` / `optional_read` 会把缺失项显式暴露出来。
 通用规则只写 `.harness/CONTRACT.md`；role / workflow 文件只写自己的差异，不再重复共享规则。
+
+`starlink-task` 是前端 / 后端 / 全栈代码研发流程：`developer` 会读取 workflow skill，`qa` 验证，`reviewer` 独立审查；
+步骤通过 `uses` 声明 skill 引用，`task context` 把 workflow 的 `skill_files` 放入 `must_read`。
 
 `quick` 的入口提示是精简版：不预先要求 delegate、独立 review、required evidence 或 plan；
 如果触达跨模块、公共接口、迁移、安全权限等升级条件，先 `task reclassify <id> complex`。

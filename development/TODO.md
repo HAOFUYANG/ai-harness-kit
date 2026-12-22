@@ -10,8 +10,8 @@
   - 删除 analysis 文档后，demo complex + architect 的 `must_read` 为 19 项、约 8.34 万字符；bugfix + architect 为 14 项、约 4.8 万字符。
   - 待设计：读取预算提示，以及 `optional_read` 的优先级和“为什么可能读”的说明。
 - [ ] **role 没有进入主执行流程**
-  - 内置 workflow 的 `roles` 只是建议名单；所有 builtin `steps` 都没有 `roles`（字符串步骤），没有把步骤指派给角色。
-  - `task context` 只有显式传 `--role` 才会加载角色 prompt；入口提示里只是 `<角色>` 占位，不保证会被选择。`task delegate` 是当前唯一实际把 role prompt 写进 handoff 的路径。
+  - 除新 `starlink-task` 外，内置 workflow 的 `roles` 仍主要是建议名单；quick / complex / bugfix / research 的 `steps` 都没有 `roles`（字符串步骤），没有把步骤指派给角色。
+  - 其他 workflow 的 `task context` 只有显式传 `--role` 才会加载角色 prompt；入口提示里只是 `<角色>` 占位。`starlink-task` 已先接入 step→role 和 developer skill，其他 workflow 尚未采用。
   - 待改：workflow steps 声明角色；`task context` 返回 step-role、按当前 role 过滤步骤并自动加载对应 role prompt；没有 role 时明确选择或默认 `lead`；补回归测试。
 - [ ] **workflow / 标准定义变更与 check 快照**
   - `task_context` 实时读取 workflow、custom 定义和 standards catalog；这些定义不在 `evidence_fingerprint` 中。

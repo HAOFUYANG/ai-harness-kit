@@ -187,13 +187,18 @@ def workflow_record(identifier: str, payload: dict, *, origin: str) -> dict:
         raise HarnessError("workflow id 不合法")
     if not isinstance(payload, dict):
         raise HarnessError("workflow 必须是对象")
+    command = str(payload.get("command") or f"harness-{identifier}")
+    if not _is_id(command):
+        raise HarnessError("workflow.command 不合法")
     record = {
         "title": _text(payload.get("title"), "workflow.title"),
+        "command": command,
         "prompt": f".harness/workflows/{identifier}.md" if origin == "builtin"
         else f"{CUSTOM_WORKFLOWS}/{identifier}.json",
         "roles": _string_list(payload.get("roles", []), "workflow.roles"),
         "steps": _normalize_steps(payload.get("steps")),
         "deliverables": _string_list(payload.get("deliverables", []), "workflow.deliverables"),
+        "skill_files": _string_list(payload.get("skill_files", []), "workflow.skill_files"),
         "required_artifacts": _string_list(payload.get("required_artifacts", _DEFAULT_ARTIFACTS),
                                             "workflow.required_artifacts"),
         "required_gates": _string_list(payload.get("required_gates", []), "workflow.required_gates"),

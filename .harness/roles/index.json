@@ -9,7 +9,8 @@
       "workflows": [
         "bugfix",
         "complex",
-        "quick"
+        "quick",
+        "starlink-task"
       ],
       "origin": "builtin",
       "uses": []
@@ -73,6 +74,17 @@
       "origin": "builtin",
       "uses": []
     },
+    "developer": {
+      "title": "开发工程师",
+      "description": "按任务需要承担前端、后端或全栈实现；读适用 skill 和约定，写实现与必要测试。",
+      "prompt": ".harness/roles/developer.md",
+      "mode": "subagent",
+      "workflows": [
+        "starlink-task"
+      ],
+      "origin": "builtin",
+      "uses": []
+    },
     "qa": {
       "title": "测试工程师",
       "description": "围绕验收和风险验证；记录命令、退出码、证据与未覆盖场景。",
@@ -81,7 +93,8 @@
       "workflows": [
         "bugfix",
         "complex",
-        "quick"
+        "quick",
+        "starlink-task"
       ],
       "origin": "builtin",
       "uses": []
@@ -94,7 +107,8 @@
       "workflows": [
         "bugfix",
         "complex",
-        "research"
+        "research",
+        "starlink-task"
       ],
       "origin": "builtin",
       "uses": []

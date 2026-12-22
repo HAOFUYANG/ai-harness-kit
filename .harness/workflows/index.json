@@ -3,6 +3,7 @@
   "workflows": {
     "quick": {
       "title": "快速研发",
+      "command": "harness-quick",
       "prompt": ".harness/workflows/quick.md",
       "roles": [
         "lead",
@@ -31,6 +32,7 @@
         "验证记录",
         "交付说明"
       ],
+      "skill_files": [],
       "required_artifacts": [
         "brief.md",
         "context.md",
@@ -73,6 +75,7 @@
     },
     "complex": {
       "title": "复杂场景",
+      "command": "harness-complex",
       "prompt": ".harness/workflows/complex.md",
       "roles": [
         "product",
@@ -117,6 +120,7 @@
         "回归和审查证据",
         "迁移及回滚说明"
       ],
+      "skill_files": [],
       "required_artifacts": [
         "brief.md",
         "plan.md",
@@ -157,6 +161,7 @@
     },
     "bugfix": {
       "title": "Bug 修复",
+      "command": "harness-bugfix",
       "prompt": ".harness/workflows/bugfix.md",
       "roles": [
         "lead",
@@ -191,6 +196,7 @@
         "修复与回归测试",
         "验证记录与影响范围"
       ],
+      "skill_files": [],
       "required_artifacts": [
         "brief.md",
         "plan.md",
@@ -236,8 +242,130 @@
       "version": 1,
       "origin": "builtin"
     },
+    "starlink-task": {
+      "title": "Starlink 代码研发",
+      "command": "starlink-task",
+      "prompt": ".harness/workflows/starlink-task.md",
+      "roles": [
+        "lead",
+        "developer",
+        "qa",
+        "reviewer"
+      ],
+      "steps": [
+        {
+          "id": "scope",
+          "title": "对齐目标、验收和前端 / 后端 / 全栈边界，定位目标代码与项目约定",
+          "uses": [],
+          "description": "开发工程师核对现有行为、接口或交互契约；范围不明的先记录并确认。",
+          "roles": [
+            "lead",
+            "developer"
+          ]
+        },
+        {
+          "id": "skill-plan",
+          "title": "读取 workflow skill 与适用规范，写实现方案和验证计划",
+          "uses": [
+            {
+              "type": "skill",
+              "target": "starlink-task"
+            }
+          ],
+          "description": "读取 `.harness/skills/starlink-task/SKILL.md`；按需读前端/后端标准，在 plan.md 写清步骤、文件范围、契约和验证点。",
+          "roles": [
+            "developer"
+          ]
+        },
+        {
+          "id": "implement",
+          "title": "实现前端、后端或全栈代码及必要测试",
+          "uses": [],
+          "description": "按确认的方案与 skill 实现，接口、数据、组件与调用方一起维护。",
+          "roles": [
+            "developer"
+          ]
+        },
+        {
+          "id": "verify",
+          "title": "运行相关检查与测试，修复失败并复核差异",
+          "uses": [],
+          "description": "记录实际命令和结果；失败回到实现，不得跳过检查后宣称通过。",
+          "roles": [
+            "developer",
+            "qa"
+          ]
+        },
+        {
+          "id": "review",
+          "title": "独立审查并关闭阻塞问题",
+          "uses": [],
+          "description": "检查正确性、回归、安全和验收证据，留下审查结论。",
+          "roles": [
+            "reviewer"
+          ]
+        },
+        {
+          "id": "deliver",
+          "title": "负责人确认业务验收并完成交付",
+          "uses": [],
+          "description": "审查 collect 后重新 check（delegate 会清除旧 last_check），核对证据、风险和未决问题后执行 finish。",
+          "roles": [
+            "lead"
+          ]
+        }
+      ],
+      "deliverables": [
+        "前端 / 后端 / 全栈实现与必要测试",
+        "实现与验证证据",
+        "审查结论与残余风险",
+        "交付说明"
+      ],
+      "skill_files": [
+        ".harness/skills/starlink-task/SKILL.md"
+      ],
+      "required_artifacts": [
+        "brief.md",
+        "plan.md",
+        "context.md",
+        "delivery.md"
+      ],
+      "required_gates": [],
+      "context_policy": {
+        "strategy": "engineering-first",
+        "search_scope": "targeted",
+        "required_reads": [
+          "验收标准原文",
+          "目标代码、直接调用方与相关测试",
+          "项目约定与适用 skill",
+          "接口、数据或交互契约（按改动面）",
+          "适用的标准条目"
+        ],
+        "deferred_reads": [
+          "无关模块",
+          "整份标准包",
+          "历史 run 日志"
+        ],
+        "required_evidence": [
+          "implementation",
+          "verification"
+        ],
+        "escalate_if": [],
+        "standard_packs": [
+          "enterprise-harness"
+        ]
+      },
+      "subagent_policy": {
+        "allowed": true,
+        "required": false,
+        "review_required": true
+      },
+      "version": 1,
+      "origin": "builtin"
+    },
     "research": {
       "title": "产品调研",
+      "command": "harness-research",
       "prompt": ".harness/workflows/research.md",
       "roles": [
         "product",
@@ -272,6 +400,7 @@
         "对比矩阵",
         "建议与待验证假设"
       ],
+      "skill_files": [],
       "required_artifacts": [
         "brief.md",
         "plan.md",

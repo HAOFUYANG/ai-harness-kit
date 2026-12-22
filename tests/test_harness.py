@@ -160,7 +160,7 @@ class ProjectTest(unittest.TestCase):
 
     def test_all_workflows_can_create_and_resume(self):
         self.setup_project()
-        for kind in ("quick", "complex", "bugfix", "research"):
+        for kind in ("quick", "complex", "bugfix", "starlink-task", "research"):
             self.task(kind, kind)
             self.assertEqual(load_task(self.root, kind)["kind"], kind)
             self.assertTrue((self.root / task_path(kind, "context.md")).exists())

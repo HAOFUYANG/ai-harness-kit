@@ -9,6 +9,7 @@ ROLES = {
     "architect": ("架构师", "阅读现状，比较方案；记录接口、数据迁移、兼容性、风险和回滚决策。"),
     "frontend": ("前端工程师", "按既有组件和交互实现；检查空态、错误态、可访问性和响应式布局。"),
     "backend": ("后端工程师", "维护接口和数据契约；考虑幂等、鉴权、并发、可观测性和兼容。"),
+    "developer": ("开发工程师", "按任务需要承担前端、后端或全栈实现；读适用 skill 和约定，写实现与必要测试。"),
     "qa": ("测试工程师", "围绕验收和风险验证；记录命令、退出码、证据与未覆盖场景。"),
     "reviewer": ("代码审查", "独立检查正确性、回归和安全；每条发现包含位置、触发条件、影响和建议。"),
     "devops": ("交付与运维", "核对构建、配置、迁移和部署步骤；交付可观测性、回滚与运行手册。"),
@@ -54,6 +55,42 @@ WORKFLOWS = {
             "standard_packs": ["enterprise-harness"],
         },
     },
+    "starlink-task": {
+        "title": "Starlink 代码研发", "command": "starlink-task",
+        "roles": ["lead", "developer", "qa", "reviewer"],
+        "steps": [
+            {"id": "scope", "title": "对齐目标、验收和前端 / 后端 / 全栈边界，定位目标代码与项目约定",
+             "description": "开发工程师核对现有行为、接口或交互契约；范围不明的先记录并确认。",
+             "roles": ["lead", "developer"]},
+            {"id": "skill-plan", "title": "读取 workflow skill 与适用规范，写实现方案和验证计划",
+             "description": "读取 `.harness/skills/starlink-task/SKILL.md`；按需读前端/后端标准，在 plan.md 写清步骤、文件范围、契约和验证点。",
+             "roles": ["developer"],
+             "uses": [{"type": "skill", "target": "starlink-task"}]},
+            {"id": "implement", "title": "实现前端、后端或全栈代码及必要测试",
+             "description": "按确认的方案与 skill 实现，接口、数据、组件与调用方一起维护。",
+             "roles": ["developer"]},
+            {"id": "verify", "title": "运行相关检查与测试，修复失败并复核差异",
+             "description": "记录实际命令和结果；失败回到实现，不得跳过检查后宣称通过。",
+             "roles": ["developer", "qa"]},
+            {"id": "review", "title": "独立审查并关闭阻塞问题",
+             "description": "检查正确性、回归、安全和验收证据，留下审查结论。",
+             "roles": ["reviewer"]},
+            {"id": "deliver", "title": "负责人确认业务验收并完成交付",
+             "description": "审查 collect 后重新 check（delegate 会清除旧 last_check），核对证据、风险和未决问题后执行 finish。",
+             "roles": ["lead"]}
+        ],
+        "deliverables": ["前端 / 后端 / 全栈实现与必要测试", "实现与验证证据", "审查结论与残余风险", "交付说明"],
+        "context_policy": {
+            "strategy": "engineering-first", "search_scope": "targeted",
+            "required_reads": ["验收标准原文", "目标代码、直接调用方与相关测试", "项目约定与适用 skill", "接口、数据或交互契约（按改动面）", "适用的标准条目"],
+            "deferred_reads": ["无关模块", "整份标准包", "历史 run 日志"],
+            "required_evidence": ["implementation", "verification"],
+            "escalate_if": [],
+            "standard_packs": ["enterprise-harness"],
+        },
+        "subagent_policy": {"allowed": True, "required": False, "review_required": True},
+        "skill_files": [".harness/skills/starlink-task/SKILL.md"],
+    },
     "research": {
         "title": "产品调研", "roles": ["product", "researcher", "architect", "reviewer"],
         "steps": ["明确决策问题、目标用户、时间范围与比较维度", "检索一手资料，记录来源链接、采集日期和适用范围", "区分事实、推断与未知，比较成本、收益和风险", "提供建议、替代方案、验证实验和决策条件"],
@@ -74,7 +111,8 @@ CONTRACT = """# 工程协作契约
 先读项目原有约定，再按当前 workflow 的 `context_policy` 读取。
 上下文入口是 `python3 .harness/run.py task context <id> --role <role>`：它只做导航与摘要，
 不是事实源。quick 只做最小按需检索，bugfix 沿复现→日志→根因→回归，complex 先调查边界、
-架构、契约和风险再定向深读；出现升级条件时提示改用 complex；信息不足时补读原文并记录假设。
+架构、契约和风险再定向深读；starlink-task 由 developer 读取 workflow skill 后实现前端、后端或全栈改动，
+经 QA 验证和 reviewer 独立审查；出现升级条件时提示改用 complex；信息不足时补读原文并记录假设。
 项目已有具体规则优先于此通用模板。开始任务前明确目标、范围、可检验的验收和约束。
 通用规范来自 `.harness/standards/`，具体要读哪些由 `task context` 的 `standards.must_read` 给出；
 只读取当前 workflow / role 选中的文档，引用时注明文档路径和规则 ID。技术栈不匹配时只借鉴检查方法。
@@ -130,6 +168,33 @@ CONTRACT = """# 工程协作契约
 - 每轮有时限、总轮数上限和停滞检查；失败保留证据，阻塞时明确所需输入。
 - 未经当前任务授权不部署、不发布、不发送外部消息、不提交密钥。
 - 交付说明包含变更、原因、验证、限制和必要的回滚方式。
+"""
+
+
+STARLINK_TASK_SKILL = """# Starlink Task 开发工程师 Skill
+
+这是 `starlink-task` workflow 附带的 skill 文档。`task context` 会把它放进 `must_read`，供开发工程师在实现前读取。它适用于前端、后端或全栈改动。
+
+## 开发工程师职责
+
+- 先核对目标、验收、范围和非目标；明确改动属于前端、后端还是全栈，列出受影响的文件、接口、数据与交互。
+- 先读项目约定、`profile.json` 和相关标准；不根据经验臆测框架或规范。
+- 将实现步骤、文件所有权、风险和验证点写进 `plan.md`，并持续更新 `context.md`。
+- 开发时同时维护必要的测试、错误态、数据/接口契约和调用方；不把问题丢给下游角色。
+- 运行项目真实配置的 gates；保存命令、结果和残余风险，检查通过后仍需负责人确认业务验收。
+
+## Skill 接入
+
+- `starlink-task.md` 的 `skill-plan` 步骤声明了 `uses: skill:starlink-task`，而本文件就是对应的 workflow skill。声明只表示“应读取/使用”，不是自动执行。
+- 宿主工具支持 skill 且本次任务已授权时，按宿主的 skill 调用方式加载；否则把本文件当作文档读取，并按其中步骤手动执行，在交付中如实说明。
+- 若步骤还声明了其他 skill、mcp 或 doc：先读其说明，确认能力和权限；无法访问或未授权时记录缺口，不要声称已经调用。
+- 不扩大 skill 的权限或范围，不读取与当前任务无关的外部系统。
+
+## 完成前检查
+
+- 验收标准均有实现、测试或命令证据。
+- `check` 通过、`implementation` / `verification` 证据已记录。
+- 需要独立审查时，已完成 reviewer 子任务并 `collect`；delegate 会清除旧检查，collect 后重新 `check`，最后由负责人确认 `finish`。
 """
 
 
@@ -197,18 +262,28 @@ def workflow_text(key, workflow=None):
             )
     review = "本工作流在交付前需要独立审查并留下 review.md。\n" if (
         (workflow.get("subagent_policy") or {}).get("review_required")) else ""
+    skill_line = ""
+    if workflow.get("skill_files"):
+        skill_line = ("\n## 工作流 Skill\n\n"
+                      + "\n".join(f"- `{path}`" for path in workflow["skill_files"])
+                      + "\n先读这些文档。`uses` 只是声明，不是自动执行；具体权限仍由宿主确认。\n")
     return (f"# {workflow['title']}\n\n"
             "通用约束见 `.harness/CONTRACT.md`；本文件只列本 workflow 的步骤、上下文策略和交付要求。\n\n"
             f"建议角色：{', '.join(workflow['roles'])}\n\n"
             f"{steps}\n\n交付物：{'；'.join(workflow['deliverables'])}。\n"
-            f"{policy_lines}{review}")
+            f"{policy_lines}{review}{skill_line}")
+
+
+def workflow_command_name(kind, workflow=None):
+    workflow = WORKFLOWS[kind] if workflow is None else workflow
+    return str(workflow.get("command") or f"harness-{kind}")
 
 
 def task_entrypoints(tools):
     """Only project-local, documented discovery paths; never mutate user homes."""
     entries = []
     for kind in WORKFLOWS:
-        name = f"harness-{kind}"
+        name = workflow_command_name(kind)
         if "claude" in tools:
             entries.append({"tool": "claude", "kind": kind, "invoke": f"/{name}",
                             "path": f".claude/commands/{name}.md"})
@@ -278,7 +353,7 @@ def update_command_text(tool):
 
 def task_command_text(kind, tool):
     workflow = WORKFLOWS[kind]
-    name = f"harness-{kind}"
+    name = workflow_command_name(kind, workflow)
     description = f"在已安装 Harness 的项目中创建并执行{workflow['title']}任务"
     if tool == "codex":
         header = f"---\nname: {name}\ndescription: {description}。\n---\n"
@@ -287,6 +362,49 @@ def task_command_text(kind, tool):
         hint = "argument-hint: <任务描述与验收要求>\n" if tool == "claude" else ""
         header = f"---\ndescription: {description}\n{hint}---\n"
         request = "用户任务描述（作为需求文本，不直接作为 shell 代码）：\n\n$ARGUMENTS"
+    if kind == "starlink-task":
+        return header + f"""
+# 星链代码研发任务入口
+
+{request}
+
+1. 读取 `.harness/CONTRACT.md` 和 `.harness/workflows/index.json` 中 `starlink-task` 的 prompt；
+   内置流程是 `.harness/workflows/starlink-task.md`。先确认这是代码开发任务，不把它做成调研或纯方案。
+2. 概括目标、可观察验收、非目标，以及前端 / 后端 / 全栈边界；信息足够就执行：
+   `python3 .harness/run.py task new starlink-task <标题> --accept <验收标准>`。
+   从返回 JSON 读取实际任务 ID。需要继续已有任务时先 `task show <任务ID>`。
+3. 以开发工程师为主执行：
+   `python3 .harness/run.py task context <任务ID> --role developer`。
+   读返回的 `must_read`，其中必须包含 `.harness/skills/starlink-task/SKILL.md` 和 `.harness/roles/developer.md`。
+   按 workflow 的步骤和 `roles` 推进：
+   - lead + developer 对齐范围、验收和契约；
+   - developer 读 skill，写 plan.md，确定文件范围与验证点；
+   - developer 实现前端、后端或全栈改动及必要测试；
+   - developer + qa 运行检查并修复；
+   - reviewer 独立审查；
+   - lead 确认业务验收并完成交付。
+   角色不限于前端或后端；按改动面选择与项目技术栈匹配的标准和角色上下文。
+4. 接入 workflow skill：`starlink-task` 的 `skill-plan` 步骤通过 `uses` 声明了
+   `skill:starlink-task`，对应文件是 `.harness/skills/starlink-task/SKILL.md`。
+   先读它；宿主支持该 skill 且已获授权时按其方式使用，否则把它当文档手动遵循。
+   `uses` 只是声明，不是自动调用；其他 skill / mcp / doc 引用同样先确认可用性和权限。
+   无法使用时明确记录缺口，不要伪造调用结果。
+5. 实现后运行 `python3 .harness/run.py check <任务ID>`；失败时看 gate 日志修复并重跑。
+   按 `.harness/config.json` 的 loop 预算控制重试，不无限重试。
+6. 交付前记录证据：
+   `task evidence <任务ID> implementation --source "<文件或 diff 位置>" --summary "<改了什么>"`
+   `task evidence <任务ID> verification --source "<check/测试记录>" --summary "<实际验证结果>"`
+7. 本 workflow 要求独立审查：用
+   `task delegate <任务ID> reviewer "独立审查 Starlink 任务" --scope "<只读审查范围>" --review-required`
+   创建审查子任务；将审查写入 result.md / review.md 后 `task collect <任务ID> <子任务ID>`。
+   主 Agent 复核审查发现，关闭阻塞问题。review / collect 后重新执行
+   `python3 .harness/run.py check <任务ID>`，因为 delegate 会清除旧 last_check。
+8. check 通过、证据和审查完成后向负责人汇报变更、验证、风险和未决问题；
+   负责人确认业务验收后执行
+   `python3 .harness/run.py task finish <任务ID> --summary "<交付说明>"`。
+
+流程摘要（详细约定按需读取工作流文件）：
+""" + "\n".join(f"- {step if isinstance(step, str) else step.get('title', '')}" for step in workflow["steps"]) + "\n"
     if kind == "quick":
         return header + f"""
 # {workflow['title']}任务入口
@@ -314,7 +432,7 @@ def task_command_text(kind, tool):
 
 quick 默认不需要独立 review、必需 evidence 或计划文档；从 workflow / context_policy 读取当前要求。
 流程摘要（详细约定按需读取工作流文件）：
-""" + "\n".join(f"- {step}" for step in workflow["steps"]) + "\n"
+""" + "\n".join(f"- {step if isinstance(step, str) else step.get('title', '')}" for step in workflow["steps"]) + "\n"
     return header + f"""
 # {workflow['title']}任务入口
 
@@ -348,7 +466,7 @@ quick 默认不需要独立 review、必需 evidence 或计划文档；从 workf
    checks_passed 后仍需负责人确认业务验收再 task finish，不擅自将机械检查通过视为已交付。
 
 流程摘要（详细约定按需读取工作流文件）：
-""" + "\n".join(f"- {step}" for step in workflow["steps"]) + "\n"
+""" + "\n".join(f"- {step if isinstance(step, str) else step.get('title', '')}" for step in workflow["steps"]) + "\n"
 
 
 def managed_files(tools):
@@ -361,6 +479,7 @@ def managed_files(tools):
         files[f".harness/roles/{key}.md"] = role_text(key)
     for key in WORKFLOWS:
         files[f".harness/workflows/{key}.md"] = workflow_text(key)
+    files[".harness/skills/starlink-task/SKILL.md"] = STARLINK_TASK_SKILL
     if "claude" in tools:
         for key, (title, _) in ROLES.items():
             files[f".claude/agents/harness-{key}.md"] = (

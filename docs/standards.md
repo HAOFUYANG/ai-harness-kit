@@ -37,6 +37,7 @@ python3 .harness/run.py task context <任务编号> --role backend
 在 quick 流程中，标准范围进一步收紧：只保留 `general-principles-standard.md` 加当前角色的
 一份主规范（backend 为 `java-coding-standard.md`，qa 为 `unit-test-standard.md`），
 其余角色规范放入 `optional_read`。complex 才会使用 9 份核心设计规范加角色专题。
+`starlink-task` 的 developer 默认以设计总纲为必读，前端/后端编码与测试规范按改动面进入可选读取。
 
 ## 项目自己的标准包
 

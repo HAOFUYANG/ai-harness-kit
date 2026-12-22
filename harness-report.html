@@ -318,7 +318,7 @@ footer code{font-size:10.5px}
     <p class="hero-kicker">产品说明与使用指南</p>
     <h1>ai-harness-kit</h1>
     <p class="lede">面向 Claude Code、Codex、OpenCode、TRAE 的工程流程工具：用任务、检查、证据与交接管理 AI 开发。</p>
-    <p class="hero-meta"><span>Python 3.10+</span><span>标准库 · 无需 API Key</span><span>92 项自动化测试</span><span>9 个角色 · 4 种工作流程</span></p>
+    <p class="hero-meta"><span>Python 3.10+</span><span>标准库 · 无需 API Key</span><span>92 项自动化测试</span><span>10 个角色 · 5 种工作流程</span></p>
   </div>
 </header>
 
@@ -378,7 +378,7 @@ footer code{font-size:10.5px}
 
   <div class="note" style="margin-top:24px"><strong>验证记录：</strong><a href="development/validation/v0.11-demo-validation.md">演示项目验证</a> · <a href="development/validation/v0.11-selfhost-validation.md">ai-harness-kit 自举验证</a> · <a href="development/validation/v1.2-demo-validation.md">v1.0.1 三场景验证</a>。当前版本 v1.0.1，92 个自动化测试。
   </div>
-  <div class="note warn"><strong>当前范围：</strong>不内置 skill / MCP；workflow step 的 <code>uses</code> 只做声明校验，不会自动执行；尚未设计测试框架与跨机器锁；<code>update</code> 仅支持本地源码位置；日志脱敏是规则匹配，不保证覆盖所有格式。</div>
+  <div class="note warn"><strong>当前范围：</strong>不内置自动执行的 skill / MCP；<code>starlink-task</code> 的 workflow skill 只作为 <code>task context</code> 文档读取；workflow step 的 <code>uses</code> 只做声明校验，不会自动执行；尚未设计测试框架与跨机器锁；<code>update</code> 仅支持本地源码位置；日志脱敏是规则匹配，不保证覆盖所有格式。</div>
 </section>
 
 <!-- ======================= 02 CAPABILITIES ======================= -->
@@ -390,7 +390,7 @@ footer code{font-size:10.5px}
   <div class="grid g3">
     <article class="card cap"><div class="cap-top"><span class="cap-ico">01</span><span class="pill green">已实现</span></div><h3 class="cap-name">项目扫描 analyze</h3><div class="mini"><span>scan</span><i>→</i><span>profile.json</span><i>→</i><span>project.md</span></div><p class="desc">只读扫描仓库，生成技术栈、命令、候选 gates、风险、缺口与项目摘要；不执行项目代码。</p><button class="cap-link" data-open-process="analyze">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">02</span><span class="pill green">已实现</span></div><h3 class="cap-name">任务管理 task</h3><div class="mini"><span>task new</span><i>→</i><span>accept</span><i>→</i><span>check</span><i>→</i><span>finish</span></div><p class="desc">用 <code>task.json</code> 维护目标、验收、状态、依赖和子任务；<code>brief</code>、<code>plan</code>、<code>context</code> 随任务保存。</p><button class="cap-link" data-open-process="task">查看流程 →</button></article>
-    <article class="card cap"><div class="cap-top"><span class="cap-ico">03</span><span class="pill green">已实现</span></div><h3 class="cap-name">角色与工作流</h3><div class="mini"><span>roles</span><i>→</i><span>workflows</span><i>→</i><span>handoff</span></div><p class="desc">内置 9 个角色和 4 种工作流（quick / complex / bugfix / research），按任务类型选择步骤与参与角色。</p><button class="cap-link" data-open-process="task">查看流程 →</button></article>
+    <article class="card cap"><div class="cap-top"><span class="cap-ico">03</span><span class="pill green">已实现</span></div><h3 class="cap-name">角色与工作流</h3><div class="mini"><span>roles</span><i>→</i><span>workflows</span><i>→</i><span>handoff</span></div><p class="desc">内置 10 个角色和 5 种工作流（quick / complex / bugfix / research / starlink-task），按任务类型选择步骤与参与角色。</p><button class="cap-link" data-open-process="task">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">04</span><span class="pill green">v0.11</span></div><h3 class="cap-name">自定义定义</h3><div class="mini"><span>.harness/custom</span><i>→</i><span>load_catalog</span><i>→</i><span>index</span></div><p class="desc">用 JSON 新增或覆盖角色与工作流；workflow step 可以声明 <code>uses</code> 引用（skill / mcp / doc 等）。</p><button class="cap-link" data-open-process="custom">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">05</span><span class="pill green">已实现</span></div><h3 class="cap-name">质量门禁 check</h3><div class="mini"><span>fingerprint</span><i>→</i><span>gate subprocess</span><i>→</i><span>check.json</span></div><p class="desc">按 <code>config.gates</code> 运行真实子进程，记录退出码、超时和日志；检查前后对比内容指纹。</p><button class="cap-link" data-open-process="check">查看流程 →</button></article>
     <article class="card cap"><div class="cap-top"><span class="cap-ico">06</span><span class="pill green">已实现</span></div><h3 class="cap-name">受限循环 loop</h3><div class="mini"><span>worker</span><i>→</i><span>check</span><i>→</i><span>feedback</span><i>↺</i><span>round</span></div><p class="desc">按 <code>max_rounds</code> / <code>timeout</code> / <code>stagnation</code> 停止；失败日志保留，不无限重试。</p><button class="cap-link" data-open-process="loop">查看流程 →</button></article>
@@ -413,13 +413,14 @@ footer code{font-size:10.5px}
   </div>
   <div class="workflow-block">
     <p class="eyebrow">WORKFLOWS</p>
-    <h3>4 种内置工作流程</h3>
+    <h3>5 种内置工作流程</h3>
     <p>工作流程定义步骤、角色、交付物和 context_policy；检查与状态机制共用，finish 按 workflow 校验证据和独立审查。</p>
     <div class="wf-tabs" role="tablist" aria-label="工作流程切换">
       <button class="wf-tab" type="button" role="tab" data-wf="quick" aria-selected="true">quick · 快速研发</button>
       <button class="wf-tab" type="button" role="tab" data-wf="complex" aria-selected="false">complex · 复杂场景</button>
       <button class="wf-tab" type="button" role="tab" data-wf="bugfix" aria-selected="false">bugfix · Bug 修复</button>
       <button class="wf-tab" type="button" role="tab" data-wf="research" aria-selected="false">research · 产品调研</button>
+      <button class="wf-tab" type="button" role="tab" data-wf="starlink-task" aria-selected="false">starlink-task · 代码研发</button>
     </div>
     <div class="wf-head"><div><h4 id="wfTitle"></h4><p id="wfDesc"></p></div><span class="wf-use" id="wfUse"></span></div>
     <div class="wf-roles" id="wfRoles"></div>
@@ -492,7 +493,7 @@ python3 .harness/run.py doctor</code></pre>
 + 用户名输入框加 autocomplete="username"
 + 密码输入框加 autocomplete="current-password"
 验收：这两个属性存在；pnpm 的 5 个检查通过；不新增依赖。</code></pre>
-      <p class="small">其他模式：<code>/harness-complex</code>（复杂功能）、<code>/harness-bugfix</code>（修问题）、<code>/harness-research</code>（调研）。</p>
+      <p class="small">其他模式：<code>/harness-complex</code>（复杂功能）、<code>/harness-bugfix</code>（修问题）、<code>/harness-research</code>（调研）、<code>/starlink-task</code>（前端 / 后端 / 全栈代码开发）。</p>
     </article>
     <article class="card manual-card">
       <span class="pill green">检查与交付</span><h3>门禁检查与验收</h3>
@@ -725,7 +726,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
           <div class="decision"><b>事实要看文件</b><p>任务状态看 task.json，不靠某个聊天窗口。</p></div>
           <div class="decision"><b>结论要有证据</b><p>检查真的运行，结果和日志都要留下。</p></div>
           <div class="decision"><b>规范不是样板</b><p>项目规范按 workflow / role 选读；技术栈不匹配时只借鉴方法。</p></div>
-          <div class="decision"><b>别添不需要的东西</b><p>按用户要求：不内置 skill 和 MCP。</p></div>
+          <div class="decision"><b>别添不需要的东西</b><p>不内置自动执行的 skill 和 MCP；starlink-task 的 workflow skill 只是必读文档。</p></div>
           <div class="decision"><b>升级不能闯祸</b><p>先预演、可回退、确认任务和笔记没变。</p></div>
         </div>
       </div>
@@ -742,7 +743,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <li><span class="pri">P1</span><span>多人同时改同一个任务 <small>现在只有“负责人”的记录，没有跨电脑的锁，冲突要靠 Git 或人协调。</small></span></li>
         <li><span class="pri">P1</span><span>自动叫起多个 AI 助手 <small>现在<code>delegate</code> 只写交接单，真要分给别的助手还需要外部工具支持。</small></span></li>
         <li><span class="pri">P1</span><span>Context Pack 剩余预算 <small>已把共享规则收敛到 CONTRACT 并删除 shared prompts；删除 analysis 文档后复杂场景仍有 19 项、约 8.34 万字符，context budget 与 optional 优先级仍待设计。</small></span></li>
-        <li><span class="pri">P1</span><span>role 没有进入主执行流程 <small>workflow.roles 只是建议名单，builtin steps 都没有指定角色；task_context 只有手动传 --role 才加载 role prompt，task delegate 是当前唯一实际使用 role 的路径。</small></span></li>
+        <li><span class="pri">P1</span><span>role 没有进入主执行流程 <small>starlink-task 已接入 step→role 与 developer skill；其他内置 workflow 的 steps 仍无角色指派，task_context 仍需手动传 --role。</small></span></li>
         <li><span class="pri">P1</span><span>workflow / 标准定义变化没有进 check 快照 <small>task context 实时读 custom 定义和 standards catalog；改了它们，旧 check 仍可能显示有效。</small></span></li>
         <li><span class="pri">P1</span><span>没有统一只读检索 <small>标准文档只能靠 workflow 路由，没被选中的文档难以按关键词发现。</small></span></li>
         <li><span class="pri">P1</span><span>custom 标准 catalog 校验还不够深 <small>documents / workflows / roles / quick_must_read 的类型和引用还没有逐项报告。</small></span></li>
@@ -760,7 +761,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <li><span class="pri">P2</span><span>扩大日志脱敏范围 <small>context / 旧版 task 里的检查记录 / handoffs 还不会自动脱敏。</small></span></li>
         <li><span class="pri">P2</span><span>更多平台和更完整的跨平台测试 <small>目前验证主要在 macOS 的 Python 3.11。</small></span></li>
       </ul>
-      <div class="note warn" style="margin:18px 0 0"><strong>已经明确暂不做：</strong>内置 skill / MCP、测试框架、自动调用收费模型、自动合并冲突、自动强覆盖文件、自动删除归档证据。</div>
+      <div class="note warn" style="margin:18px 0 0"><strong>已经明确暂不做：</strong>自动执行的内置 skill / MCP、测试框架、自动调用收费模型、自动合并冲突、自动强覆盖文件、自动删除归档证据。</div>
     </div>
   </div>
 </section>
@@ -929,6 +930,46 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       "建议与待验证假设"
     ],
     "note": "上下文策略 sources-first：先确定决策问题，再找一手来源并标注日期，区分事实/推断/未知；交付前记录 sources 与 comparison 证据。 调研一般不改业务代码；如果最后决定要做，再按目标选 quick 或 complex 开任务。"
+  },
+  {
+    "id": "starlink-task",
+    "tab": "代码开发 · 前端 / 后端",
+    "name": "Starlink 代码研发",
+    "desc": "通用代码开发流程：不限前端、后端或全栈。开发工程师读取 workflow skill，按验收实现并验证，经独立审查后交付。",
+    "use": "适用：前端 / 后端 / 全栈功能开发",
+    "roles": [
+      [
+        "lead",
+        "研发负责人"
+      ],
+      [
+        "developer",
+        "开发工程师"
+      ],
+      [
+        "qa",
+        "测试工程师"
+      ],
+      [
+        "reviewer",
+        "代码审查"
+      ]
+    ],
+    "steps": [
+      "对齐目标、验收和前端 / 后端 / 全栈边界，定位目标代码与项目约定",
+      "读取 workflow skill 与适用规范，写实现方案和验证计划",
+      "实现前端、后端或全栈代码及必要测试",
+      "运行相关检查与测试，修复失败并复核差异",
+      "独立审查并关闭阻塞问题",
+      "负责人确认业务验收并完成交付"
+    ],
+    "deliverables": [
+      "前端 / 后端 / 全栈实现与必要测试",
+      "实现与验证证据",
+      "审查结论与残余风险",
+      "交付说明"
+    ],
+    "note": "上下文策略 engineering-first：以 developer 为主，先读 .harness/skills/starlink-task/SKILL.md 和适用的前端/后端规范；步骤声明 skill 引用，task context 会把 skill 文件放入 must_read。uses 只是声明，不是自动执行；宿主支持并获授权时才调用。finish 前需记录 implementation / verification 并完成独立审查。"
   }
 ]
 </script>
@@ -1076,7 +1117,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "write",
         "title": "新建任务",
-        "desc": "用 quick / complex / bugfix / research 四种模式之一创建工作单，写清标题与验收。未指定 `--id` 时自动生成 `YYYYMMDD-<workflow>-<标题slug>-<4hex>` 的可读任务 ID。生成 `task.json`、`brief.md`（目标）、`plan.md`（计划）、`context.md`（进展）。",
+        "desc": "用 quick / complex / bugfix / research / starlink-task 五种模式之一创建工作单，写清标题与验收。未指定 `--id` 时自动生成 `YYYYMMDD-<workflow>-<标题slug>-<4hex>` 的可读任务 ID。生成 `task.json`、`brief.md`（目标）、`plan.md`（计划）、`context.md`（进展）。",
         "outputs": [
           "task.json",
           "brief.md",

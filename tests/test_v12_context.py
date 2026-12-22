@@ -67,6 +67,20 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertTrue(complex_context["review_required"])
         self.assertFalse(complex_context["review_satisfied"])
 
+        starlink = new_task(self.root, "starlink-task", "新增订单接口", acceptance=["接口可调用"])
+        starlink_context = task_context(self.root, starlink["id"], "developer")
+        starlink_paths = [item["path"] for item in starlink_context["must_read"]]
+        self.assertIn(".harness/skills/starlink-task/SKILL.md", starlink_paths)
+        self.assertIn(".harness/roles/developer.md", starlink_paths)
+        self.assertEqual(starlink_context["workflow"]["skill_files"],
+                         [".harness/skills/starlink-task/SKILL.md"])
+        self.assertEqual(set(starlink_context["pending_evidence"]),
+                         {"implementation", "verification"})
+        self.assertTrue(starlink_context["review_required"])
+        starlink_steps = load_catalog(self.root)["workflows"]["starlink-task"]["steps"]
+        self.assertTrue(all(step.get("roles") for step in starlink_steps))
+        self.assertTrue(starlink_steps[1]["uses"])
+
     def test_standards_pack_is_installed_and_routed_by_workflow_and_role(self):
         catalog = read_json(self.root, ".harness/runtime/harnesskit/standards_catalog.json")
         self.assertIn("enterprise-harness", catalog["packs"])

@@ -1,7 +1,7 @@
 # 项目上下文（ai-harness-kit 自动摘要）
 
 > 本文件是可人工维护的一页入口；机器事实在 `profile.json`。
-> 自动快照 `input_digest`：`sha256:e6c589da9a5ad30bf6dda7dec9287e889c61f2aa5e03c27cfa7aa8a0eb31daee`。
+> 自动快照 `input_digest`：`sha256:49d1ca874f0112618dd4d5186e48d6e52fc75610102d778e47716237195f193c`。
 > 命令是否通过仍须看 `check/runs` 的真实证据，不要只看本页。
 
 ## 项目

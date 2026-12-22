@@ -61,7 +61,7 @@ def parser():
     task = commands.add_parser("task", help="创建、分派、续接与验收任务")
     subs = task.add_subparsers(dest="task_command", required=True)
     new = subs.add_parser("new")
-    new.add_argument("kind", help="工作流程 id：内置 quick/complex/bugfix/research，或 .harness/custom/workflows/<id>.json")
+    new.add_argument("kind", help="工作流程 id：内置 quick/complex/bugfix/research/starlink-task，或 .harness/custom/workflows/<id>.json")
     new.add_argument("title")
     new.add_argument("--id")
     new.add_argument("--accept", action="append", default=[], help="可重复的验收标准")

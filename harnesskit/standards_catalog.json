@@ -126,6 +126,21 @@
             "design-rules/README.md"
           ],
           "optional": []
+        },
+        "starlink-task": {
+          "must_read": [
+            "design-rules/general-principles-standard.md"
+          ],
+          "optional": [
+            "design-rules/README.md",
+            "design-rules/java-coding-standard.md",
+            "design-rules/api-design-standard.md",
+            "design-rules/data-design-standard.md",
+            "design-rules/ui-design-standard.md",
+            "design-rules/ui-structure-reference.md",
+            "design-rules/unit-test-standard.md",
+            "design-rules/system-quality-standard.md"
+          ]
         }
       },
       "roles": {
@@ -217,6 +232,23 @@
           "optional": [],
           "quick_must_read": [
             "design-rules/project-init-standard.md"
+          ]
+        },
+        "developer": {
+          "must_read": [
+            "design-rules/general-principles-standard.md"
+          ],
+          "optional": [
+            "design-rules/java-coding-standard.md",
+            "design-rules/api-design-standard.md",
+            "design-rules/data-design-standard.md",
+            "design-rules/ui-design-standard.md",
+            "design-rules/ui-structure-reference.md",
+            "design-rules/unit-test-standard.md",
+            "design-rules/system-quality-standard.md"
+          ],
+          "quick_must_read": [
+            "design-rules/general-principles-standard.md"
           ]
         }
       }

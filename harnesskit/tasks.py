@@ -206,6 +206,9 @@ def task_context(root, task_id, role=None):
     ]
     if role_record:
         must_read.append(role_record.get("prompt"))
+    for skill_file in workflow.get("skill_files") or []:
+        if skill_file not in must_read:
+            must_read.append(skill_file)
     from .standards import standard_context
     standards = standard_context(root, list(policy.get("standard_packs") or []),
                                  task["workflow"]["id"], role)
@@ -272,7 +275,8 @@ def task_context(root, task_id, role=None):
                  "acceptance": list(task.get("acceptance") or [])},
         "workflow": {"id": task["workflow"]["id"], "title": workflow.get("title"),
                      "strategy": policy.get("strategy"),
-                     "search_scope": policy.get("search_scope")},
+                     "search_scope": policy.get("search_scope"),
+                     "skill_files": list(workflow.get("skill_files") or [])},
         "context_policy": policy,
         "role": {"id": role} if role_record else None,
         "must_read": files,

@@ -5,6 +5,7 @@
 
 上下文去重（2026-12-22）：共享规则统一到 `.harness/CONTRACT.md`，删除 `.harness/prompts/shared/*.md`，role / workflow prompt 仅保留差异；quick 必读继续收紧，complex 仍保留重流程。
 删除 analysis 主题文档（2026-12-22）：保留 `profile.json` / `project.md`，移除 `.harness/analysis/`、workflow `analysis_topics` 与 role `context_topics`；doctor 的 `analysis` 字段改为 `profile`。
+新增 starlink-task 代码研发入口（2026-12-22）：developer 角色读取 workflow skill，支持前端/后端/全栈；新增 workflow.command 自定义入口名为 starlink-task。
 
 ## 时间线总览
 

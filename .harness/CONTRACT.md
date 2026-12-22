@@ -3,7 +3,8 @@
 先读项目原有约定，再按当前 workflow 的 `context_policy` 读取。
 上下文入口是 `python3 .harness/run.py task context <id> --role <role>`：它只做导航与摘要，
 不是事实源。quick 只做最小按需检索，bugfix 沿复现→日志→根因→回归，complex 先调查边界、
-架构、契约和风险再定向深读；出现升级条件时提示改用 complex；信息不足时补读原文并记录假设。
+架构、契约和风险再定向深读；starlink-task 由 developer 读取 workflow skill 后实现前端、后端或全栈改动，
+经 QA 验证和 reviewer 独立审查；出现升级条件时提示改用 complex；信息不足时补读原文并记录假设。
 项目已有具体规则优先于此通用模板。开始任务前明确目标、范围、可检验的验收和约束。
 通用规范来自 `.harness/standards/`，具体要读哪些由 `task context` 的 `standards.must_read` 给出；
 只读取当前 workflow / role 选中的文档，引用时注明文档路径和规则 ID。技术栈不匹配时只借鉴检查方法。

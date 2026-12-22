@@ -27,6 +27,7 @@
 - 移除未实现的 `.harness/wiki/`、`.harness/extensions/` 默认占位和不再使用的 memory 功能（文件/CLI/提示/校验）；项目事实留在 `profile.json` / `project.md`，规范留在 `standards/`。
 - 移除 `.harness/analysis/` 的生成主题文档及 `analysis_topics` / `context_topics` 引用；`analyze` 只生成 `profile.json` 和 `project.md`。
 - `quick` 改为轻量执行：专属入口提示、不强制计划文档、标准只带“设计总纲 + 1 份角色主规范”，其余进 optional；跨边界则 `task reclassify` 到 complex。
+- 新增 `starlink-task` 代码研发流程与 `/starlink-task` 命令：`developer` 按需承担前端、后端或全栈实现，读取 `.harness/skills/starlink-task/SKILL.md` 并接入 `uses: skill:starlink-task` 声明。
 
 设计说明见 [development/releases/v1.0.1.md](development/releases/v1.0.1.md)；开发阶段的细化记录保留在
 [development/releases/v1.1.0.md](development/releases/v1.1.0.md)、[development/releases/v1.2.0.md](development/releases/v1.2.0.md)。
@@ -162,10 +163,17 @@ init 完成后，进入目标项目重新启动 CLI 会话，即可用安装的�
 | 复杂场景 | `/harness-complex 重构订单状态机` | `$harness-complex 重构订单状态机` |
 | Bug 修复 | `/harness-bugfix 修复重复扣款` | `$harness-bugfix 修复重复扣款` |
 | 产品调研 | `/harness-research 调研知识库产品` | `$harness-research 调研知识库产品` |
+| Starlink 代码研发 | `/starlink-task 给订单接口增加幂等控制` | `$starlink-task 给订单接口增加幂等控制` |
+
+**Starlink 代码研发**是通用的前端 / 后端 / 全栈代码开发流程，默认角色为
+`lead → developer → qa → reviewer`。`developer` 会在 `task context` 中读到
+`.harness/skills/starlink-task/SKILL.md`，并读取步骤中的 `uses: skill:starlink-task` 声明；
+宿主支持且获授权时才调用原生 skill，否则按该文档执行并如实记录。流程要求
+`implementation` / `verification` 证据和独立审查。
 
 这些指令输入到 **Agent 会话**，不是系统 shell。Agent 会创建任务并立即执行工作流，无需提前手工 task new；用户没有提供任务目标时会先询问目标。已有任务可在描述中明确“继续任务 ID”。命令是指令模板，执行仍遵循当前工具授权；检查通过后由负责人确认业务验收。
 
-Claude Code 使用 `.claude/commands/harness-*.md`，OpenCode 使用 `.opencode/commands/harness-*.md`。Codex 使用 `.agents/skills/harness-*/SKILL.md`，以 `$技能名` 或技能选择器调用，不承诺 `/harness-*` 语法；已弃用的用户级 `/prompts:*` 不在 init 范围。TRAE 保持显式 Rules 接入，不生成未经验证的命令注册文件。
+Claude Code 使用 `.claude/commands/harness-*.md`，OpenCode 使用 `.opencode/commands/harness-*.md`；`starlink-task` 使用同名的 `.claude/commands/starlink-task.md` / `.opencode/commands/starlink-task.md`。Codex 使用 `.agents/skills/harness-*/SKILL.md`，`starlink-task` 使用 `.agents/skills/starlink-task/SKILL.md`，以 `$技能名` 或技能选择器调用，不承诺 `/harness-*` 语法；已弃用的用户级 `/prompts:*` 不在 init 范围。TRAE 保持显式 Rules 接入，不生成未经验证的命令注册文件。
 
 已初始化的 0.1.0 项目执行新版 `harness.py --project /path/to/project upgrade` 即可补装入口；不要用项目中的旧 runtime 期待获取新版本。`doctor` 的 task_entrypoints 会列出具体命令与安装状态。入口文件与角色文件一样受哈希检测、冲突保护和备份恢复管理。
 
@@ -197,7 +205,7 @@ python3 .harness/run.py task new quick "为列表增加筛选" --id filter \
 | OpenCode | `AGENTS.md`、`.opencode/commands/harness-*.md`、`.opencode/agents/harness-*.md` | 项目级 `mode: subagent`；例如 `@harness-qa` |
 | TRAE | `.harness/adapters/trae.md` | 在 IDE 项目 Rules 显式加入规则；自定义 Agent、独立会话或串行执行 |
 
-九种角色：研发负责人、产品经理、调研、架构、前端、后端、测试、代码审查、交付运维。
+十种角色：研发负责人、产品经理、调研、架构、前端、后端、开发工程师、测试、代码审查、交付运维。
 
 本工具建立角色契约和交接记录；`delegate` **只生成交接，不启动 Agent 进程**。原生子 Agent 的可用性、权限、模型和并行能力由具体工具版本及会话环境决定。TRAE 的规则路径没有在本工具中做自动加载保证。
 

@@ -55,11 +55,11 @@ class V04FeatureTest(unittest.TestCase):
             ".harness/standards/enterprise-harness/INDEX.md",
             ".harness/standards/enterprise-harness/PROVENANCE.md",
             ".harness/standards/enterprise-harness/design-rules/general-principles-standard.md",
+            ".harness/skills/starlink-task/SKILL.md",
         ):
             self.assertTrue((self.root / name).exists(), name)
         for name in (
             ".opencode/skills",
-            ".harness/skills",
             ".harness/mcp",
             ".harness/wiki",
             ".harness/extensions",
@@ -177,7 +177,7 @@ class V04FeatureTest(unittest.TestCase):
         config = self.root / ".opencode/opencode.jsonc"
         config.write_text(json.dumps(_LEGACY_OPENCODE_CONFIG), encoding="utf-8")
         skills_index = self.root / ".harness/skills/index.json"
-        skills_index.parent.mkdir()
+        skills_index.parent.mkdir(exist_ok=True)
         skills_index.write_text(json.dumps({"schema_version": 1, "skills": [
             {"id": "harness-old", "source": "builtin", "path": ".opencode/skills/harness-old/SKILL.md"}
         ]}), encoding="utf-8")
