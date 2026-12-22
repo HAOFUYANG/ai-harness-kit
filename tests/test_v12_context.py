@@ -48,7 +48,7 @@ class ContextPolicyTest(unittest.TestCase):
         must_paths = [item["path"] for item in context["must_read"]]
         self.assertIn(".harness/analysis/overview.md", must_paths)
         self.assertNotIn(".harness/analysis/architecture.md", must_paths)
-        self.assertIn(".harness/prompts/shared/evidence.md", must_paths)
+        self.assertFalse(any("prompts/shared" in path for path in must_paths))
         self.assertNotIn(f".harness/tasks/{quick['id']}/plan.md", must_paths)
         self.assertIn(f".harness/tasks/{quick['id']}/plan.md", context["optional_read"])
         for support in (".harness/analysis/index.json", ".harness/analysis/notes.md",
@@ -171,8 +171,10 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertIn("task delegate", task_command_text("complex", "claude"))
         workflows = load_catalog(self.root)["workflows"]
         self.assertNotIn("plan.md", workflow_text("quick", workflows["quick"]))
-        self.assertIn("更新 brief 和 plan", workflow_text("complex", workflows["complex"]))
-        self.assertIn("更新 brief 和 plan", workflow_text("complex"))
+        self.assertNotIn("更新 brief 和 plan", workflow_text("complex", workflows["complex"]))
+        self.assertIn("通用约束见 `.harness/CONTRACT.md`", workflow_text("complex"))
+        self.assertNotIn("plan.md", workflows["quick"]["required_artifacts"])
+        self.assertIn("plan.md", workflows["complex"]["required_artifacts"])
 
     def test_bugfix_finish_requires_named_source_evidence(self):
         task = new_task(self.root, "bugfix", "修复重复扣款", task_id="bug",

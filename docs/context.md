@@ -7,10 +7,9 @@
 
 | 文件 | 位置 |
 |---|---|
-| 事务契约、项目入口 | `.harness/CONTRACT.md`、`.harness/project.md` |
+| 工程协作契约、项目入口 | `.harness/CONTRACT.md`、`.harness/project.md` |
 | 当前任务文档 | `tasks/<id>/brief.md`、`context.md`、`task.json`；`plan.md` 必读于 complex 等非 quick 流程，quick 只放 `optional_read` |
 | 当前 workflow / role prompt | `.harness/workflows/*.md`、`.harness/roles/*.md`；custom 时是 JSON 路径 |
-| 共享硬规则 | `.harness/prompts/shared/*.md` |
 | 按 workflow policy 选择的项目分析 | `.harness/analysis/<topic>.md` |
 | 按 workflow / role 选择的标准规范 | `.harness/standards/**` 和 `.harness/custom/standards/**` |
 
@@ -32,6 +31,7 @@
 
 这些文件并非丢失：需要时通过 `task progress`、`logs ...` 或直接读文件查看。
 `task context` 的 `standards.missing` / `optional_read` 会把缺失项显式暴露出来。
+通用规则只写 `.harness/CONTRACT.md`；role / workflow 文件只写自己的差异，不再重复共享规则。
 
 `quick` 的入口提示是精简版：不预先要求 delegate、独立 review、required evidence 或 plan；
 如果触达跨模块、公共接口、迁移、安全权限等升级条件，先 `task reclassify <id> complex`。

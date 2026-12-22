@@ -103,7 +103,8 @@ def _prune_legacy_builtins(root, old, records, changes):
 
 def _prune_empty_builtin_dirs(root):
     for relative in (".opencode/skills", ".harness/skills", ".harness/mcp",
-                     ".harness/extensions", ".harness/wiki", ".harness/memory"):
+                     ".harness/extensions", ".harness/wiki", ".harness/memory",
+                     ".harness/prompts/shared"):
         folder = root / relative
         if not folder.is_dir():
             continue
@@ -314,7 +315,7 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
         HARNESS_README, HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256,
         HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256,
         HARNESS_README_V101B_SHA256, HARNESS_README_V101C_SHA256,
-        LOGS_README, SHARED_RULES,
+        HARNESS_README_V101D_SHA256, LOGS_README, PROMPTS_README,
         LOGS_README_V05_SHA256, LOGS_README_V101_SHA256,
     )
     from .scaffold import CUSTOM_README, registry_files, skeleton_files
@@ -371,21 +372,20 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
                 HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256,
                 HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256,
                 HARNESS_README_V101B_SHA256, HARNESS_README_V101C_SHA256,
+                HARNESS_README_V101D_SHA256,
             }
             and legacy_harness_readme != HARNESS_README.encode()):
         changes[".harness/README.md"] = HARNESS_README.encode()
-    for relative, legacy_hash, content_name in (
-        (".harness/prompts/shared/reading-order.md",
-         "b22d1c6a1937e6b3a5e9d68d0100d451f0be80555f959b5dc1aa3375da3d982d",
-         "reading-order.md"),
-        (".harness/prompts/shared/scope-and-handoff.md",
-         "067665fe204b96a6adf93c665101ef7d19189048fcd67306c6188193bdeb5e17",
-         "scope-and-handoff.md"),
-    ):
-        legacy_prompt = read_bytes(root, relative)
-        payload = SHARED_RULES[content_name].encode()
-        if legacy_prompt is not None and digest(legacy_prompt) == legacy_hash and legacy_prompt != payload:
-            changes[relative] = payload
+    shared_prompt_dir = root / ".harness/prompts/shared"
+    if shared_prompt_dir.is_dir():
+        for path in sorted(shared_prompt_dir.rglob("*")):
+            if path.is_file():
+                changes[path.relative_to(root).as_posix()] = None
+    legacy_prompts_readme = read_bytes(root, ".harness/prompts/README.md")
+    if (legacy_prompts_readme is not None
+            and digest(legacy_prompts_readme) == "79bb2a53daf1cd47f5dc5d03bdd1fd2b16533b671b5fffdeead1178abe6dbc24"
+            and legacy_prompts_readme != PROMPTS_README.encode()):
+        changes[".harness/prompts/README.md"] = PROMPTS_README.encode()
     legacy_custom_readme = read_bytes(root, ".harness/custom/README.md")
     if (legacy_custom_readme is not None
             and digest(legacy_custom_readme) == "ac45b5f2cc80a675790dee0352bf99573ac1815a6f3b1ba1528fc495af485a27"

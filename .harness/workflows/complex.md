@@ -1,5 +1,7 @@
 # 复杂场景
 
+通用约束见 `.harness/CONTRACT.md`；本文件只列本 workflow 的步骤、上下文策略和交付要求。
+
 建议角色：product, architect, lead, frontend, backend, qa, reviewer, devops
 
 1. 调查系统边界和需求，列出未知与风险
@@ -17,6 +19,4 @@
 - 默认暂缓：原始任务日志（按需定位）
 - finish 前需记录的 evidence key：requirements, architecture, risks
 - 升级为 complex 的情况：不适用
-- 先用 `task context <id> --role <role>` 查看当前上下文；信息不足时继续读原文，不要把摘要当事实或用假设填空。
 - 标准包：enterprise-harness；`task context` 会按当前 workflow / role 返回 `standards.must_read`。
-每一步必须有可追溯证据；失败回到相关步骤，范围变化更新 brief 和 plan。

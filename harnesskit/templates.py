@@ -102,12 +102,17 @@ CONTRACT = """# 工程协作契约
 - checks 通过表示机械检查通过，不等于业务验收；只有人工核验验收、交付物及子任务后才能 finish。
 - Bug 修复先复现、定位根因；调研保留来源及日期，区分事实、推断和未知。
 - 不把测试跳过、进程退出 0 或 Agent 自述作为交付成功的充分证据。
+- `.harness/profile.json` 的 `verified` 来自配置/实测；`inferred` / `unknown` 只能当假设。
+- 交付前写清改了什么、运行了什么、输出是什么、仍有什么风险；不得篡改 gate、测试、验收标准或配置来使检查通过。
 - 更新 Harness 自身用 `/harness-update` 或 `python3 .harness/run.py update ...`；不要手改
   `.harness/tasks` 或受管文件解决冲突。升级后的 `protected_unchanged` 必须为 true。
 
 ## 标准与交接
 - 通用规范装在各项目的 `.harness/standards/`；先看 `task context` 的 `standards.must_read`，只按当前 workflow / role 选读。
 - 引用规范时写文档路径和规则 ID（如 API-001）；技术栈不匹配时只借鉴方法，不照搬实现约束。
+- 只修改分配范围；范围外问题写入 context/result 交给主 Agent。scope 是协作约定，不是权限隔离，不能据此运行危险操作。
+- 子任务输入只有 handoff.md 及其显式引用，输出 result.md；不要写原始聊天记录、密钥或 token。
+- 看不到依赖结果或验收标准有歧义时先报告，不要自行扩大范围。
 - 任务中断或换人时用 `task checkpoint <id> --summary ... --next ...` 写结构化进度；
   `task handoff <id> --by <你> --to <接手人> ...` 会追加 `handoffs/H-*.md` 并设置 owner。
 - `progress.auto.json` 自动写入 state/next_actions；人工补充的 checkpoint 与它分开保存。
@@ -134,17 +139,8 @@ CONTRACT = """# 工程协作契约
 
 
 COMMON_ROLE_GUIDANCE = (
-    "按当前 workflow 的 `context_policy` 读取；先用 "
-    "`python3 .harness/run.py task context <id> --role <role>` 查看 Context Pack 与必读清单。\n"
-    "`roles/index.json` 的 `context_topics` 只是可选主题，不要求默认全量阅读；"
-    "信息不足时补读原文，不要用假设填空。\n"
-    "开始或续接前用 `python3 .harness/run.py task progress <id>` 查看自动进度分析。\n"
-    "需要规范依据时，先读 `task context` 的 `standards.must_read`，"
-    "只引用与当前任务相关的条目并写明文档路径/规则 ID。\n"
-    "把 profile 中的 `inferred` / `unknown` 当假设，不当作已验证事实。\n"
-    "仅操作分配的范围；发现范围外问题交回主 Agent。\n"
-    "输出：成果、证据（命令/链接/日期）、风险、未决问题和下一步。\n"
-    "不得虚构已执行的检查；没有证据时明确标记待验证。\n"
+    "先读 `.harness/CONTRACT.md`；用 `task context <id> --role <role>` 查看当前必须读的文件。\n"
+    "只在分配范围内修改，输出成果、证据、风险、未决问题和下一步。\n"
 )
 
 
@@ -198,8 +194,6 @@ def workflow_text(key, workflow=None):
             f"- 默认暂缓：{'；'.join(policy.get('deferred_reads') or []) or '无'}\n"
             f"- finish 前需记录的 evidence key：{', '.join(policy.get('required_evidence') or []) or '无'}\n"
             f"- 升级为 complex 的情况：{'；'.join(policy.get('escalate_if') or []) or '不适用'}\n"
-            "- 先用 `task context <id> --role <role>` 查看当前上下文；信息不足时继续读原文，"
-            "不要把摘要当事实或用假设填空。\n"
         )
         if policy.get("standard_packs"):
             policy_lines += (
@@ -208,16 +202,11 @@ def workflow_text(key, workflow=None):
             )
     review = "本工作流在交付前需要独立审查并留下 review.md。\n" if (
         (workflow.get("subagent_policy") or {}).get("review_required")) else ""
-    required_artifacts = workflow.get("required_artifacts")
-    if required_artifacts is None:
-        required_artifacts = ["brief.md", "plan.md", "context.md", "delivery.md"]
-    change_rule = ("每一步必须有可追溯证据；失败回到相关步骤，范围变化更新 brief 和 plan。\n"
-                   if "plan.md" in required_artifacts
-                   else "每一步必须有可追溯证据；失败回到相关步骤，范围变化重新分类并更新 brief。\n")
-    return (f"# {workflow['title']}\n\n建议角色：{', '.join(workflow['roles'])}\n\n"
+    return (f"# {workflow['title']}\n\n"
+            "通用约束见 `.harness/CONTRACT.md`；本文件只列本 workflow 的步骤、上下文策略和交付要求。\n\n"
+            f"建议角色：{', '.join(workflow['roles'])}\n\n"
             f"{steps}\n\n交付物：{'；'.join(workflow['deliverables'])}。\n"
-            f"{policy_lines}{review}"
-            f"{change_rule}")
+            f"{policy_lines}{review}")
 
 
 def task_entrypoints(tools):

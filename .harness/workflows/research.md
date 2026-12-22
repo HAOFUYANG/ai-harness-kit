@@ -1,5 +1,7 @@
 # 产品调研
 
+通用约束见 `.harness/CONTRACT.md`；本文件只列本 workflow 的步骤、上下文策略和交付要求。
+
 建议角色：product, researcher, architect, reviewer
 
 1. 明确决策问题、目标用户、时间范围与比较维度
@@ -16,6 +18,4 @@
 - 默认暂缓：无关资料全文
 - finish 前需记录的 evidence key：sources, comparison
 - 升级为 complex 的情况：不适用
-- 先用 `task context <id> --role <role>` 查看当前上下文；信息不足时继续读原文，不要把摘要当事实或用假设填空。
 - 标准包：enterprise-harness；`task context` 会按当前 workflow / role 返回 `standards.must_read`。
-每一步必须有可追溯证据；失败回到相关步骤，范围变化更新 brief 和 plan。

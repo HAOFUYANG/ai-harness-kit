@@ -57,7 +57,6 @@ class V04FeatureTest(unittest.TestCase):
             ".harness/standards/enterprise-harness/INDEX.md",
             ".harness/standards/enterprise-harness/PROVENANCE.md",
             ".harness/standards/enterprise-harness/design-rules/general-principles-standard.md",
-            ".harness/prompts/shared/evidence.md",
         ):
             self.assertTrue((self.root / name).exists(), name)
         for name in (
@@ -68,6 +67,7 @@ class V04FeatureTest(unittest.TestCase):
             ".harness/extensions",
             ".harness/memory",
             ".harness/standards/index.json",
+            ".harness/prompts/shared",
             ".harness/standards/enterprise-harness/context-map.json",
             ".harness/standards/enterprise-harness/hooks",
             ".harness/standards/enterprise-harness/gates",

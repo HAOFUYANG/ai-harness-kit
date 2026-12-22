@@ -27,12 +27,17 @@
 - checks 通过表示机械检查通过，不等于业务验收；只有人工核验验收、交付物及子任务后才能 finish。
 - Bug 修复先复现、定位根因；调研保留来源及日期，区分事实、推断和未知。
 - 不把测试跳过、进程退出 0 或 Agent 自述作为交付成功的充分证据。
+- `.harness/profile.json` 的 `verified` 来自配置/实测；`inferred` / `unknown` 只能当假设。
+- 交付前写清改了什么、运行了什么、输出是什么、仍有什么风险；不得篡改 gate、测试、验收标准或配置来使检查通过。
 - 更新 Harness 自身用 `/harness-update` 或 `python3 .harness/run.py update ...`；不要手改
   `.harness/tasks` 或受管文件解决冲突。升级后的 `protected_unchanged` 必须为 true。
 
 ## 标准与交接
 - 通用规范装在各项目的 `.harness/standards/`；先看 `task context` 的 `standards.must_read`，只按当前 workflow / role 选读。
 - 引用规范时写文档路径和规则 ID（如 API-001）；技术栈不匹配时只借鉴方法，不照搬实现约束。
+- 只修改分配范围；范围外问题写入 context/result 交给主 Agent。scope 是协作约定，不是权限隔离，不能据此运行危险操作。
+- 子任务输入只有 handoff.md 及其显式引用，输出 result.md；不要写原始聊天记录、密钥或 token。
+- 看不到依赖结果或验收标准有歧义时先报告，不要自行扩大范围。
 - 任务中断或换人时用 `task checkpoint <id> --summary ... --next ...` 写结构化进度；
   `task handoff <id> --by <你> --to <接手人> ...` 会追加 `handoffs/H-*.md` 并设置 owner。
 - `progress.auto.json` 自动写入 state/next_actions；人工补充的 checkpoint 与它分开保存。

@@ -5,9 +5,10 @@
 
 ## P1 — 下一阶段优先设计
 
-- [ ] **Context Pack 体积与内容重复**
-  - 当前 bugfix + architect 的 `must_read` 可到 20 项、约 5 万字符；CONTRACT、shared prompts、role、workflow、standards 有重叠。
-  - 待设计：单一权威来源、读取预算提示，以及 `optional_read` 的优先级和“为什么可能读”的说明。
+- [ ] **Context Pack 剩余预算**
+  - 已去除共享规则重复：通用规则只在 `.harness/CONTRACT.md`，删除 `.harness/prompts/shared/*.md`，role / workflow 只保留差异。
+  - 去重后 demo complex + architect 的 `must_read` 仍为 26 项、约 8.85 万字符；bugfix + architect 为 17 项、约 4.9 万字符。
+  - 待设计：读取预算提示，以及 `optional_read` 的优先级和“为什么可能读”的说明。
 - [ ] **workflow / 标准定义变更与 check 快照**
   - `task_context` 实时读取 workflow、custom 定义和 standards catalog；这些定义不在 `evidence_fingerprint` 中。
   - 待设计：把任务采用的定义快照纳入指纹，或在定义变化时让旧 check 失效。
@@ -82,6 +83,7 @@
 - v0.10 `/harness-update` 本地 source 更新与 protected snapshot。
 - v0.11 文件归属层（manifest tier）、`.harness/custom/` 自定义角色/工作流、step `uses` 引用、合并索引、自定义定义校验与 doctor definitions。
 - v1.0.1 标准包 / 自定义标准包 / context 覆盖、quick 轻量化、移除 memory / wiki / extensions。
+- v1.0.1 上下文去重：CONTRACT 作为唯一共享规则来源，删除 shared prompts，role / workflow 仅保留自身差异。
 
 ## 关联文档
 

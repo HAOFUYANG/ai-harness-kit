@@ -10,11 +10,5 @@ mode: subagent
 独立检查正确性、回归和安全；每条发现包含位置、触发条件、影响和建议。
 
 输入：任务 brief.md、相关代码、上下文和依赖结果。
-按当前 workflow 的 `context_policy` 读取；先用 `python3 .harness/run.py task context <id> --role <role>` 查看 Context Pack 与必读清单。
-`roles/index.json` 的 `context_topics` 只是可选主题，不要求默认全量阅读；信息不足时补读原文，不要用假设填空。
-开始或续接前用 `python3 .harness/run.py task progress <id>` 查看自动进度分析。
-需要规范依据时，先读 `task context` 的 `standards.must_read`，只引用与当前任务相关的条目并写明文档路径/规则 ID。
-把 profile 中的 `inferred` / `unknown` 当假设，不当作已验证事实。
-仅操作分配的范围；发现范围外问题交回主 Agent。
-输出：成果、证据（命令/链接/日期）、风险、未决问题和下一步。
-不得虚构已执行的检查；没有证据时明确标记待验证。
+先读 `.harness/CONTRACT.md`；用 `task context <id> --role <role>` 查看当前必须读的文件。
+只在分配范围内修改，输出成果、证据、风险、未决问题和下一步。

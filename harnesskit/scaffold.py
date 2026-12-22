@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from .content import (
     HARNESS_README, LOGS_README,
-    PROMPTS_README, PROMPT_TEMPLATES, ROLE_TOPICS, SHARED_RULES,
+    PROMPTS_README, PROMPT_TEMPLATES, ROLE_TOPICS,
 )
 from .definitions import default_roles, default_workflows, load_catalog
 from .storage import encoded
@@ -150,8 +150,6 @@ def skeleton_files(tools) -> dict[str, bytes]:
     files[".harness/README.md"] = HARNESS_README.encode()
     files[".harness/prompts/README.md"] = PROMPTS_README.encode()
     files[".harness/custom/README.md"] = CUSTOM_README.encode()
-    for name, text in SHARED_RULES.items():
-        files[f".harness/prompts/shared/{name}"] = text.encode()
     for name, text in PROMPT_TEMPLATES.items():
         files[f".harness/prompts/templates/{name}"] = text.encode()
     files[".harness/logs/README.md"] = LOGS_README.encode()

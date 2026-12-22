@@ -24,45 +24,15 @@ ANALYSIS_TOPICS = (
 
 PROMPTS_README = """# prompts/
 
-这里是**共享 prompt 片段**和**任务文件模板**，不是新的角色系统。
+这里只放**任务文档的参考模板**，不是新的规则来源，也不是角色/workflow 系统。
 
-- 内置角色在 `.harness/roles/*.md`；内置 workflow 在 `.harness/workflows/*.md`；
-- 用户新增或覆盖的定义放 `.harness/custom/{roles,workflows}/*.json`，由 `index.json` 统一指向；
-- 这里放所有角色共享的硬规则，以及 `task new` / `delegate` 用到的人类可读模板。
+- 通用协作规则只在 `.harness/CONTRACT.md`。
+- 内置角色在 `.harness/roles/*.md`；内置 workflow 在 `.harness/workflows/*.md`。
+- 用户新增或覆盖的定义放 `.harness/custom/{roles,workflows}/*.json`。
+- `task new` / `delegate` 会按代码生成正式文件；这里的 Markdown 模板仅供参考，不会自动读取。
 
-读取顺序：CONTRACT.md → project.md → 当前角色 prompt → 相关 analysis → 当前任务文件。
-不要把本目录当成完成证明；完成证据仍由 `check` / `runs` 提供。
+完成证据仍由 `check` / `runs` 提供。
 """
-
-SHARED_RULES = {
-    "evidence.md": """# 证据规则（所有角色共享）
-
-1. 没有真实命令/文件/界面证据，就不能说“已通过”“已完成”。
-2. `.harness/profile.json` 的 `verified` 来自配置或实测；`inferred`/`unknown` 只能作假设。
-3. 修改后重新验证；检查之后源码又变，旧证据无效。
-4. 提交前记录：改了什么、运行了什么、输出是什么、仍有什么风险。
-5. 不篡改 gate、测试、验收标准或配置来让检查通过。
-""",
-    "reading-order.md": """# 先读什么（所有角色共享）
-
-1. `.harness/project.md` — 一页入口；
-2. `.harness/profile.json` — 机器事实（先看 confidence / gaps）；
-3. `.harness/analysis/index.json` → 只读当前角色相关 topic；
-4. 当前任务 `brief.md` → `task.json` → `plan.md` → `context.md`；
-5. 需要规范依据时，读取 `task context` 返回的 `standards.must_read`。
-
-不要一次性读完整个仓库或全部 analysis；不要凭文件夹名猜规范。
-""",
-    "scope-and-handoff.md": """# 范围与交接规则（所有角色共享）
-
-- 只修改分配给自己的范围；发现范围外问题，写进 result/context 交回主 Agent。
-- 子任务输入只有 handoff.md（及其显式引用的文件）；输出是 result.md。
-- scope 是协作约定，不是权限隔离；不得据此假定可以运行危险操作。
-- 不把原始聊天记录、密钥、token 写进交接、结果或笔记。
-- 看不到依赖结果或验收标准有歧义时，先报告，不自行扩大范围。
-""",
-}
-
 
 TASK_BRIEF_TEMPLATE = """# {title}
 
@@ -187,7 +157,7 @@ HARNESS_README = """# ai-harness-kit 项目目录
 | `roles/` | 默认角色 prompt；`index.json` 是合并默认与自定义角色后的元数据 |
 | `workflows/` | 默认 workflow prompt；`index.json` 是结构与引用元数据 |
 | `custom/` | 用户自定义角色、工作流、标准包（`standards/` + `standards_catalog.json`）及提示词；升级不覆盖 |
-| `prompts/` | 共享 prompt 规则和任务文件模板 |
+| `prompts/` | 任务文件参考模板；通用规则只看 `CONTRACT.md` |
 | `tasks/` | 任务账本；`task.json` 是唯一状态源，`index.json` 是派生索引 |
 | `tasks/<id>/runs/` | 真实运行证据（不移动到 logs） |
 | `tasks/<id>/progress.auto.json` | 自动派生的当前进度/过期检查/下一步（不作为验收证据） |
@@ -235,6 +205,7 @@ HARNESS_README_V010_SHA256 = "042a7d4066bad6392fbd08c932f3a0c9bf66757aae5250b623
 HARNESS_README_V101_SHA256 = "273f9a9c35438d8f4f48ef748277f8c391aaccf33be314eefbc605a7a0fcb8b9"
 HARNESS_README_V101B_SHA256 = "877ee6ccb9637b200c06e418cd10acebc5e1839ac363400aa0deb8f4842f419b"
 HARNESS_README_V101C_SHA256 = "385051d7bbd0268399a17df95ce1fdd9f437827948faa4a0b6c070d1f2625bd6"
+HARNESS_README_V101D_SHA256 = "f24fd708da2b991efe8f16904ab3281bdec4e5fe6c24d4a3cdc5feda9a3a5293"
 
 LOGS_README = """# logs/
 

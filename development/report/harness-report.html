@@ -644,7 +644,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       <strong>证据看这里：</strong><code>tasks/&lt;编号&gt;/runs/</code> 下的 check.json 与 gate 日志。<br>
       <strong>规范看这里：</strong><code>.harness/standards/</code>，先从 <code>task context</code> 的 <code>standards.must_read</code> 开始。<br>
       <strong>设置看这里：</strong><code>.harness/config.json</code>（检查命令、循环设置、日志保留规则）。<br>
-      <strong>上下文看这里：</strong><code>task context</code> 还会显式列出 shared prompts、analysis/index、notes、progress 和 handoffs。</p>
+      <strong>上下文看这里：</strong><code>task context</code> 会列出 CONTRACT、当前 workflow/role、分析、标准和任务文件；不再重复加载 shared prompts。</p>
       <p class="small">任务状态记录当前情况，run 日志保留执行证据，标准包提供按场景选读的规范。这些文件职责分离。</p>
     </div>
     <div class="card">
@@ -743,7 +743,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <li><span class="pri">P1</span><span>升级后旧检查会过期 <small>因为更新也会改提示词和入口文件；要不要把这些不算进“文件有没有变”，需要再设计。</small></span></li>
         <li><span class="pri">P1</span><span>多人同时改同一个任务 <small>现在只有“负责人”的记录，没有跨电脑的锁，冲突要靠 Git 或人协调。</small></span></li>
         <li><span class="pri">P1</span><span>自动叫起多个 AI 助手 <small>现在<code>delegate</code> 只写交接单，真要分给别的助手还需要外部工具支持。</small></span></li>
-        <li><span class="pri">P1</span><span>Context Pack 太大、内容重复 <small>复杂场景的 must_read 可到 20 项、约 5 万字符；CONTRACT、shared prompts、role、workflow 和标准规则有重叠。</small></span></li>
+        <li><span class="pri">P1</span><span>Context Pack 剩余预算 <small>已把共享规则收敛到 CONTRACT 并删除 shared prompts；复杂场景仍有 26 项、约 8.85 万字符，context budget 与 optional 优先级仍待设计。</small></span></li>
         <li><span class="pri">P1</span><span>workflow / 标准定义变化没有进 check 快照 <small>task context 实时读 custom 定义和 standards catalog；改了它们，旧 check 仍可能显示有效。</small></span></li>
         <li><span class="pri">P1</span><span>没有统一只读检索 <small>analysis / standards 只能靠 workflow 路由，没被选中的文档难以按关键词发现。</small></span></li>
         <li><span class="pri">P1</span><span>custom 标准 catalog 校验还不够深 <small>documents / workflows / roles / quick_must_read 的类型和引用还没有逐项报告。</small></span></li>

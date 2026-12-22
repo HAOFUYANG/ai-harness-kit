@@ -19,7 +19,8 @@
 - 移除 memory 功能：不再生成 `.harness/memory/`，删除 CLI、提示、doctor 统计和保护快照中的 memory 分支；旧空占位会在升级时清理。
 - `quick` 入口改为专属精简提示，不再套用 complex 的 delegate/review/证据说明；`plan.md` 在 quick 只作可选阅读，`required_artifacts` 不含 plan；标准只保留设计总纲 + 角色主规范，其余进入 `optional_read`。
 - 新增项目自定义标准包：`.harness/custom/standards/<pack-id>/*.md` + `.harness/custom/standards_catalog.json`，自定义 workflow 的 `context_policy.standard_packs` 可引用；`task context` 合并 `origin: custom` 文档；未知包进入 definitions issue / `standards.missing`。
-- 补齐上下文覆盖：共享 `.harness/prompts/shared/*.md` 进入 `must_read`；`optional_read` 增加到 analysis/index、notes、README、config、custom README、prompts README、当前任务的 progress / delivery / handoffs。
+- 补齐上下文覆盖：`optional_read` 增加 analysis/index、notes、README、config、custom README、prompts README、当前任务的 progress / delivery / handoffs。
+- 去重：通用规则只由 `.harness/CONTRACT.md` 承担，role / workflow 只保留各自差异；删除 `.harness/prompts/shared/*.md`，不再重复读取。
 
 ## 1.0.0 — 2026-12-20（正式版）
 

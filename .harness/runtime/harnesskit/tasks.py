@@ -18,7 +18,6 @@ from .redact import redact_file, redact_text, redact_value
 from .storage import HarnessError, atomic, digest, encoded, manifest, now, read_bytes, read_json, safe
 from .definitions import load_catalog, role_text_for
 from .templates import workflow_text
-from .content import SHARED_RULES
 
 
 def _read_task_documents(root):
@@ -209,10 +208,6 @@ def task_context(root, task_id, role=None):
         must_read.append(role_record.get("prompt"))
     analysis = [f".harness/analysis/{topic}.md" for topic in policy.get("analysis_topics", [])]
     must_read.extend(analysis)
-    for name in SHARED_RULES:
-        shared_prompt = f".harness/prompts/shared/{name}"
-        if read_bytes(root, shared_prompt) is not None:
-            must_read.append(shared_prompt)
     from .standards import standard_context
     standards = standard_context(root, list(policy.get("standard_packs") or []),
                                  task["workflow"]["id"], role)
