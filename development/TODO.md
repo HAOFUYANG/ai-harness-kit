@@ -1,9 +1,22 @@
 # TODO / 待办与未实现边界
 
-最后更新：2026-12-20（v1.0.1）。
+最后更新：2026-12-22（v1.0.1）。
 只列需要继续设计或实现的事项；“当前不做的”也明确写出，避免以后重复讨论。
 
 ## P1 — 下一阶段优先设计
+
+- [ ] **Context Pack 体积与内容重复**
+  - 当前 bugfix + architect 的 `must_read` 可到 20 项、约 5 万字符；CONTRACT、shared prompts、role、workflow、standards 有重叠。
+  - 待设计：单一权威来源、读取预算提示，以及 `optional_read` 的优先级和“为什么可能读”的说明。
+- [ ] **workflow / 标准定义变更与 check 快照**
+  - `task_context` 实时读取 workflow、custom 定义和 standards catalog；这些定义不在 `evidence_fingerprint` 中。
+  - 待设计：把任务采用的定义快照纳入指纹，或在定义变化时让旧 check 失效。
+- [ ] **统一只读检索**
+  - 现在只有 workflow/role 路由，没有 analysis / standards 的 keyword 查询；未被 policy 选中的文档不容易发现。
+  - 待设计：只读 search 命令（analysis + 内置/自定义 standards），不引入向量库。
+- [ ] **custom 标准 catalog 深层校验**
+  - 当前只校验顶层 schema、pack id、内置 id 冲突；documents / workflows / roles / quick_must_read 的类型和引用还未逐项验证。
+  - 待设计：在 `load_catalog` / `doctor` 中报出结构化 issue，不留静默跳过。
 
 - [ ] **测试框架设计**（用户明确暂缓，尚未设计）
   - 当前 demo 无 test 脚本；`doctor` 会一直提示 `missing-test`。不要把它当已解决。
@@ -45,7 +58,6 @@
 - [ ] `check.started` / `run.started` 事件；run 对比与失败原因聚合。
 - [ ] `task next` 的调度更强（按 `check_is_current`/owner/任务依赖）；目前是简单依赖+优先级启发式。
 - [ ] 日志/报告中的 `worker` 工具调用与 token 使用——当前不记录，且需要隐私与成本权衡。
-- [ ] 更完整的内存索引检索（tag/path/status 之外的全文/语义，以及 database 化）。
 - [ ] `analysis` 输入 digest 不含 `AGENTS.md` / `CLAUDE.md`（有意排除以避免安装时 stale）；
   项目规则改动后需人工 `analyze --refresh` 才反映。
 - [ ] 文档中的历史版本发布 URL 仍可能是旧 tag；发布流程需要更新。
@@ -62,13 +74,14 @@
 ## 已完成（别重复做）
 
 - v0.4 项目分析/索引、任务依赖/优先级/审查。
-- v0.5 memory 生命周期；claim/checkpoint/handoff/progress。
+- v0.5 claim/checkpoint/handoff/progress（memory 已在 v1.0.1 移除）。
 - v0.6 自动脱敏；logs 查看/审计/清洗；.harness/.gitignore。
 - v0.7 移除内置 skill/MCP；project.md 摘要刷新修复。
 - v0.8 progress.auto.json 自动进度；task progress derived。
 - v0.9 logs archive/events 轮转。
 - v0.10 `/harness-update` 本地 source 更新与 protected snapshot。
 - v0.11 文件归属层（manifest tier）、`.harness/custom/` 自定义角色/工作流、step `uses` 引用、合并索引、自定义定义校验与 doctor definitions。
+- v1.0.1 标准包 / 自定义标准包 / context 覆盖、quick 轻量化、移除 memory / wiki / extensions。
 
 ## 关联文档
 

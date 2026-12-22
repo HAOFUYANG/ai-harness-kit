@@ -694,12 +694,12 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       <h3 style="margin-bottom:16px">版本时间线</h3>
       <ol class="timeline">
         <li><h3>v0.4 <span>项目分析</span></h3><p>不再用一套空模板：先扫描仓库，写项目资料、候选检查和缺口；加入任务依赖与优先级。</p></li>
-        <li><h3>v0.5 <span>记住经验，能交接</span></h3><p>增加“记忆”让团队留下教训；增加认领、交接单和进度，换人不用重讲。</p></li>
+        <li><h3>v0.5 <span>交接与进度</span></h3><p>增加认领、交接单和进度，换人不用重讲；当时的 memory 已在 v1.0.1 移除。</p></li>
         <li><h3>v0.6 <span>日志先遮敏感内容</span></h3><p>写入日志时自动把密码、token 等打码；能查看、审计和清洗旧日志。</p></li>
         <li><h3>v0.7 <span>学会做减法</span></h3><p>按要求移除了内置 skill 和 MCP；升级时清掉旧遗留；修好“项目摘要不刷新”。</p></li>
         <li><h3>v0.8 <span>进度自动写</span></h3><p>每次任务状态改变，自动生成当前阶段和下一步建议；旧的检查还作不作数也一眼能看到。</p></li>
         <li><h3>v0.9 <span>旧日志有去处</span></h3><p>旧日志集中收纳，关键检查记录保留；v1.0.1 起改为纯文本目录与普通 JSONL，不再压缩。</p></li>
-        <li><h3>v0.10 <span>安全升级</span></h3><p>升级前预演、升级后核对任务和记忆未变；出问题可根据备份编号恢复。</p></li>
+        <li><h3>v0.10 <span>安全升级</span></h3><p>升级前预演、升级后核对任务和笔记未变；出问题可根据备份编号恢复。</p></li>
         <li><h3>v0.11 <span>分好权，能扩展</span></h3><p>默认文件与用户文件分层；自定义角色/工作流合并进索引；步骤可以声明 skill、MCP 等引用。</p></li>
         <li><h3>v1.0.0 <span>正式版</span></h3><p>整合 v0.4–v0.11 能力，统一产品名 ai-harness-kit，正式版发布。</p></li>
         <li><h3>v1.0.1 <span>正式细化</span></h3><p>日志纯文本归档；可读 task/run/subtask 命名；workflow context_policy、task context / evidence / reclassify、finish 校验与 loop 日志预算。</p></li>
@@ -726,9 +726,9 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
           <div class="decision"><b>先加，不搬家</b><p>旧项目和旧任务的路径不改，只新增文件。</p></div>
           <div class="decision"><b>事实要看文件</b><p>任务状态看 task.json，不靠某个聊天窗口。</p></div>
           <div class="decision"><b>结论要有证据</b><p>检查真的运行，结果和日志都要留下。</p></div>
-          <div class="decision"><b>经验不是规定</b><p>记忆只是参考；先候选，确认后生效。</p></div>
+          <div class="decision"><b>规范不是样板</b><p>项目规范按 workflow / role 选读；技术栈不匹配时只借鉴方法。</p></div>
           <div class="decision"><b>别添不需要的东西</b><p>按用户要求：不内置 skill 和 MCP。</p></div>
-          <div class="decision"><b>升级不能闯祸</b><p>先预演、可回退、确认任务和记忆没变。</p></div>
+          <div class="decision"><b>升级不能闯祸</b><p>先预演、可回退、确认任务和笔记没变。</p></div>
         </div>
       </div>
     </div>
@@ -743,7 +743,10 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <li><span class="pri">P1</span><span>升级后旧检查会过期 <small>因为更新也会改提示词和入口文件；要不要把这些不算进“文件有没有变”，需要再设计。</small></span></li>
         <li><span class="pri">P1</span><span>多人同时改同一个任务 <small>现在只有“负责人”的记录，没有跨电脑的锁，冲突要靠 Git 或人协调。</small></span></li>
         <li><span class="pri">P1</span><span>自动叫起多个 AI 助手 <small>现在<code>delegate</code> 只写交接单，真要分给别的助手还需要外部工具支持。</small></span></li>
-        <li><span class="pri">P1</span><span>经验自动进来、自动想起 <small>目前要人主动写、主动搜；还不能按语义理解。</small></span></li>
+        <li><span class="pri">P1</span><span>Context Pack 太大、内容重复 <small>复杂场景的 must_read 可到 20 项、约 5 万字符；CONTRACT、shared prompts、role、workflow 和标准规则有重叠。</small></span></li>
+        <li><span class="pri">P1</span><span>workflow / 标准定义变化没有进 check 快照 <small>task context 实时读 custom 定义和 standards catalog；改了它们，旧 check 仍可能显示有效。</small></span></li>
+        <li><span class="pri">P1</span><span>没有统一只读检索 <small>analysis / standards 只能靠 workflow 路由，没被选中的文档难以按关键词发现。</small></span></li>
+        <li><span class="pri">P1</span><span>custom 标准 catalog 校验还不够深 <small>documents / workflows / roles / quick_must_read 的类型和引用还没有逐项报告。</small></span></li>
         <li><span class="pri">P1</span><span>日志归档的后续 <small>还不能真正删除旧归档、查询已归档事件、一直跟踪日志；归档后的 worker 详情读不到。</small></span></li>
         <li><span class="pri">P1</span><span>从网上更新 <small>现在只能指定本地源码文件夹，还不能写 Git 地址自动下载。</small></span></li>
       </ul>
@@ -752,9 +755,10 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       <span class="pill">以后再看</span>
       <ul class="todo-list">
         <li><span class="pri">P2</span><span>把项目知识做成可查的百科 <small>repo-wiki 尚未实现；已移除默认的 wiki / extensions 空占位。</small></span></li>
+        <li><span class="pri">P2</span><span>自定义 workflow 的自动命令入口 <small>目前只能用 task new &lt;custom-id&gt;，还不会生成 /harness-&lt;id&gt; 入口。</small></span></li>
         <li><span class="pri">P2</span><span>记录检查什么时候开始，比较两次运行的差别 <small>现在只记检查结束。</small></span></li>
         <li><span class="pri">P2</span><span>推荐下一步做得更聪明 <small>现在只看依赖和优先级。</small></span></li>
-        <li><span class="pri">P2</span><span>扩大日志脱敏范围 <small>context / 旧版 task 里的检查记录 / 记忆还不会自动脱敏。</small></span></li>
+        <li><span class="pri">P2</span><span>扩大日志脱敏范围 <small>context / 旧版 task 里的检查记录 / handoffs 还不会自动脱敏。</small></span></li>
         <li><span class="pri">P2</span><span>更多平台和更完整的跨平台测试 <small>目前验证主要在 macOS 的 Python 3.11。</small></span></li>
       </ul>
       <div class="note warn" style="margin:18px 0 0"><strong>已经明确暂不做：</strong>内置 skill / MCP、测试框架、自动调用收费模型、自动合并冲突、自动强覆盖文件、自动删除归档证据。</div>
@@ -935,7 +939,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
     "id": "init",
     "name": "安装 / 升级",
     "kind": "init · upgrade",
-    "tagline": "第一次把 Harness 装进项目，或接到新版本；升级时也会保护已有任务和记忆。",
+    "tagline": "第一次把 Harness 装进项目，或接到新版本；升级时也会保护已有任务和笔记。",
     "steps": [
       {
         "kind": "read",
@@ -1084,7 +1088,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "read",
         "title": "先读资料，再动手",
-        "desc": "读项目说明、相关分析、可复用记忆和任务文件；按对应工作流程与角色去做。"
+        "desc": "读项目说明、相关分析、适用规范和任务文件；按对应工作流程与角色去做。"
       },
       {
         "kind": "write",
@@ -1545,7 +1549,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
     "id": "update",
     "name": "更新 /harness-update",
     "kind": "update",
-    "tagline": "从新版本的源码位置升级 Harness；升级前后对比“受保护的数据”，确认任务和记忆没被动过。",
+    "tagline": "从新版本的源码位置升级 Harness；升级前后对比“受保护的数据”，确认任务和笔记没被动过。",
     "steps": [
       {
         "kind": "read",
@@ -1574,7 +1578,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "read",
         "title": "给受保护数据拍快照",
-        "desc": "升级前，对 任务的目标/验收/交接、记忆条目、`analysis/notes.md`、事件日志和 `project.md` 人工补充区算一个校验值。",
+        "desc": "升级前，对 任务的目标/验收/交接、`analysis/notes.md`、事件日志和 `project.md` 人工补充区算一个校验值。",
         "outputs": [
           "升级前快照"
         ]
@@ -1672,7 +1676,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "read",
         "title": "`doctor`：健康汇总",
-        "desc": "把 status、可用检查命令、任务入口、分析是否过期、缺口、记忆数量、日志审计放在一起看。",
+        "desc": "把 status、可用检查命令、任务入口、分析是否过期、缺口、标准包状态、日志审计放在一起看。",
         "outputs": [
           "健康汇总"
         ]
@@ -1680,7 +1684,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "gate",
         "title": "看提醒，不是看红叉",
-        "desc": "例如“没有配置质量检查”“没有测试脚本”“分析过期了”“有候选记忆”“日志里发现可疑内容”。按提醒去处理。",
+        "desc": "例如“没有配置质量检查”“没有测试脚本”“分析过期了”“标准包缺文档”“日志里发现可疑内容”。按提醒去处理。",
         "outputs": [
           "warnings"
         ]
