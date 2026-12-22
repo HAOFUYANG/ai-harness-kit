@@ -4,7 +4,7 @@
 
 建议角色：lead, developer, qa, reviewer
 
-1. 对齐目标、验收和前端 / 后端 / 全栈边界，定位目标代码与项目约定 — 开发工程师核对现有行为、接口或交互契约；范围不明的先记录并确认。
+1. 对齐目标、验收和前端 / 后端 / 全栈边界，定位目标代码与项目约定 — 开发工程师核对现有行为、接口或交互契约；范围不明的先记录并确认。只有任务有 depends_on、与旧任务在文件/接口/tag 上重叠或属于重复故障时，才用 task list 找相关历史任务，读其 delivery.md、context.md 与最近通过检查；其他历史不默认读取。
    - 参与角色：lead, developer
 2. 读取 workflow skill 与适用规范，写实现方案和验证计划 — 读取 `.harness/skills/starlink-task/SKILL.md`；按需读前端/后端标准，在 plan.md 写清步骤、文件范围、契约和验证点。
    - 建议引用（声明，不是自动执行）：skill:starlink-task
@@ -23,8 +23,8 @@
 ## 上下文策略
 
 - 策略：engineering-first；检索范围：targeted
-- 必读：验收标准原文；目标代码、直接调用方与相关测试；项目约定与适用 skill；接口、数据或交互契约（按改动面）；适用的标准条目
-- 默认暂缓：无关模块；整份标准包；历史 run 日志
+- 必读：验收标准原文；目标代码、直接调用方与相关测试；项目约定与适用 skill；接口、数据或交互契约（按改动面）；适用的标准条目；相关历史任务的交付与验证证据（仅在依赖、文件/接口重叠或重复故障时）
+- 默认暂缓：无关模块；整份标准包；无关历史任务；历史 run 日志（仅排障或审计时）
 - finish 前需记录的 evidence key：implementation, verification
 - 升级为 complex 的情况：不适用
 - 标准包：enterprise-harness；`task context` 会按当前 workflow / role 返回 `standards.must_read`。

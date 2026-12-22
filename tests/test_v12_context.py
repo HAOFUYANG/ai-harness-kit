@@ -80,6 +80,10 @@ class ContextPolicyTest(unittest.TestCase):
         starlink_steps = load_catalog(self.root)["workflows"]["starlink-task"]["steps"]
         self.assertTrue(all(step.get("roles") for step in starlink_steps))
         self.assertTrue(starlink_steps[1]["uses"])
+        self.assertTrue(any("相关历史任务" in item for item in
+                            starlink_context["context_policy"]["required_reads"]))
+        self.assertIn("无关历史任务", starlink_context["context_policy"]["deferred_reads"])
+        self.assertIn("depends_on", starlink_steps[0]["description"])
 
     def test_standards_pack_is_installed_and_routed_by_workflow_and_role(self):
         catalog = read_json(self.root, ".harness/runtime/harnesskit/standards_catalog.json")

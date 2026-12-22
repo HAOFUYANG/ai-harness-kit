@@ -60,7 +60,7 @@ WORKFLOWS = {
         "roles": ["lead", "developer", "qa", "reviewer"],
         "steps": [
             {"id": "scope", "title": "对齐目标、验收和前端 / 后端 / 全栈边界，定位目标代码与项目约定",
-             "description": "开发工程师核对现有行为、接口或交互契约；范围不明的先记录并确认。",
+             "description": "开发工程师核对现有行为、接口或交互契约；范围不明的先记录并确认。只有任务有 depends_on、与旧任务在文件/接口/tag 上重叠或属于重复故障时，才用 task list 找相关历史任务，读其 delivery.md、context.md 与最近通过检查；其他历史不默认读取。",
              "roles": ["lead", "developer"]},
             {"id": "skill-plan", "title": "读取 workflow skill 与适用规范，写实现方案和验证计划",
              "description": "读取 `.harness/skills/starlink-task/SKILL.md`；按需读前端/后端标准，在 plan.md 写清步骤、文件范围、契约和验证点。",
@@ -82,8 +82,8 @@ WORKFLOWS = {
         "deliverables": ["前端 / 后端 / 全栈实现与必要测试", "实现与验证证据", "审查结论与残余风险", "交付说明"],
         "context_policy": {
             "strategy": "engineering-first", "search_scope": "targeted",
-            "required_reads": ["验收标准原文", "目标代码、直接调用方与相关测试", "项目约定与适用 skill", "接口、数据或交互契约（按改动面）", "适用的标准条目"],
-            "deferred_reads": ["无关模块", "整份标准包", "历史 run 日志"],
+            "required_reads": ["验收标准原文", "目标代码、直接调用方与相关测试", "项目约定与适用 skill", "接口、数据或交互契约（按改动面）", "适用的标准条目", "相关历史任务的交付与验证证据（仅在依赖、文件/接口重叠或重复故障时）"],
+            "deferred_reads": ["无关模块", "整份标准包", "无关历史任务", "历史 run 日志（仅排障或审计时）"],
             "required_evidence": ["implementation", "verification"],
             "escalate_if": [],
             "standard_packs": ["enterprise-harness"],
@@ -182,6 +182,17 @@ STARLINK_TASK_SKILL = """# Starlink Task 开发工程师 Skill
 - 将实现步骤、文件所有权、风险和验证点写进 `plan.md`，并持续更新 `context.md`。
 - 开发时同时维护必要的测试、错误态、数据/接口契约和调用方；不把问题丢给下游角色。
 - 运行项目真实配置的 gates；保存命令、结果和残余风险，检查通过后仍需负责人确认业务验收。
+
+## 历史开发任务记录
+
+默认不读取其他历史任务。只在以下情况定向读取：
+
+- 当前任务通过 `depends_on` 依赖其他任务；
+- 当前改动与旧任务的同一文件、接口、数据或 tag 重叠；
+- 正在处理同类重复故障，需要查看以前的根因和修复记录。
+
+先用 `task list` 找到相关任务，再读它的 `delivery.md`、`context.md`、最近通过的 `check` 和相关 handoff；
+只读与当前验收有关的部分。不要默认加载全部历史任务、事件日志或 run 日志。
 
 ## Skill 接入
 
@@ -384,6 +395,9 @@ def task_command_text(kind, tool):
    - reviewer 独立审查；
    - lead 确认业务验收并完成交付。
    角色不限于前端或后端；按改动面选择与项目技术栈匹配的标准和角色上下文。
+   仅在任务有 `depends_on`、与旧任务在文件 / 接口 / tag 上重叠或属于重复故障时，
+   先用 `python3 .harness/run.py task list` 找到相关任务，再读其 `delivery.md`、`context.md`
+   和最近通过的 `check`；只读与当前验收有关的部分，不默认加载全部历史任务记录。
 4. 接入 workflow skill：`starlink-task` 的 `skill-plan` 步骤通过 `uses` 声明了
    `skill:starlink-task`，对应文件是 `.harness/skills/starlink-task/SKILL.md`。
    先读它；宿主支持该 skill 且已获授权时按其方式使用，否则把它当文档手动遵循。

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kit_version": "1.0.1",
   "installed_at": "2026-10-18T00:20:54.915852+00:00",
-  "updated_at": "2026-12-22T11:05:36.388795+00:00",
+  "updated_at": "2026-12-22T11:12:23.052781+00:00",
   "tools": [
     "claude",
     "codex",
@@ -62,17 +62,17 @@
     },
     ".claude/commands/starlink-task.md": {
       "kind": "file",
-      "sha256": "21636a8ae39f6ce6ff6f9f2cf512db76ec2342497b4911233b837afd7fd3894f",
+      "sha256": "77a664077417c31c4e40ba38d7f97f241bc5ee455214815c91cf00dd448d06e1",
       "tier": "default"
     },
     ".opencode/commands/starlink-task.md": {
       "kind": "file",
-      "sha256": "f5ac9a96c43f53dc18822af5ee315db0b63ea530e5c0301796d772294a9d2eed",
+      "sha256": "ed1be30714a670b4271863cf17e3ba02ee9e8b30f47e9d5dfa1027be964e7858",
       "tier": "default"
     },
     ".agents/skills/starlink-task/SKILL.md": {
       "kind": "file",
-      "sha256": "33cbb37bd435dde33533a1e068a9acf7732d62319d31185b3a38e406a2990604",
+      "sha256": "ca66b8b7520d4489e39fe1fb5a50ed9534c116e5ff04d2732a560e1f7a32619d",
       "tier": "default"
     },
     ".claude/commands/harness-research.md": {
@@ -172,7 +172,7 @@
     },
     ".harness/workflows/starlink-task.md": {
       "kind": "file",
-      "sha256": "6038aff6535c933c3352d88c9a941554def0c98d9785f1d661f4d0f293a62db2",
+      "sha256": "27e6438f64903162a7f9e03d1f544da188219ca97639edda3c1468e3670512d2",
       "tier": "default"
     },
     ".harness/workflows/research.md": {
@@ -182,7 +182,7 @@
     },
     ".harness/skills/starlink-task/SKILL.md": {
       "kind": "file",
-      "sha256": "ee29c05497bd6dd59f9ae29968e4e3768bf54e1c8f03c65a2ffc3d70e8baf778",
+      "sha256": "a7d053003ab364a7000f435a86b0a05d0a258b878c085141b10dc224f0b59a61",
       "tier": "default"
     },
     ".claude/agents/harness-lead.md": {
@@ -462,7 +462,7 @@
     },
     ".harness/runtime/harnesskit/templates.py": {
       "kind": "file",
-      "sha256": "0385dbacc5e4b1baa96c4cd1dd7ee9e8d280c5036ba62e1e92aa7ce8a0e9adb1",
+      "sha256": "accc2569e5e3e8ca8f663d764ac43e401223b5cc0301c6a7c655652a839329e1",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/update.py": {

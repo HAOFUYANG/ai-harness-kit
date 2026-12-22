@@ -24,6 +24,9 @@ $ARGUMENTS
    - reviewer 独立审查；
    - lead 确认业务验收并完成交付。
    角色不限于前端或后端；按改动面选择与项目技术栈匹配的标准和角色上下文。
+   仅在任务有 `depends_on`、与旧任务在文件 / 接口 / tag 上重叠或属于重复故障时，
+   先用 `python3 .harness/run.py task list` 找到相关任务，再读其 `delivery.md`、`context.md`
+   和最近通过的 `check`；只读与当前验收有关的部分，不默认加载全部历史任务记录。
 4. 接入 workflow skill：`starlink-task` 的 `skill-plan` 步骤通过 `uses` 声明了
    `skill:starlink-task`，对应文件是 `.harness/skills/starlink-task/SKILL.md`。
    先读它；宿主支持该 skill 且已获授权时按其方式使用，否则把它当文档手动遵循。

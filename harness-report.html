@@ -969,7 +969,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       "审查结论与残余风险",
       "交付说明"
     ],
-    "note": "上下文策略 engineering-first：以 developer 为主，先读 .harness/skills/starlink-task/SKILL.md 和适用的前端/后端规范；步骤声明 skill 引用，task context 会把 skill 文件放入 must_read。uses 只是声明，不是自动执行；宿主支持并获授权时才调用。finish 前需记录 implementation / verification 并完成独立审查。"
+    "note": "上下文策略 engineering-first：以 developer 为主，先读 .harness/skills/starlink-task/SKILL.md 和适用的前端/后端规范；步骤声明 skill 引用，task context 会把 skill 文件放入 must_read。uses 只是声明，不是自动执行；宿主支持并获授权时才调用。finish 前需记录 implementation / verification 并完成独立审查。历史任务只在 depends_on、文件/接口/tag 重叠或重复故障时，先 task list 再定向读 delivery/context/最近 check，不默认加载。"
   }
 ]
 </script>

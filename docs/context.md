@@ -34,6 +34,7 @@
 
 `starlink-task` 是前端 / 后端 / 全栈代码研发流程：`developer` 会读取 workflow skill，`qa` 验证，`reviewer` 独立审查；
 步骤通过 `uses` 声明 skill 引用，`task context` 把 workflow 的 `skill_files` 放入 `must_read`。
+历史任务默认不读；只有存在 `depends_on`、文件/接口/tag 重叠或重复故障时，才 `task list` 后定向读取相关交付与检查证据。
 
 `quick` 的入口提示是精简版：不预先要求 delegate、独立 review、required evidence 或 plan；
 如果触达跨模块、公共接口、迁移、安全权限等升级条件，先 `task reclassify <id> complex`。

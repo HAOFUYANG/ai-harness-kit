@@ -170,6 +170,7 @@ init 完成后，进入目标项目重新启动 CLI 会话，即可用安装的�
 `.harness/skills/starlink-task/SKILL.md`，并读取步骤中的 `uses: skill:starlink-task` 声明；
 宿主支持且获授权时才调用原生 skill，否则按该文档执行并如实记录。流程要求
 `implementation` / `verification` 证据和独立审查。
+历史任务不默认读取；有 `depends_on`、文件 / 接口重叠或重复故障时，先 `task list`，再读相关任务的 `delivery.md`、`context.md` 和最近通过的 `check`。
 
 这些指令输入到 **Agent 会话**，不是系统 shell。Agent 会创建任务并立即执行工作流，无需提前手工 task new；用户没有提供任务目标时会先询问目标。已有任务可在描述中明确“继续任务 ID”。命令是指令模板，执行仍遵循当前工具授权；检查通过后由负责人确认业务验收。
 
