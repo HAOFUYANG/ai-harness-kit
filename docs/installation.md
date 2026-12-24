@@ -1,4 +1,63 @@
-# Git 仓库与一键安装
+# 安装、升级与 npm 分发
+
+## npm 全局安装（OpenCode `/starlink-init`）
+
+前提：**Node.js 18+**、**Python 3.10+**。npm 包名为 `starlink-harness`。
+
+```bash
+npm install -g starlink-harness
+
+cd /path/to/business-project
+opencode
+```
+
+在 OpenCode 中输入：
+
+```text
+/starlink-init
+```
+
+安装脚本会把 `/starlink-init` 写到 OpenCode 的全局命令目录：
+
+```text
+~/.config/opencode/commands/starlink-init.md
+```
+
+如果设置了 `OPENCODE_CONFIG_DIR` / `XDG_CONFIG_HOME`，安装脚本会按该配置定位；
+也可以用 `STARLINK_OPENCODE_COMMANDS_DIR` 显式指定命令目录。已有且不是本包管理的
+`starlink-init.md` 不会被覆盖。
+
+`/starlink-init` 实际执行：
+
+```bash
+starlink-harness init --tools opencode
+```
+
+它会将 `.harness/` 以及 OpenCode 的任务命令安装到当前项目。项目已经初始化时会提示改用：
+
+```bash
+starlink-harness upgrade --tools opencode
+```
+
+如果 npm 使用了 `--ignore-scripts` 或全局命令未写入，可手动补装：
+
+```bash
+starlink-harness install-opencode-command
+```
+
+Node 只负责启动器；Harness 运行时仍是 npm 包内置的 Python 标准库代码。可用
+`STARLINK_PYTHON` 或 `HARNESS_PYTHON` 指定 Python 解释器。初始化后重新加载/重启 OpenCode；
+OpenCode 懒加载命令，首次如果不显示 `/starlink-init`，稍等或重开一次。
+
+卸载：
+
+```bash
+npm uninstall -g starlink-harness
+```
+
+`postuninstall` 只会删除带 `starlink-harness:managed` 标记的全局 `starlink-init.md`。
+
+## Git 仓库与一键安装
 
 ## 用户安装
 

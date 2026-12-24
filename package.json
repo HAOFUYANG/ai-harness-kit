@@ -1,0 +1,47 @@
+{
+  "name": "starlink-harness",
+  "version": "1.0.1",
+  "description": "Starlink Harness for OpenCode: initialize a local, evidence-first AI engineering workflow in any project with /starlink-init.",
+  "license": "MIT",
+  "bin": {
+    "starlink-harness": "bin/starlink-harness.js"
+  },
+  "scripts": {
+    "postinstall": "node scripts/postinstall.cjs",
+    "postuninstall": "node scripts/postuninstall.cjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "scripts/",
+    "assets/",
+    "harness.py",
+    "harnesskit/*.py",
+    "harnesskit/standards_catalog.json",
+    "standards/**/*.md",
+    "docs/",
+    "pyproject.toml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18",
+    "python": ">=3.10"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HAOFUYANG/ai-harness-kit.git"
+  },
+  "homepage": "https://github.com/HAOFUYANG/ai-harness-kit",
+  "bugs": {
+    "url": "https://github.com/HAOFUYANG/ai-harness-kit/issues"
+  },
+  "keywords": [
+    "opencode",
+    "harness",
+    "ai-agents",
+    "coding-agent",
+    "workflow",
+    "evidence"
+  ]
+}

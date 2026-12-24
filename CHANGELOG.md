@@ -4,6 +4,7 @@
 
 本版整合 v1.0.0 之后的全部改动（开发阶段曾用 1.1.0 / 1.2.0 编号）：
 
+- 新增 npm 全局包 `starlink-harness`：`npm install -g starlink-harness` 的 `postinstall` 写入 OpenCode 全局命令 `/starlink-init`；Node 启动器调用内置 Python 运行时，可为当前项目安装 `.harness` 与 OpenCode 入口。
 - workflow 新增 `context_policy`：`quick` 用 minimal-just-in-time，`bugfix` 用 evidence-first，`complex` 用 survey-then-decide。
 - workflow prompt、CONTRACT 与角色共享指引先看当前任务 `task context` 和 policy，不再对所有角色统一要求全量读取项目资料。
 - 新增 `task context`、`task evidence`、`task reclassify`；`finish` 校验 workflow 的 required_evidence 与 complex 的独立 review 要求。

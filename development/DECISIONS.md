@@ -30,6 +30,7 @@
 | D-023 | **共享规则只有一个权威来源** | 通用协作规则只写 `.harness/CONTRACT.md`；role / workflow 文件只保留自身差异。删除 `.harness/prompts/shared/*.md` 及重复的 role 通用指南，避免同一规则重复进入 Context Pack。`prompts/` 仅保留参考模板。 |
 | D-024 | **不再生成 analysis 主题文档** | `analyze` 只生成 `profile.json` 与 `project.md`；删除 `.harness/analysis/` 生成文档以及 workflow `analysis_topics`、role `context_topics` 的路由，避免目录启发式文档占用 Context Pack。 |
 | D-025 | **新增 starlink-task 代码研发流程** | 新增 developer 角色与 `starlink-task` 工作流，覆盖前端/后端/全栈；用 `workflow.skill_files` 将 `.harness/skills/starlink-task/SKILL.md` 放入 `must_read`，步骤通过 `uses: skill:starlink-task` 声明 skill 接入。命令名由 workflow.command 指定为 `starlink-task`，不再强制 `harness-` 前缀。 |
+| D-026 | **npm 入口与 OpenCode 全局 `/starlink-init`** | 以 `starlink-harness` npm 包提供 Node 启动器，转调包内 Python Harness；`postinstall` 写入 `~/.config/opencode/commands/starlink-init.md`，全局命令执行 `starlink-harness init --tools opencode`。`postinstall` 不覆盖非本包管理的同名命令；`--ignore-scripts` 时可用 `install-opencode-command` 补装。 |
 
 ## 一直重申的边界
 

@@ -4,6 +4,24 @@
 
 当前版本 **1.0.1（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
 
+## npm 全局安装（OpenCode `/starlink-init`）
+
+前提：Node.js 18+、Python 3.10+。npm 包名为 `starlink-harness`。
+
+```bash
+npm install -g starlink-harness
+
+cd /path/to/business-project
+opencode
+```
+
+在 OpenCode 会话中输入 `/starlink-init`，即可把 Harness 初始化到当前项目。
+npm 的 `postinstall` 会在 `~/.config/opencode/commands/starlink-init.md` 写入全局命令；
+如果没写入，运行 `starlink-harness install-opencode-command`。
+初始化后的任务入口由 `.opencode/commands/` 和 `.opencode/agents/` 提供。
+
+更完整的参数、目录定位、卸载和已初始化项目的升级方式见
+[docs/installation.md](docs/installation.md)。
 
 ## 目录边界
 
@@ -225,7 +243,7 @@ python3 .harness/run.py task collect filter 01-frontend-实现筛选交互-7f3a
 
 先收集依赖，再收集后续任务。实现角色在不同 worktree 或不重叠目录中工作，主 Agent 负责合并、审查和最终交付。范围与只读约束是协作约定，不能代替工具自身的权限隔离。
 
-## 3. 四种任务入口
+## 3. 五种任务入口
 
 | 类型 | 场景 | 工作流重点 |
 | --- | --- | --- |
@@ -233,6 +251,7 @@ python3 .harness/run.py task collect filter 01-frontend-实现筛选交互-7f3a
 | `complex` | 跨模块、长周期、复杂场景 | 需求 → 架构/计划 → 依赖拆解 → 阶段集成 → 审查/回滚 |
 | `bugfix` | Bug 修复、回归处理 | 复现 → 根因 → 最小修复 → 回归验证 |
 | `research` | 产品、竞品、技术调研 | 决策问题 → 一手来源 → 事实/推断 → 对比与建议 |
+| `starlink-task` | 前端 / 后端 / 全栈代码研发 | 对齐边界 → 读 workflow skill → 实现 → 验证 → 独立审查 |
 
 ```bash
 python3 .harness/run.py task new complex "重构订单状态机" --id orders --accept "历史订单保持兼容"
