@@ -26,7 +26,7 @@ python3 .harness/run.py task context <任务编号> --role backend
 `task context` 会读取 runtime 里的 `standards_catalog.json`，返回：
 
 - `standards.must_read`：当前 workflow 和角色适用的文档（也会加入 Context Pack 的 `must_read`）
-- `standards.optional_read`：可选参考文档
+- `standards.optional_read`：可选参考文档（需要时再读，不自动展开正文）
 - `standards.missing`：缺失的包或文档
 
 读取规范时写清文档路径和规则 ID，例如 `API-001`。规范只提供检查依据；
@@ -34,10 +34,16 @@ python3 .harness/run.py task context <任务编号> --role backend
 原 hooks、gates、HTML 视觉参考和上游 skill/CLAUDE/AGENTS 已移到源码仓库
 `development/standards-reference/`，不随标准包安装，也不会自动执行。
 
-在 quick 流程中，标准范围进一步收紧：只保留 `general-principles-standard.md` 加当前角色的
-一份主规范（backend 为 `java-coding-standard.md`，qa 为 `unit-test-standard.md`），
-其余角色规范放入 `optional_read`。complex 才会使用 9 份核心设计规范加角色专题。
-`starlink-task` 的 developer 默认以设计总纲为必读，前端/后端编码与测试规范按改动面进入可选读取。
+只有声明了 `context_policy.standard_packs` 的 workflow 才会自动注入规范：
+
+- **`starlink-task-quick`**：`standard_packs` 为空，不自动注入任何标准文档；需要时按
+  `reference_reads` 查看 `.harness/standards/enterprise-harness/design-rules/README.md` 索引后再定向读取。
+- **`starlink-task-complex`**：注入 `enterprise-harness`。workflow 级必读只有设计总纲
+  （`general-principles-standard.md`），其余规范按角色路由：`product` 读需求与 PRD，`architect` 读领域/架构/技术栈，
+  `lead` 读需求迭代，`frontend` 读 UI 设计，`backend` 读接口与数据设计，`qa` 读单元测试与系统质量，
+  `reviewer` 读系统质量与单元测试，`devops` 读项目初始化与技术栈，`developer` 读设计总纲；
+  其余角色专题规范进入 `optional_read`，只在需要时参考。
+- **`research`**：只把标准包入口 `README.md` 作为必读参考。
 
 ## 项目自己的标准包
 
@@ -65,7 +71,7 @@ python3 .harness/run.py task context <任务编号> --role backend
         "api-change.md": {"title": "接口变更场景", "when": "修改接口或 DTO 时"}
       },
       "workflows": {
-        "complex": {"must_read": ["api-change.md"], "optional": []}
+        "starlink-task-complex": {"must_read": ["api-change.md"], "optional": []}
       },
       "roles": {
         "backend": {"must_read": ["api-change.md"], "optional": []}

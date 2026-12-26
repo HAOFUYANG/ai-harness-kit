@@ -148,13 +148,18 @@ def _run_source_upgrade(source: Path, root: Path, *, dry_run: bool) -> dict:
     if dry_run:
         command.append("--dry-run")
     proc = subprocess.run(command, cwd=str(root), capture_output=True, text=True)
-    if proc.returncode != 0:
-        detail = (proc.stderr or proc.stdout or "").strip()
-        raise HarnessError(f"源 harness upgrade 失败（exit {proc.returncode}）：{detail[:2000]}")
+    output = None
     try:
         output = json.loads(proc.stdout)
-    except ValueError as exc:
-        raise HarnessError("源 harness.py 没有输出可解析的 upgrade JSON") from exc
+    except ValueError:
+        pass
+    if proc.returncode != 0:
+        if isinstance(output, dict) and output.get("protected_unchanged") is False:
+            return output
+        detail = (proc.stderr or proc.stdout or "").strip()
+        raise HarnessError(f"源 harness upgrade 失败（exit {proc.returncode}）：{detail[:2000]}")
+    if not isinstance(output, dict):
+        raise HarnessError("源 harness.py 没有输出可解析的 upgrade JSON")
     return output
 
 

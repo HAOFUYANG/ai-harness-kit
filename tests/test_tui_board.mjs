@@ -18,29 +18,27 @@ test("board reads active Harness tasks without invoking Python or shell", () => 
     json(join(root, ".harness", "profile.json"), { project: { name: "example" } })
     json(join(root, ".harness", "workflows", "index.json"), {
       workflows: {
-        "starlink-task": {
+        "starlink-task-complex": {
           roles: ["lead", "developer", "qa", "reviewer"],
-          skill_files: [".harness/skills/starlink-task/SKILL.md"],
-          context_policy: { required_evidence: ["implementation", "verification"] },
-          subagent_policy: { review_required: true },
+          skill_files: [".harness/skills/starlink-task-complex/SKILL.md"],
+          skill_files: [],
+          required_evidence: ["requirements", "verification"],
         },
       },
     })
     json(join(root, ".harness", "tasks", "index.json"), {
       tasks: [
-        { id: "t1", title: "first", kind: "starlink-task", status: "in_progress", updated_at: "2027-01-02T00:00:00Z" },
-        { id: "t0", title: "done", kind: "quick", status: "done", updated_at: "2027-01-01T00:00:00Z" },
+        { id: "t1", title: "first", kind: "starlink-task-complex", status: "in_progress", updated_at: "2027-01-02T00:00:00Z" },
+        { id: "t0", title: "done", kind: "starlink-task-quick", status: "done", updated_at: "2027-01-01T00:00:00Z" },
       ],
     })
     json(join(root, ".harness", "tasks", "t1", "task.json"), {
       id: "t1", title: "first", status: "in_progress", priority: "high",
-      workflow: { id: "starlink-task" },
+      workflow: { id: "starlink-task-complex" },
       last_check: { passed: true, at: "2027-01-02T00:01:00Z" },
     })
     json(join(root, ".harness", "tasks", "t1", "progress.auto.json"), {
       state: "in_progress", check_is_current: false, pending_evidence: ["verification"],
-      review_required: true, review_satisfied: false,
-      subtasks: { total: 1, collected: 0, uncollected: ["s1"] },
       next_actions: ["run check"],
     })
     mkdirSync(join(root, ".harness", "tasks", "t0"), { recursive: true })
@@ -56,8 +54,8 @@ test("board reads active Harness tasks without invoking Python or shell", () => 
     assert.equal(board.tasks[0].id, "t1")
     assert.equal(board.tasks[0].checkCurrent, false)
     assert.deepEqual(board.tasks[0].pendingEvidence, ["verification"])
-    assert.equal(board.tasks[0].reviewRequired, true)
-    assert.equal(board.tasks[0].reviewSatisfied, false)
+    assert.equal("reviewRequired" in board.tasks[0], false)
+    assert.equal("subtasks" in board.tasks[0], false)
     assert.match(boardAsText(board), /check: 已过期/)
   } finally {
     rmSync(root, { recursive: true, force: true })

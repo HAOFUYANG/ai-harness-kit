@@ -15,11 +15,13 @@
 
 交付物：来源清单与证据；对比矩阵；建议与待验证假设。
 
-## 上下文策略
+## 上下文策略（三级阅读）
 
 - 策略：sources-first；检索范围：source-led
-- 必读：决策问题与比较维度；一手来源与日期；事实、推断与未知
-- 默认暂缓：无关资料全文
+- 一定要读：决策问题与比较维度；一手来源与日期；事实、推断与未知
+- 需要参考时再读：无
+- 默认不读：无关资料全文
+- `.harness/CONTRACT.md`：必读
 - finish 前需记录的 evidence key：sources, comparison
-- 升级为 complex 的情况：不适用
-- 标准包：enterprise-harness；`task context` 会按当前 workflow / role 返回 `standards.must_read`。
+- 升级为 starlink-task-complex 的情况：不适用
+- 标准包：enterprise-harness；`task context` 会按当前 workflow / role 返回 `standards.must_read`（必读）与 `standards.optional_read`（需要时参考）。

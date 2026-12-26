@@ -1,6 +1,6 @@
 {
   "name": "starlink-harness",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Starlink Harness for OpenCode: initialize a local, evidence-first engineering workflow with /starlink-init and inspect Harness task, gate, evidence and context state in the sidebar.",
   "license": "MIT",
   "type": "module",

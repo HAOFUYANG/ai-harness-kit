@@ -39,15 +39,38 @@ _ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}")
 _REF_TYPE_RE = re.compile(r"[a-z][a-z0-9_-]{0,39}")
 _EVIDENCE_KEY_RE = re.compile(r"[a-z][a-z0-9_-]{0,39}")
 _DEFAULT_ARTIFACTS = ["brief.md", "plan.md", "context.md", "delivery.md"]
+CONTRACT_READ_MODES = ("required", "reference")
 _DEFAULT_CONTEXT_POLICY = {
     "strategy": "targeted",
     "search_scope": "targeted",
+    "contract_read": "required",
     "required_reads": [],
+    "reference_reads": [],
     "deferred_reads": [],
     "required_evidence": [],
     "escalate_if": [],
     "standard_packs": [],
 }
+# Coding workflows were consolidated into starlink-task-quick / starlink-task-complex.
+# Existing task directories keep their old workflow id; reading context, progress and
+# finish resolve these aliases so completed or in-flight tasks stay usable.
+LEGACY_WORKFLOW_ALIASES = {
+    "quick": "starlink-task-quick",
+    "bugfix": "starlink-task-quick",
+    "starlink-task": "starlink-task-quick",
+    "complex": "starlink-task-complex",
+}
+
+
+def resolve_workflow(catalog: dict, workflow_id: str) -> tuple[str, dict | None, str | None]:
+    """Return (resolved_id, workflow, legacy_from) for a task's workflow id."""
+    workflows = catalog.get("workflows") or {}
+    if workflow_id in workflows:
+        return workflow_id, workflows[workflow_id], None
+    alias = LEGACY_WORKFLOW_ALIASES.get(workflow_id)
+    if alias and alias in workflows:
+        return alias, workflows[alias], workflow_id
+    return workflow_id, None, None
 
 
 def _issue(code: str, kind: str, ident: str, message: str, path: str | None = None) -> dict:
@@ -86,7 +109,11 @@ def _normalize_context_policy(value: Any) -> dict:
     result = dict(_DEFAULT_CONTEXT_POLICY)
     for key in ("strategy", "search_scope"):
         result[key] = _text(value.get(key, result[key]), f"workflow.context_policy.{key}")
-    for key in ("required_reads", "deferred_reads",
+    contract_read = value.get("contract_read", result["contract_read"])
+    if contract_read not in CONTRACT_READ_MODES:
+        raise HarnessError("workflow.context_policy.contract_read 只能是 required 或 reference")
+    result["contract_read"] = contract_read
+    for key in ("required_reads", "reference_reads", "deferred_reads",
                 "required_evidence", "escalate_if", "standard_packs"):
         result[key] = _string_list(value.get(key, result[key]),
                                    f"workflow.context_policy.{key}")
@@ -203,10 +230,6 @@ def workflow_record(identifier: str, payload: dict, *, origin: str) -> dict:
                                             "workflow.required_artifacts"),
         "required_gates": _string_list(payload.get("required_gates", []), "workflow.required_gates"),
         "context_policy": _normalize_context_policy(payload.get("context_policy")),
-        "subagent_policy": {
-            "allowed": True, "required": False, "review_required": False,
-            **dict(payload.get("subagent_policy") or {}),
-        },
         "version": int(payload.get("version", 1)),
         "origin": origin,
     }
@@ -222,7 +245,6 @@ def default_roles() -> dict[str, dict]:
             "title": title,
             "description": description,
             "prompt": f".harness/roles/{identifier}.md",
-            "mode": "subagent",
             "origin": "builtin",
             "uses": [],
         }
@@ -232,11 +254,7 @@ def default_roles() -> dict[str, dict]:
 def default_workflows() -> dict[str, dict]:
     result = {}
     for identifier, payload in WORKFLOWS.items():
-        record = workflow_record(identifier, payload, origin="builtin")
-        # Preserve the existing default policy (complex tasks require review).
-        if identifier == "complex":
-            record["subagent_policy"]["review_required"] = True
-        result[identifier] = record
+        result[identifier] = workflow_record(identifier, payload, origin="builtin")
     return result
 
 
@@ -255,7 +273,6 @@ def _load_custom_role(path: Path, identifier: str, payload: Any, issues: list[di
             "title": _text(payload.get("title"), "role.title"),
             "description": _text(payload.get("description"), "role.description"),
             "prompt": f"{CUSTOM_ROLES}/{path.name}",
-            "mode": str(payload.get("mode", "subagent")),
             "instructions": _text(payload.get("instructions"), "role.instructions"),
             "uses": normalize_references(payload.get("uses", [])),
             "origin": "custom",

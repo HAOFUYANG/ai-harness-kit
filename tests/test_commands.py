@@ -18,10 +18,10 @@ class CommandsTest(unittest.TestCase):
         self.root = Path(self.temp.name)
 
     def test_all_platform_entrypoints_have_valid_discovery_paths_and_ownership(self):
-        install(self.root, ["claude", "codex", "opencode", "trae"])
+        install(self.root, ["opencode"])
         report = doctor(self.root)
         entries = report["task_entrypoints"]
-        self.assertEqual(len(entries), 15)
+        self.assertEqual(len(entries), 3)
         installed = read_json(self.root, ".harness/manifest.json")
         for entry in entries:
             self.assertTrue(entry["installed"])
@@ -42,30 +42,32 @@ class CommandsTest(unittest.TestCase):
                 self.assertEqual(path.stem, expected_name)
                 self.assertIn("$ARGUMENTS", body)
                 self.assertTrue(entry["invoke"].startswith("/"))
-        self.assertIn("/starlink-task", {entry["invoke"] for entry in entries
-                                           if entry["tool"] == "claude"})
+        opencode_invokes = {entry["invoke"] for entry in entries if entry["tool"] == "opencode"}
+        self.assertEqual(opencode_invokes,
+                         {"/starlink-task-quick", "/starlink-task-complex", "/harness-research"})
         self.assertFalse((self.root / ".codex/prompts").exists())
         self.assertFalse((self.root / ".trae/commands").exists())
 
     def test_selection_does_not_install_other_platform_commands(self):
         install(self.root, ["opencode"])
-        self.assertEqual(len(doctor(self.root)["task_entrypoints"]), 5)
+        self.assertEqual(len(doctor(self.root)["task_entrypoints"]), 3)
         self.assertFalse((self.root / ".claude").exists())
         self.assertFalse((self.root / ".agents").exists())
+        self.assertFalse((self.root / ".harness/adapters/trae.md").exists())
 
     def test_new_command_name_collision_blocks_all_install_writes(self):
-        path = self.root / ".claude/commands/harness-quick.md"
+        path = self.root / ".opencode/commands/starlink-task-quick.md"
         path.parent.mkdir(parents=True)
         path.write_text("existing team command")
         with self.assertRaises(HarnessError):
-            install(self.root, ["claude", "codex"])
+            install(self.root, ["opencode"])
         self.assertFalse((self.root / ".harness/manifest.json").exists())
         self.assertFalse((self.root / ".agents").exists())
         self.assertEqual(path.read_text(), "existing team command")
 
     def test_modified_skill_is_detected_and_preserved_until_explicit_replace(self):
-        install(self.root, ["codex"])
-        path = self.root / ".agents/skills/harness-bugfix/SKILL.md"
+        install(self.root, ["opencode"])
+        path = self.root / ".opencode/commands/harness-research.md"
         path.write_text("team customization")
         self.assertEqual(status(self.root)["drift"][0]["path"], path.relative_to(self.root).as_posix())
         with self.assertRaises(HarnessError):
@@ -85,7 +87,7 @@ class CommandsTest(unittest.TestCase):
         with patch("harnesskit.install.managed_files", side_effect=old_files), \
              patch("harnesskit.install.__version__", "0.1.0"), \
              patch("harnesskit.templates.__version__", "0.1.0"):
-            install(self.root, ["claude", "codex", "opencode"])
+            install(self.root, ["opencode"])
         self.assertTrue(all(not entry["installed"] for entry in doctor(self.root)["task_entrypoints"]))
         config_before = (self.root / ".harness/config.json").read_bytes()
         result = install(self.root, None, upgrade=True)
@@ -96,5 +98,5 @@ class CommandsTest(unittest.TestCase):
         restore(self.root, result["backup_id"])
         self.assertEqual(status(self.root)["project_version"], "0.1.0")
         self.assertEqual((self.root / ".harness/config.json").read_bytes(), config_before)
-        for entry in task_entrypoints(["claude", "codex", "opencode"]):
+        for entry in task_entrypoints(["opencode"]):
             self.assertFalse((self.root / entry["path"]).exists())

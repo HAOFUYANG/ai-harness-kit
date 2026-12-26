@@ -69,17 +69,18 @@ class BootstrapTest(unittest.TestCase):
         return json.loads(result.stdout) if expected == 0 else result
 
     def test_piped_install_tracks_tag_commit_and_installs_selected_commands(self):
-        result = self.run_installer("--tools", "codex,opencode", piped=True)
+        result = self.run_installer("--tools", "opencode", piped=True)
         self.assertEqual(result["kit_version"], __version__)
         report = status(self.project)
         self.assertEqual(report["source"], {"repository": str(self.repo), "ref": "v" + __version__,
                                             "commit": self.initial_commit})
-        self.assertTrue((self.project / ".agents/skills/harness-quick/SKILL.md").exists())
-        self.assertTrue((self.project / ".opencode/commands/harness-quick.md").exists())
+        self.assertTrue((self.project / ".opencode/commands/starlink-task-quick.md").exists())
+        self.assertTrue((self.project / ".opencode/commands/starlink-task-complex.md").exists())
         self.assertFalse((self.project / ".claude").exists())
+        self.assertFalse((self.project / ".agents").exists())
         self.assertEqual(report["drift"], [])
         self.assertEqual(self.run_installer()["changed"], [])
-        self.assertEqual(status(self.project)["tools"], ["codex", "opencode"])
+        self.assertEqual(status(self.project)["tools"], ["opencode"])
 
     def test_dry_run_creates_no_project_and_cleans_clone(self):
         result = self.run_installer("--dry-run")
@@ -88,7 +89,7 @@ class BootstrapTest(unittest.TestCase):
         self.assertFalse(self.project.exists())
 
     def test_ref_upgrade_changes_provenance_and_restore_recovers_previous_source(self):
-        self.run_installer("--tools", "codex")
+        self.run_installer("--tools", "opencode")
         config = self.project / ".harness/config.json"
         config.write_text('{"schema_version": 1, "gates": [], "custom": "preserved"}')
         result = self.run_installer("--ref", "main")
@@ -99,8 +100,8 @@ class BootstrapTest(unittest.TestCase):
         self.assertEqual(self.run_installer("--ref", self.branch_commit)["source"]["commit"], self.branch_commit)
 
     def test_remote_upgrade_preserves_conflict_protection(self):
-        self.run_installer("--tools", "codex")
-        path = self.project / ".agents/skills/harness-bugfix/SKILL.md"
+        self.run_installer("--tools", "opencode")
+        path = self.project / ".opencode/commands/starlink-task-quick.md"
         path.write_text("team customization")
         before = (self.project / ".harness/manifest.json").read_bytes()
         result = self.run_installer("--ref", "main", expected=2)
@@ -116,7 +117,7 @@ class BootstrapTest(unittest.TestCase):
         self.assertFalse(self.project.exists())
 
     def test_invalid_arguments_fail_before_fetch(self):
-        cases = [("--tools", "codex,unknown"), ("--tools", ",codex"), ("--mode", "bad"),
+        cases = [("--tools", "codex,unknown"), ("--tools", ",opencode"), ("--tools", "claude"), ("--mode", "bad"),
                  ("--ref", "main", "--version", __version__), ("--version", "latest"),
                  ("--python", str(self.base / "missing-python"))]
         for args in cases:
@@ -132,15 +133,16 @@ class BootstrapTest(unittest.TestCase):
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(status(self.base)["source"]["commit"], self.initial_commit)
-        self.assertTrue((self.base / ".claude/commands/harness-quick.md").exists())
-        self.assertTrue((self.base / ".agents/skills/harness-quick/SKILL.md").exists())
+        self.assertTrue((self.base / ".opencode/commands/starlink-task-quick.md").exists())
+        self.assertFalse((self.base / ".claude").exists())
+        self.assertFalse((self.base / ".agents").exists())
         self.assertEqual(list(self.downloads.iterdir()), [])
 
     def test_default_target_is_callers_directory(self):
-        result = subprocess.run(["sh", str(self.script), "--repo", str(self.repo), "--tools", "claude"],
+        result = subprocess.run(["sh", str(self.script), "--repo", str(self.repo), "--tools", "opencode"],
                                 cwd=self.base, env=self.env, capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue((self.base / ".claude/commands/harness-quick.md").exists())
+        self.assertTrue((self.base / ".opencode/commands/starlink-task-quick.md").exists())
         self.assertEqual(status(self.base)["source"]["commit"], self.initial_commit)
 
 
@@ -149,10 +151,10 @@ class SourceMetadataTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             with self.assertRaises(HarnessError):
-                install(root, ["codex"], source={"commit": "bad"})
+                install(root, ["opencode"], source={"commit": "bad"})
             self.assertFalse((root / ".harness").exists())
             source = {"repository": "https://example.invalid/team/kit.git", "ref": "v" + __version__, "commit": "a" * 40}
-            install(root, ["codex"], source=source)
+            install(root, ["opencode"], source=source)
             self.assertEqual(status(root)["source"], source)
             result = install(root, None, upgrade=True)
             self.assertIsNone(status(root)["source"])

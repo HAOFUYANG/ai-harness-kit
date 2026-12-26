@@ -1,12 +1,19 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
 import { createRequire } from "node:module"
 
 const require = createRequire(import.meta.url)
-const { installOpencodeTuiPlugin, removeOpencodeTuiPlugin, tuiPluginSpec } = require("../lib/opencode-command.cjs")
+const {
+  MARKER,
+  installOpencodeCommand,
+  installOpencodeTuiPlugin,
+  removeOpencodeCommand,
+  removeOpencodeTuiPlugin,
+  tuiPluginSpec,
+} = require("../lib/opencode-command.cjs")
 
 test("adds only our plugin to cli.json and removes it on uninstall", () => {
   const dir = mkdtempSync(join(tmpdir(), "harness-tui-config-"))
@@ -60,6 +67,33 @@ test("does not overwrite a malformed plugins value", () => {
     writeFileSync(file, JSON.stringify({ plugins: "not-an-array" }))
     assert.throws(() => installOpencodeTuiPlugin({ env }), /plugins 必须是数组/)
     assert.equal(readFileSync(file, "utf8"), JSON.stringify({ plugins: "not-an-array" }))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("command installer protects non-managed starlink-init.md and refreshes managed copy", () => {
+  const dir = mkdtempSync(join(tmpdir(), "harness-command-"))
+  const env = { STARLINK_OPENCODE_COMMANDS_DIR: dir }
+  const target = join(dir, "starlink-init.md")
+  try {
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(target, "my custom command")
+    assert.throws(() => installOpencodeCommand({ env }), /未被 starlink-harness 管理/)
+    assert.equal(readFileSync(target, "utf8"), "my custom command")
+
+    writeFileSync(target, `${MARKER}\nold managed command\n`)
+    const updated = installOpencodeCommand({ env })
+    assert.equal(updated.action, "updated")
+    const text = readFileSync(target, "utf8")
+    assert.match(text, /starlink-task-quick/)
+    assert.doesNotMatch(text, /old managed command/)
+
+    assert.equal(removeOpencodeCommand({ env }), true)
+    assert.equal(existsSync(target), false)
+    writeFileSync(target, "not managed")
+    assert.equal(removeOpencodeCommand({ env, silent: true }), false)
+    assert.equal(readFileSync(target, "utf8"), "not managed")
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

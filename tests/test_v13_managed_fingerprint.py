@@ -17,12 +17,12 @@ class ManagedFingerprintTest(unittest.TestCase):
         self.root = Path(self.tmp.name)
         (self.root / "AGENTS.md").write_text("# 项目自有规则\n\n- 保留手写规则\n", encoding="utf-8")
         (self.root / "app.py").write_text("VALUE = 1\n", encoding="utf-8")
-        install(self.root, ["claude", "opencode"])
+        install(self.root, ["opencode"])
         cfg = read_json(self.root, ".harness/config.json")
         cfg["gates"] = [{"name": "ok", "argv": [sys.executable, "-c", "print('ok')"],
                          "timeout_seconds": 30}]
         atomic(self.root, ".harness/config.json", encoded(cfg))
-        new_task(self.root, "quick", "managed fingerprint", task_id="managed", acceptance=["ok"])
+        new_task(self.root, "starlink-task-quick", "managed fingerprint", task_id="managed", acceptance=["ok"])
         self.assertTrue(check(self.root, "managed")["passed"])
 
     def _current(self):
@@ -31,10 +31,10 @@ class ManagedFingerprintTest(unittest.TestCase):
     def test_touching_harness_owned_files_keeps_check_current(self):
         self.assertTrue(self._current())
         manifest_files = read_json(self.root, ".harness/manifest.json")["files"]
-        self.assertIn(".opencode/commands/harness-quick.md", manifest_files)
+        self.assertIn(".opencode/commands/starlink-task-quick.md", manifest_files)
         self.assertEqual(manifest_files["AGENTS.md"]["kind"], "block")
-        # Managed commands/agents/roles are rewritten by an upgrade.
-        path = self.root / ".opencode/commands/harness-quick.md"
+        # Managed commands/roles are rewritten by an upgrade.
+        path = self.root / ".opencode/commands/starlink-task-quick.md"
         path.write_text(path.read_text(encoding="utf-8") + "\n升级刷新\n", encoding="utf-8")
         self.assertTrue(self._current())
         # The managed marker block in AGENTS.md changes while user text stays.

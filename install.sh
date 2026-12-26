@@ -2,7 +2,7 @@
 # Project-local installer; also works via: curl .../install.sh | sh -s -- ...
 set -eu
 
-INSTALLER_VERSION=1.0.1
+INSTALLER_VERSION=1.1.0
 # Default repository; --repo and HARNESS_REPO can override it.
 DEFAULT_REPO=HAOFUYANG/starlink-harness
 repo=${HARNESS_REPO:-$DEFAULT_REPO}
@@ -23,7 +23,7 @@ starlink-harness installer
 
 Usage:
   sh install.sh [options]
-  curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.0.1/install.sh | sh
+  curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.1.0/install.sh | sh
 
 Options:
   --repo REPOSITORY     GitHub OWNER/REPO, HTTPS/SSH Git URL, or local Git path
@@ -32,8 +32,7 @@ Options:
                        Default: the version of this installer
   --ref REF             Fetch a branch, tag or full commit instead of --version
   --project DIRECTORY  Target project (default: the caller's current directory)
-  --tools LIST         Comma-separated: claude,codex,opencode,trae
-                       Omit to install all on init, preserve selection on upgrade
+  --tools LIST         Comma-separated tool list; only opencode is supported
   --mode MODE          auto (default), init, or upgrade
   --dry-run            Download/validate source and preview; do not write project
   --replace-modified   Explicitly replace conflicting managed content with backups
@@ -76,7 +75,7 @@ case "$tools" in ,*|*,|*,,*) fail '--tools requires a comma-separated list witho
 remaining=$tools
 while [ -n "$remaining" ]; do
     tool=${remaining%%,*}
-    case "$tool" in claude|codex|opencode|trae) ;; *) fail "unsupported tool: $tool" ;; esac
+    case "$tool" in opencode) ;; *) fail "unsupported tool: $tool (only opencode is supported)" ;; esac
     case "$remaining" in *,*) remaining=${remaining#*,} ;; *) remaining= ;; esac
 done
 

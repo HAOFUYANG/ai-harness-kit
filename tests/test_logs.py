@@ -52,7 +52,7 @@ class LogFlowTest(unittest.TestCase):
             sys.executable, "-c", "print('password=hunter2 token: abcdefghij')",
             "--token=verysecretgatevalue"], "timeout_seconds": 30}]
         atomic(self.root, ".harness/config.json", encoded(cfg))
-        new_task(self.root, "quick", "log test", "log-task", acceptance=["ok"])
+        new_task(self.root, "starlink-task-quick", "log test", "log-task", acceptance=["ok"])
 
     def test_gate_log_and_argv_are_redacted_and_counted(self):
         report = check(self.root, "log-task")

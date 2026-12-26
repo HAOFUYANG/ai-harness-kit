@@ -25,7 +25,7 @@ class UpdateCommandTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         install(self.root, ["opencode"])
-        new_task(self.root, "quick", "update test", "update-test", acceptance=["ok"])
+        new_task(self.root, "starlink-task-quick", "update test", "update-test", acceptance=["ok"])
 
     def run_main(self, *args):
         out = io.StringIO()
@@ -38,6 +38,7 @@ class UpdateCommandTest(unittest.TestCase):
         self.assertTrue(path.is_file())
         text = path.read_text(encoding="utf-8")
         self.assertIn("python3 .harness/run.py update", text)
+        self.assertIn("starlink-harness upgrade --dry-run --tools opencode", text)
         self.assertIn("protected_unchanged", text)
         self.assertIn("不要手删", text)
         report = doctor(self.root)
@@ -72,6 +73,31 @@ class UpdateCommandTest(unittest.TestCase):
         code, again = self.run_main("update", "--dry-run")
         self.assertEqual(code, 0)
         self.assertEqual(again["source"], str(SOURCE.resolve()))
+
+    def test_direct_upgrade_guards_protected_data_and_keeps_user_config(self):
+        (self.root / "package.json").write_text(json.dumps({
+            "name": "demo", "scripts": {"test": "node test.js", "build": "vite build"},
+        }), encoding="utf-8")
+        config_path = self.root / ".harness/config.json"
+        config = read_json(self.root, ".harness/config.json")
+        config["gates"] = []
+        config["team_custom"] = {"keep": True}
+        config_path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        task_before = (self.root / task_path("update-test", "task.json")).read_bytes()
+        before = protected_snapshot(self.root)
+
+        code, preview = self.run_main("upgrade", "--tools", "opencode", "--dry-run")
+        self.assertEqual(code, 0)
+        self.assertIsNone(preview["protected_unchanged"])
+
+        code, result = self.run_main("upgrade", "--tools", "opencode")
+        self.assertEqual(code, 0)
+        self.assertTrue(result["protected_unchanged"])
+        self.assertEqual(protected_snapshot(self.root), before)
+        self.assertEqual((self.root / task_path("update-test", "task.json")).read_bytes(), task_before)
+        saved = read_json(self.root, ".harness/config.json")
+        self.assertEqual(saved["gates"], [])
+        self.assertEqual(saved["team_custom"], {"keep": True})
 
     def test_missing_source_is_an_error(self):
         out, err = io.StringIO(), io.StringIO()

@@ -12,7 +12,7 @@ from harnesskit.install import install
 from harnesskit.progress import build_task_progress
 from harnesskit.storage import atomic, encoded, read_json
 from harnesskit.tasks import (
-    check, delegate, finish, load_task, new_task, save_task, task_path,
+    check, finish, load_task, new_task, save_task, task_path,
 )
 
 
@@ -26,7 +26,7 @@ class AutoProgressTest(unittest.TestCase):
         cfg["gates"] = [{"name": "ok", "argv": [sys.executable, "-c", "print('ok')"],
                          "timeout_seconds": 30}]
         atomic(self.root, ".harness/config.json", encoded(cfg))
-        new_task(self.root, "quick", "auto task", "auto", acceptance=["ok"])
+        new_task(self.root, "starlink-task-quick", "auto task", "auto", acceptance=["ok"])
 
     def progress(self):
         return read_json(self.root, task_path("auto", "progress.auto.json"))
@@ -36,7 +36,8 @@ class AutoProgressTest(unittest.TestCase):
         self.assertEqual(data["state"], "needs_check")
         self.assertEqual(data["check_is_current"], False)
         self.assertIn("check", " ".join(data["next_actions"]))
-        self.assertEqual(data["subtasks"]["total"], 0)
+        self.assertNotIn("subtasks", data)
+        self.assertNotIn("review_required", data)
         self.assertEqual(data["acceptance"], ["ok"])
         self.assertEqual(data["as_of"], load_task(self.root, "auto")["updated_at"])
 
@@ -59,16 +60,6 @@ class AutoProgressTest(unittest.TestCase):
         self.assertEqual(finish(self.root, "auto", "done")["status"], "done")
         self.assertEqual(self.progress()["state"], "done")
         self.assertEqual(self.progress()["next_actions"], ["任务已完成，无需继续"])
-
-    def test_subtask_and_delegate_are_projected_without_extra_manual(self):
-        new_task(self.root, "complex", "complex", "complex", acceptance=["ok"])
-        child = delegate(self.root, "complex", "backend", "实现", "src/a.py", [])
-        data = self.progress_for("complex")
-        self.assertEqual(data["subtasks"]["total"], 1)
-        self.assertEqual(data["subtasks"]["collected"], 0)
-        self.assertEqual(data["subtasks"]["uncollected"][0]["id"], child["id"])
-        self.assertEqual(data["state"], "needs_check")
-        self.assertIn("未收尾子任务", " ".join(data["next_actions"]))
 
     def progress_for(self, task_id):
         return read_json(self.root, task_path(task_id, "progress.auto.json"))

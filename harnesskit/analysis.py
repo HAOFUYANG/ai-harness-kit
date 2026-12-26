@@ -25,12 +25,12 @@ OLD_PROJECT_PLACEHOLDER = (
 )
 
 _IGNORED_DIRS = {
-    ".git", ".harness", ".opencode", ".claude", ".agents", ".codex",
+    ".git", ".harness", ".opencode",
     "node_modules", ".venv", "venv", "__pycache__", ".pytest_cache",
     ".mypy_cache", ".ruff_cache", "dist", "build", ".next", "coverage", ".tox",
     ".idea", "target",
 }
-_IGNORED_ROOT_FILES = {"AGENTS.md", "CLAUDE.md", "opencode.jsonc", ".DS_Store"}
+_IGNORED_ROOT_FILES = {"AGENTS.md", "opencode.jsonc", ".DS_Store"}
 _IGNORED_NAMES = {".DS_Store"}
 
 _TECH = {

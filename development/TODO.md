@@ -1,13 +1,13 @@
 # TODO / 待办与未实现边界
 
-最后更新：2026-12-26（v1.0.1）。
+最后更新：2026-12-26（v1.1.0）。
 只列需要继续设计或实现的事项；“当前不做的”也明确写出，避免以后重复讨论。
 
 ## P1 — 下一阶段优先设计
 
 - [ ] **Context Pack 剩余预算**
   - 已去除共享规则重复：通用规则只在 `.harness/CONTRACT.md`，删除 `.harness/prompts/shared/*.md`，role / workflow 只保留差异。
-  - 删除 analysis 文档后，demo complex + architect 的 `must_read` 为 19 项、约 8.34 万字符；bugfix + architect 为 14 项、约 4.8 万字符。
+  - 2026-12-26 已合并编码 workflow 并引入三级阅读：`starlink-task-quick` 的 must_read 只约 3.2k 字符（4 项），`starlink-task-complex` 各角色 must_read 约 1.2万–3.6万字符（9–12 项，含契约、plan、角色 prompt、skill 与角色规范）。
   - 待设计：读取预算提示，以及 `optional_read` 的优先级和“为什么可能读”的说明。
 - [ ] **workflow / 标准定义变更与 check 快照**
   - `task_context` 实时读取 workflow、custom 定义和 standards catalog；这些定义不在 `evidence_fingerprint` 中。
@@ -16,7 +16,7 @@
   - 现在只有 workflow/role 路由，没有 standards 的 keyword 查询；未被 policy 选中的规范文档不容易发现。
   - 待设计：只读 search 命令（内置/自定义 standards），不引入向量库。
 - [ ] **custom 标准 catalog 深层校验**
-  - 当前只校验顶层 schema、pack id、内置 id 冲突；documents / workflows / roles / quick_must_read 的类型和引用还未逐项验证。
+  - 当前只校验顶层 schema、pack id、内置 id 冲突；documents / workflows / roles 的类型和引用还未逐项验证（`quick_must_read` 已随工作流合并移除）。
   - 待设计：在 `load_catalog` / `doctor` 中报出结构化 issue，不留静默跳过。
 
 - [ ] **测试框架设计**（用户明确暂缓，尚未设计）
@@ -25,9 +25,6 @@
 - [ ] **跨机协作与 owner 可信度**
   - `task claim` 只写 owner，没有 lock/lease/强校验；多人并发写 task.json / events.jsonl 冲突靠 Git 人工解。
   - 待设计：claim/lease 的有效期、branch 绑定、冲突时拒绝或 rebase 策略。
-- [ ] **Workflow/SubAgent 真正调度**
-  - `task delegate` 当前只写 handoff，不会启动外部 agent；`loop` 也不管理 subagent。
-  - 待设计：宿主能力抽象、并发/隔离（worktree）、结果校验、取消与回收。
 - [ ] **日志轮转后续**
   - 已实现：`logs archive`、`events` 轮转、retention 配置、`archived_run_count`。
   - 待实现：`logs prune`（真正删除旧归档）、archived events 查询、`logs tail/follow`、失败 run 更长保留、archive 写后完整性复验与崩溃残留清理。
@@ -39,9 +36,9 @@
   - v0.11 已支持 step `uses` 的 shape 校验与声明（skill/mcp/doc/…），但未验证外部能力是否存在，也没有自动执行、权限或结果回收。
   - 待设计：宿主 capability 发现、授权/确认、引用解析失败时的降级、结果证据如何进入 check。
 - [ ] **自定义 workflow 的自动入口**
-  - 自定义 workflow 可通过 `task new <id>` 使用；尚未自动生成 `.opencode/.claude/.agents` 的 `/harness-<id>` 命令/agent 文件。
-- [ ] **旧任务目录的可读名称迁移**
-  - v1.1.0 只对新任务使用可读命名；旧任务不会自动改名。若要批量迁移需更新 task.json.id、任务路径、证据引用并保留旧 ID 别名。
+  - 自定义 workflow 可通过 `task new <id>` 使用；尚未自动生成 `.opencode/commands/harness-<id>.md` 命令文件。
+- [ ] **旧任务目录的分支迁移**
+  - 新任务按 `<分支>/<序号>-<时间>-<简称>` 归档；旧顶层任务目录保持原名可读。若要批量迁移到分支目录需更新 task.json.id、证据路径与旧 ID 别名。
 - [ ] **旧自定义文件的迁移**
   - v0.10 以前手放在 `.harness/roles/`、`.harness/workflows/` 的非内置文件目前只是保留，并不会自动进入合并索引；需提示用户迁到 `.harness/custom/*.json`。
 - [ ] **日志脱敏范围**
@@ -63,6 +60,7 @@
 ## 明确暂不做（本阶段）
 
 - 内置 skill 与内置 MCP（v0.7 起移除；若恢复，需要重新设计并显式 opt-in）。
+- 子任务 / 子 Agent 调度与多工具适配（Claude / Codex / TRAE）：2026-12-26 已按用户要求彻底移除，仅在明确需要时重新设计。
 - 测试框架（用户尚未设计）。
 - 自动调用付费模型。
 - 自动合并冲突、自动 `--replace-modified`。
@@ -84,6 +82,10 @@
 - v1.0.1 `analyze` 生成的 `profile.json` / `project.md` 以 `config.json` 实际配置的 gates 为准；`doctor` 增加 `profile.gates_stale`。
 - v1.0.1 内置 workflow（quick / complex / bugfix / research / starlink-task）步骤全部绑定 `roles`；`task context` 返回并过滤 `steps`，省略 `--role` 默认 `lead`（无 `lead` 用首个角色）并加载其 prompt。
 - v1.0.1 `source_fingerprint` 排除 manifest 受管文件；`AGENTS.md` / `CLAUDE.md` 只计受管标记块之外的项目内容，upgrade 不再让旧 check 失效。
+- v1.0.1 编码 workflow 合并为 `starlink-task-quick`（最小按需）与 `starlink-task-complex`（先调查后决策），`research` 保留；`context_policy` 新增 `reference_reads` / `contract_read` 三级阅读；旧任务 id 通过 `legacy_from` 兼容，`upgrade` 清理未修改的旧受管入口；`test_v12_context.py` 重写、新增 `test_v14_workflow_consolidation.py`（102 tests）。
+- v1.0.1 移除子任务 / 子 Agent 机制与 Claude / Codex / TRAE 适配，仅保留 OpenCode；`delegate`/`collect`/`review` 命令、`subtasks` 状态、`subagent_policy`、agent 适配文件与旧入口块清理（103 tests）。
+- v1.0.1 清理冗余文件：删除 prompts 模板、说明性 README、roles/index.json 与内置 complex skill，workflows/index.json 精简为 TUI 摘要；升级按哈希安全清理旧生成文件。
+- v1.0.1 任务按当前 Git 分支归档：自动 ID `<分支>/<序号>-<UTC时间>-<简称>`，分支内序号递增，无 Git/detached 回退 default，旧任务/显式 --id 兼容（103 tests）。
 
 ## 关联文档
 

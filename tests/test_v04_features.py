@@ -11,8 +11,7 @@ from harnesskit.install import _LEGACY_OPENCODE_CONFIG, doctor, install
 from harnesskit.storage import HarnessError, encoded, read_json
 from harnesskit.storage import atomic, digest
 from harnesskit.tasks import (
-    build_task_index, check, collect, delegate, finish, load_task, new_task,
-    next_task, review_subtask,
+    build_task_index, check, finish, load_task, new_task, next_task,
 )
 from harnesskit.templates import WORKFLOWS
 
@@ -48,18 +47,25 @@ class V04FeatureTest(unittest.TestCase):
         self.assertTrue(result["changed"])
         for name in (
             ".harness/profile.json",
-            ".harness/roles/index.json",
             ".harness/workflows/index.json",
             ".harness/tasks/index.json",
             ".harness/logs/events.jsonl",
             ".harness/standards/enterprise-harness/INDEX.md",
             ".harness/standards/enterprise-harness/PROVENANCE.md",
             ".harness/standards/enterprise-harness/design-rules/general-principles-standard.md",
-            ".harness/skills/starlink-task/SKILL.md",
         ):
             self.assertTrue((self.root / name).exists(), name)
         for name in (
             ".opencode/skills",
+            ".opencode/agents",
+            ".harness/roles/index.json",
+            ".harness/skills/starlink-task-complex/SKILL.md",
+            ".harness/skills",
+            ".harness/prompts",
+            ".harness/README.md",
+            ".harness/logs/README.md",
+            ".harness/update/README.md",
+            ".harness/standards/README.md",
             ".harness/mcp",
             ".harness/wiki",
             ".harness/extensions",
@@ -91,12 +97,11 @@ class V04FeatureTest(unittest.TestCase):
         cfg = read_json(self.root, ".harness/config.json")
         self.assertEqual(cfg["gates"], profile["gates"])
 
-        roles = read_json(self.root, ".harness/roles/index.json")
-        self.assertEqual(roles["roles"]["frontend"]["prompt"], ".harness/roles/frontend.md")
-        self.assertNotIn("context_topics", roles["roles"]["frontend"])
         workflows = read_json(self.root, ".harness/workflows/index.json")
         self.assertEqual(set(workflows["workflows"]), set(WORKFLOWS))
-        self.assertTrue(all("allowed" in w["subagent_policy"] for w in workflows["workflows"].values()))
+        for entry in workflows["workflows"].values():
+            self.assertLessEqual(set(entry),
+                                 {"title", "roles", "skill_files", "required_evidence"})
 
         report = doctor(self.root)
         self.assertIn("profile", report)
@@ -131,8 +136,8 @@ class V04FeatureTest(unittest.TestCase):
 
     def test_task_index_dependencies_next_and_events(self):
         install(self.root, ["opencode"])
-        new_task(self.root, "quick", "first", "first")
-        new_task(self.root, "quick", "second", "second", depends_on=["first"])
+        new_task(self.root, "starlink-task-quick", "first", "first")
+        new_task(self.root, "starlink-task-quick", "second", "second", depends_on=["first"])
         index = read_json(self.root, ".harness/tasks/index.json")
         by_id = {t["id"]: t for t in index["tasks"]}
         self.assertEqual(by_id["second"]["depends_on"], ["first"])
@@ -141,24 +146,17 @@ class V04FeatureTest(unittest.TestCase):
 
         # load_task must still read the pre-existing v0.3 fields; new fields are optional.
         task = load_task(self.root, "first")
-        self.assertEqual(task["kind"], "quick")
-        self.assertEqual(task["workflow"]["id"], "quick")
+        self.assertEqual(task["kind"], "starlink-task-quick")
+        self.assertEqual(task["workflow"]["id"], "starlink-task-quick")
         events = (self.root / ".harness/logs/events.jsonl").read_text(encoding="utf-8")
         self.assertIn("task.created", events)
 
-    def test_subtask_review_is_required_only_when_requested(self):
+    def test_subtask_and_agent_files_are_not_generated(self):
         install(self.root, ["opencode"])
-        new_task(self.root, "complex", "complex task", "complex")
-        child = delegate(self.root, "complex", "backend", "实现", "src/api.py", [], review_required=True)
-        result_path = self.root / ".harness/tasks/complex" / f"subtasks/{child['id']}/result.md"
-        result_path.write_text("done", encoding="utf-8")
-        with self.assertRaises(HarnessError):
-            collect(self.root, "complex", child["id"])
-        review_subtask(self.root, "complex", child["id"], "reviewed by fresh reviewer")
-        collected = collect(self.root, "complex", child["id"])
-        self.assertEqual(collected["status"], "collected")
-        self.assertIn("review_hash", collected)
-        self.assertTrue((result_path.parent / "review.md").exists())
+        task = new_task(self.root, "starlink-task-complex", "complex task", "complex")
+        self.assertNotIn("subtasks", task)
+        self.assertFalse((self.root / ".harness/tasks/complex/subtasks").exists())
+        self.assertFalse((self.root / ".opencode/agents").exists())
 
     def test_install_is_idempotent_after_new_scaffold(self):
         write_package(self.root, {"build": "vite build"})

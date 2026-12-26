@@ -36,18 +36,6 @@ def build_task_progress(root: Path, task: dict) -> dict:
         except (OSError, ValueError, KeyError):
             check_current = False
 
-    subtasks = task.get("subtasks") if isinstance(task.get("subtasks"), dict) else {}
-    uncollected = []
-    for child_id in sorted(subtasks):
-        child = subtasks[child_id]
-        if not isinstance(child, dict):
-            continue
-        if child.get("status") != "collected":
-            uncollected.append({
-                "id": child_id, "role": child.get("role"), "title": child.get("title"),
-                "status": child.get("status"),
-            })
-
     acceptance = list(task.get("acceptance") or [])
     blockers = list(task.get("blockers") or [])
     next_steps = list(task.get("next_steps") or [])
@@ -55,19 +43,16 @@ def build_task_progress(root: Path, task: dict) -> dict:
     status = task.get("status")
     workflow = {}
     try:
-        from .definitions import load_catalog
-        workflow = load_catalog(root)["workflows"].get((task.get("workflow") or {}).get("id"), {})
+        from .definitions import load_catalog, resolve_workflow
+        _resolved, workflow, _legacy = resolve_workflow(
+            load_catalog(root), (task.get("workflow") or {}).get("id"))
+        workflow = workflow or {}
     except (OSError, ValueError, KeyError, TypeError):
         workflow = {}
     policy = workflow.get("context_policy") or {}
     recorded_evidence = task.get("evidence") if isinstance(task.get("evidence"), dict) else {}
     pending_evidence = [key for key in (policy.get("required_evidence") or [])
                         if key not in recorded_evidence]
-    review_required = bool((workflow.get("subagent_policy") or {}).get("review_required"))
-    review_satisfied = (not review_required) or any(
-        isinstance(child, dict) and child.get("review_required") and child.get("review_hash")
-        for child in subtasks.values()
-    )
 
     if status == "done":
         state = "done"
@@ -81,9 +66,7 @@ def build_task_progress(root: Path, task: dict) -> dict:
         state = "check_failed"
     elif not check_current:
         state = "stale_check"
-    elif uncollected:
-        state = "subtasks_pending"
-    elif pending_evidence or not review_satisfied:
+    elif pending_evidence:
         state = "needs_evidence"
     elif status == "checks_passed":
         state = "ready_to_finish"
@@ -98,9 +81,6 @@ def build_task_progress(root: Path, task: dict) -> dict:
             actions.append(f"先补充验收标准：python3 .harness/run.py task accept {task_id} <验收...>")
         if blockers:
             actions.append("先处理阻塞：" + "；".join(str(b) for b in blockers))
-        if uncollected:
-            ids = ", ".join(str(item["id"]) for item in uncollected[:6])
-            actions.append(f"收集或完成未收尾子任务：{ids}")
         if report is None:
             actions.append(f"运行 check：python3 .harness/run.py check {task_id}")
         elif not report.get("passed"):
@@ -108,13 +88,10 @@ def build_task_progress(root: Path, task: dict) -> dict:
                       if isinstance(g, dict) and (g.get("exit_code") != 0 or g.get("timed_out"))]
             actions.append("修复失败的 gate 后重跑 check：" + (", ".join(failed) or "见 last_check"))
         elif not check_current:
-            actions.append("代码/配置/验收/交接结果已变，重新运行 check")
-        elif pending_evidence or not review_satisfied:
-            if pending_evidence:
-                actions.append("finish 前用 task evidence 记录必需证据：" + ", ".join(pending_evidence))
-            if not review_satisfied:
-                actions.append("完成带 --review-required 的子任务审查（写 review.md）并 collect")
-        elif status == "checks_passed" and not uncollected and acceptance:
+            actions.append("代码/配置/验收已变，重新运行 check")
+        elif pending_evidence:
+            actions.append("finish 前用 task evidence 记录必需证据：" + ", ".join(pending_evidence))
+        elif status == "checks_passed" and acceptance:
             actions.append("人工验收后执行 task finish <id> --summary <...>")
         elif not actions:
             actions.append(f"继续任务并运行 check：python3 .harness/run.py check {task_id}")
@@ -137,12 +114,8 @@ def build_task_progress(root: Path, task: dict) -> dict:
             summary_bits.append("检查结果已过期")
     else:
         summary_bits.append("尚未 check")
-    if subtasks:
-        summary_bits.append(f"子任务 {len(subtasks) - len(uncollected)}/{len(subtasks)} 已 collect")
     if pending_evidence:
         summary_bits.append("待补证据 " + ", ".join(pending_evidence))
-    if not review_satisfied:
-        summary_bits.append("待独立审查")
 
     return {
         "schema_version": 1,
@@ -156,11 +129,7 @@ def build_task_progress(root: Path, task: dict) -> dict:
         "last_check": last_check,
         "check_is_current": check_current,
         "runs": {"total": len(runs), "latest": runs[-1] if runs else None},
-        "subtasks": {"total": len(subtasks), "collected": len(subtasks) - len(uncollected),
-                     "uncollected": uncollected},
         "pending_evidence": pending_evidence,
-        "review_required": review_required,
-        "review_satisfied": review_satisfied,
         "last_progress": {"at": task.get("last_progress_at"), "by": task.get("last_progress_by"),
                           "summary": task.get("last_progress_summary")},
         "last_handoff": task.get("last_handoff"),

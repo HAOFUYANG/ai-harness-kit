@@ -28,7 +28,7 @@ class IntegrationTest(unittest.TestCase):
                 self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
                 return json.loads(result.stdout)
 
-            command("init", "--tools", "codex", installed=False)
+            command("init", "--tools", "opencode", installed=False)
             (project / "calc.py").write_text("def add(a, b):\n    return a - b\n")
             (project / "repair.py").write_text(
                 "from pathlib import Path\nimport sys\n"
@@ -37,15 +37,11 @@ class IntegrationTest(unittest.TestCase):
             config = {"schema_version": 1, "gates": [{"name": "regression", "argv": [
                 sys.executable, "-B", "-c", "from calc import add; assert add(1, 2) == 3"]}]}
             atomic(project, ".harness/config.json", encoded(config))
-            command("task", "new", "bugfix", "修复加法", "--id", "addition", "--accept", "1 + 2 = 3")
+            command("task", "new", "starlink-task-quick", "修复加法", "--id", "addition", "--accept", "1 + 2 = 3")
             baseline = command("check", "addition", expected=1)
             self.assertFalse(baseline["passed"])
             result = command("loop", "addition", "--worker", json.dumps([sys.executable, "repair.py", "{prompt}"]))
             self.assertEqual(result["reason"], "checks_passed")
-            for key, summary in (("reproduction", "1 + 2 返回 -1"), ("root_cause", "加号写成减号"),
-                                 ("regression", "修复后 add(1, 2) == 3")):
-                command("task", "evidence", "addition", key,
-                        "--source", "repair.py", "--summary", summary)
             completed = command("task", "finish", "addition", "--summary", "复现失败并验证修复，符合验收")
             self.assertEqual(completed["status"], "done")
             command("upgrade", installed=False)
@@ -76,22 +72,22 @@ class IntegrationTest(unittest.TestCase):
     def test_restore_can_handle_partially_applied_upgrade(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            install(root, ["codex"])
+            install(root, ["opencode"])
             (root / ".harness/roles/qa.md").write_text("local customization")
-            result = install(root, ["claude"], upgrade=True, replace_modified=True)
+            result = install(root, ["opencode"], upgrade=True, replace_modified=True)
             backup = read_json(root, f".harness/backups/{result['backup_id']}.json")
             name = ".harness/roles/qa.md"
             # Simulate a file that was still old when a multi-file write stopped.
             atomic(root, name, base64.b64decode(backup["files"][name]["before"]))
             restore(root, result["backup_id"])
             self.assertEqual((root / name).read_text(), "local customization")
-            self.assertFalse((root / "CLAUDE.md").exists())
+            self.assertFalse((root / ".claude").exists())
 
     def test_gate_timeout_is_recorded_as_failure(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            install(root, ["codex"])
-            new_task(root, "quick", "timeout test", "timeout")
+            install(root, ["opencode"])
+            new_task(root, "starlink-task-quick", "timeout test", "timeout")
             atomic(root, ".harness/config.json", encoded({"schema_version": 1, "gates": [
                 {"name": "timeout", "argv": [sys.executable, "-c", "import time; time.sleep(10)"],
                  "timeout_seconds": 1}]}))

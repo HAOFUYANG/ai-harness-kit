@@ -42,14 +42,7 @@
     "total": 1,
     "latest": "84e527db98d7"
   },
-  "subtasks": {
-    "total": 0,
-    "collected": 0,
-    "uncollected": []
-  },
   "pending_evidence": [],
-  "review_required": false,
-  "review_satisfied": true,
   "last_progress": {
     "at": null,
     "by": null,

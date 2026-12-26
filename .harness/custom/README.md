@@ -2,67 +2,8 @@
 
 这里的内容归你所有，升级 Harness 不会覆盖或删除。
 
-- `roles/<id>.json`：新增角色
-- `workflows/<id>.json`：新增工作流程，`steps[].uses` 可声明 `skill` / `mcp` / `doc` 等引用
-- `standards/<pack-id>/*.md`：项目自己的通用开发场景规范（只放 Markdown）
-- `standards_catalog.json`：把这些规范按 workflow / role 路由给 `task context`
-- `prompts/`：你自己的提示词、检查清单、文档，可在 step 里用 `{"type": "doc", "target": "..."}` 引用；Harness 不自动扫描此目录
+- `roles/<id>.json`、`workflows/<id>.json`：新增角色 / 工作流；覆盖内置定义时写 `"overrides": "<id>"`，否则同名文件按冲突处理
+- `standards/<pack-id>/*.md` + `standards_catalog.json`：项目规范包与路由（只放 Markdown，路由 JSON 放在 `custom/` 根目录）
+- 工作流 `steps[].uses` 可声明 `skill` / `mcp` / `doc` 引用，Harness 只校验声明、不自动执行
 
-项目标准包最小示例：
-
-```text
-.harness/custom/standards/project-payment/
-├── INDEX.md
-└── api-change.md
-
-.harness/custom/standards_catalog.json
-{
-  "schema_version": 1,
-  "packs": {
-    "project-payment": {
-      "title": "支付项目开发场景规范",
-      "entry": "INDEX.md",
-      "documents": {"api-change.md": {"title": "接口变更场景", "when": "改接口/DTO 时"}},
-      "workflows": {"complex": {"must_read": ["api-change.md"], "optional": []}},
-      "roles": {"backend": {"must_read": ["api-change.md"], "optional": []}}
-    }
-  }
-}
-```
-
-然后在 custom workflow 的 `context_policy.standard_packs` 中加 `project-payment`。
-规范文档不能放在 `standards/`（那是受管的内置标准）；路由 JSON 也不能放在
-`custom/standards/` 目录中。
-
-要改写内置角色/流程，用同名文件并显式写 `"overrides": "<id>"`。
-不写 `overrides` 的同名文件会作为冲突报出，不会悄悄覆盖内置定义。
-
-最小角色示例（`custom/roles/security-reviewer.json`）：
-
-```json
-{
-  "title": "安全审查",
-  "description": "从权限、机密性和攻击面审查变更。",
-  "instructions": "先读 brief 与相关 diff，再逐条列出安全发现。"
-}
-```
-
-最小工作流示例（`custom/workflows/security-review.json`）：
-
-```json
-{
-  "title": "安全审查",
-  "roles": ["lead", "security-reviewer", "reviewer"],
-  "steps": [
-    {"title": "确认改动范围与威胁模型", "roles": ["lead"]},
-    {"title": "执行安全检查", "roles": ["security-reviewer"],
-     "uses": [{"type": "skill", "target": "security-review"}]},
-    {"title": "独立复核并交付", "roles": ["reviewer"],
-     "uses": ["mcp:security-scanner"]}
-  ],
-  "deliverables": ["安全审查结论", "修复建议与残余风险"]
-}
-```
-
-`uses` 只是**声明引用**，Harness 本身不会自动调用 skill/MCP；由宿主工具或代理按实际能力执行。
-`type` 是开放的命名空间（例如以后的 `prompt`、`tool` 或自定义能力），升级器只校验形状，不需要为每种引用改代码。
+完整示例与字段说明见仓库 `docs/standards.md` 与 `docs/context.md`。

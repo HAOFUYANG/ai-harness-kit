@@ -1,4 +1,4 @@
-"""Workflow-scoped context policy, task context pack, and completion evidence."""
+"""Workflow-scoped three-tier reading policy, task context pack and completion evidence."""
 from pathlib import Path
 import sys
 import tempfile
@@ -8,10 +8,13 @@ from harnesskit.definitions import load_catalog
 from harnesskit.install import install
 from harnesskit.storage import HarnessError, atomic, encoded, read_json
 from harnesskit.tasks import (
-    check, delegate, finish, load_task, loop, new_task, reclassify, record_evidence,
-    review_subtask, task_context, task_path,
+    check, finish, load_task, loop, new_task, reclassify, record_evidence,
+    task_context, task_path,
 )
 from harnesskit.templates import task_command_text, workflow_text
+
+QUICK = "starlink-task-quick"
+COMPLEX = "starlink-task-complex"
 
 
 class ContextPolicyTest(unittest.TestCase):
@@ -25,74 +28,122 @@ class ContextPolicyTest(unittest.TestCase):
                          "timeout_seconds": 30}]
         atomic(self.root, ".harness/config.json", encoded(cfg))
 
-    def test_builtin_workflow_context_policies_are_distinct(self):
-        workflows = load_catalog(self.root)["workflows"]
-        quick = workflows["quick"]["context_policy"]
-        bugfix = workflows["bugfix"]["context_policy"]
-        complex_policy = workflows["complex"]["context_policy"]
+    def test_only_two_coding_workflows_plus_research(self):
+        catalog = load_catalog(self.root)
+        self.assertEqual(set(catalog["workflows"]), {QUICK, COMPLEX, "research"})
+        self.assertEqual(catalog["issues"], [])
+        quick = catalog["workflows"][QUICK]["context_policy"]
+        complex_policy = catalog["workflows"][COMPLEX]["context_policy"]
         self.assertEqual(quick["strategy"], "minimal-just-in-time")
-        self.assertEqual(bugfix["strategy"], "evidence-first")
         self.assertEqual(complex_policy["strategy"], "survey-then-decide")
-        self.assertNotIn("analysis_topics", quick)
-        self.assertNotIn("analysis_topics", complex_policy)
-        self.assertEqual(set(bugfix["required_evidence"]),
-                         {"reproduction", "root_cause", "regression"})
-        self.assertTrue(workflows["complex"]["subagent_policy"]["review_required"])
-        self.assertIn("minimal-just-in-time", workflow_text("quick", workflows["quick"]))
-        self.assertIn("evidence-first", workflow_text("bugfix", workflows["bugfix"]))
+        self.assertEqual(quick["contract_read"], "reference")
+        self.assertEqual(complex_policy["contract_read"], "required")
+        self.assertEqual(quick["standard_packs"], [])
+        self.assertEqual(complex_policy["standard_packs"], ["enterprise-harness"])
+        self.assertEqual(set(complex_policy["required_evidence"]),
+                         {"requirements", "architecture", "risks", "verification"})
+        for workflow in catalog["workflows"].values():
+            self.assertNotIn("subagent_policy", workflow)
+        for policy in (quick, complex_policy):
+            self.assertTrue(policy["required_reads"])
+            self.assertTrue(policy["reference_reads"])
+            self.assertTrue(policy["deferred_reads"])
+        quick_text = workflow_text(QUICK, catalog["workflows"][QUICK])
+        complex_text = workflow_text(COMPLEX, catalog["workflows"][COMPLEX])
+        self.assertIn("三级阅读", quick_text)
+        self.assertIn("minimal-just-in-time", quick_text)
+        self.assertIn("需要参考时再读", complex_text)
+        self.assertIn("标准包：无", quick_text)
+        self.assertNotIn("plan.md", quick_text)
 
-    def test_task_context_is_mode_specific_and_surfaces_missing_evidence(self):
-        quick = new_task(self.root, "quick", "新增筛选", acceptance=["筛选结果正确"])
-        context = task_context(self.root, quick["id"], "backend")
+    def test_quick_context_keeps_must_read_minimal(self):
+        quick = new_task(self.root, QUICK, "新增筛选", acceptance=["筛选结果正确"])
+        base = f".harness/tasks/{quick['id']}"
+        self.assertFalse((self.root / base / "plan.md").exists())
+        context = task_context(self.root, quick["id"], "developer")
         must_paths = [item["path"] for item in context["must_read"]]
-        self.assertFalse(any("/analysis/" in path for path in must_paths + context["optional_read"]))
-        self.assertFalse(any("prompts/shared" in path for path in must_paths))
-        self.assertNotIn(f".harness/tasks/{quick['id']}/plan.md", must_paths)
-        self.assertIn(f".harness/tasks/{quick['id']}/plan.md", context["optional_read"])
-        for support in (".harness/README.md", ".harness/config.json",
-                        ".harness/custom/README.md", ".harness/prompts/README.md"):
-            self.assertIn(support, context["optional_read"])
-        self.assertEqual(context["role"], {"id": "backend"})
+        self.assertEqual(must_paths, [
+            ".harness/project.md", f"{base}/brief.md",
+            f".harness/workflows/{QUICK}.md", ".harness/roles/developer.md",
+        ])
+        self.assertNotIn(".harness/CONTRACT.md", must_paths)
+        self.assertNotIn(f"{base}/task.json", must_paths)
+        self.assertNotIn(f"{base}/context.md", must_paths)
+        self.assertFalse(any("/standards/" in path for path in must_paths))
+        self.assertEqual(context["standards"]["must_read"], [])
+        self.assertEqual(context["standards"]["packs"], [])
+        optional = context["optional_read"]
+        for expected in (".harness/CONTRACT.md", ".harness/profile.json",
+                         ".harness/config.json", f"{base}/context.md"):
+            self.assertIn(expected, optional)
+        self.assertFalse(any("roles/index.json" in path or "README" in path or path.endswith("trae.md")
+                             for path in optional))
         self.assertEqual(context["pending_evidence"], [])
-        self.assertGreater(context["read_chars"], 0)
+        self.assertNotIn("review_required", context)
+        self.assertNotIn("subtasks", context)
+        self.assertLess(context["read_chars"], 5000)
 
-        complex_task = new_task(self.root, "complex", "重构状态机", acceptance=["兼容旧数据"])
-        complex_context = task_context(self.root, complex_task["id"], "architect")
-        self.assertNotIn("analysis_topics", complex_context["context_policy"])
-        must_paths = [item["path"] for item in complex_context["must_read"]]
-        self.assertFalse(any("/analysis/" in path for path in must_paths))
-        self.assertIn(f".harness/tasks/{complex_task['id']}/plan.md", must_paths)
-        self.assertEqual(set(complex_context["pending_evidence"]),
-                         {"requirements", "architecture", "risks"})
-        self.assertTrue(complex_context["review_required"])
-        self.assertFalse(complex_context["review_satisfied"])
+    def test_complex_context_reads_contract_plan_and_role_standards(self):
+        task = new_task(self.root, COMPLEX, "重构状态机", acceptance=["兼容旧数据"])
+        base = f".harness/tasks/{task['id']}"
+        context = task_context(self.root, task["id"], "architect")
+        must_paths = [item["path"] for item in context["must_read"]]
+        for expected in (".harness/CONTRACT.md", ".harness/project.md", f"{base}/brief.md",
+                         f"{base}/plan.md", f"{base}/context.md",
+                         f".harness/workflows/{COMPLEX}.md", ".harness/roles/architect.md"):
+            self.assertIn(expected, must_paths)
+        self.assertNotIn(f".harness/skills/{COMPLEX}/SKILL.md", must_paths)
+        self.assertFalse((self.root / f".harness/skills/{COMPLEX}/SKILL.md").exists())
+        standard_names = {item["path"].split("/")[-1] for item in context["standards"]["must_read"]}
+        self.assertEqual(standard_names, {
+            "general-principles-standard.md", "domain-design-standard.md",
+            "architecture-standard.md", "tech-stack-standard.md",
+        })
+        optional_standards = {item["path"].split("/")[-1]
+                              for item in context["standards"]["optional_read"]}
+        self.assertIn("api-design-standard.md", optional_standards)
+        self.assertIn("README.md", optional_standards)
+        optional = context["optional_read"]
+        self.assertIn(".harness/profile.json", optional)
+        self.assertIn(".harness/config.json", optional)
+        self.assertFalse(any("roles/index.json" in path or path.endswith("trae.md")
+                             for path in optional))
+        self.assertEqual(set(context["pending_evidence"]),
+                         {"requirements", "architecture", "risks", "verification"})
+        self.assertNotIn("review_required", context)
+        self.assertNotIn("subtasks", context)
 
-        starlink = new_task(self.root, "starlink-task", "新增订单接口", acceptance=["接口可调用"])
-        starlink_context = task_context(self.root, starlink["id"], "developer")
-        starlink_paths = [item["path"] for item in starlink_context["must_read"]]
-        self.assertIn(".harness/skills/starlink-task/SKILL.md", starlink_paths)
-        self.assertIn(".harness/roles/developer.md", starlink_paths)
-        self.assertEqual(starlink_context["workflow"]["skill_files"],
-                         [".harness/skills/starlink-task/SKILL.md"])
-        self.assertEqual(set(starlink_context["pending_evidence"]),
-                         {"implementation", "verification"})
-        self.assertTrue(starlink_context["review_required"])
-        starlink_steps = load_catalog(self.root)["workflows"]["starlink-task"]["steps"]
-        self.assertTrue(all(step.get("roles") for step in starlink_steps))
-        self.assertTrue(starlink_steps[1]["uses"])
-        self.assertTrue(any("相关历史任务" in item for item in
-                            starlink_context["context_policy"]["required_reads"]))
-        self.assertIn("无关历史任务", starlink_context["context_policy"]["deferred_reads"])
-        self.assertIn("depends_on", starlink_steps[0]["description"])
-        self.assertEqual([step["id"] for step in starlink_context["steps"]],
-                         ["scope", "skill-plan", "implement", "verify"])
-        self.assertEqual([step["id"] for step in
-                          task_context(self.root, starlink["id"], "reviewer")["steps"]],
-                         ["review"])
+    def test_role_specific_standards_tiering(self):
+        task = new_task(self.root, COMPLEX, "角色规范", acceptance=["ok"])
+        backend = task_context(self.root, task["id"], "backend")
+        must = {item["path"].split("/")[-1] for item in backend["standards"]["must_read"]}
+        optional = {item["path"].split("/")[-1]
+                    for item in backend["standards"]["optional_read"]}
+        self.assertEqual(must, {"general-principles-standard.md",
+                                "api-design-standard.md", "data-design-standard.md"})
+        self.assertNotIn("java-coding-standard.md", must)
+        self.assertIn("java-coding-standard.md", optional)
 
-    def test_workflow_steps_bind_roles_and_context_filters_by_role(self):
+        frontend = task_context(self.root, task["id"], "frontend")
+        frontend_must = {item["path"].split("/")[-1]
+                         for item in frontend["standards"]["must_read"]}
+        self.assertEqual(frontend_must,
+                         {"general-principles-standard.md", "ui-design-standard.md"})
+        frontend_optional = {item["path"].split("/")[-1]
+                             for item in frontend["standards"]["optional_read"]}
+        self.assertIn("ui-structure-reference.md", frontend_optional)
+
+        developer = task_context(self.root, task["id"], "developer")
+        dev_must = {item["path"].split("/")[-1] for item in developer["standards"]["must_read"]}
+        self.assertEqual(dev_must, {"general-principles-standard.md"})
+        dev_optional = {item["path"].split("/")[-1]
+                        for item in developer["standards"]["optional_read"]}
+        self.assertIn("java-coding-standard.md", dev_optional)
+        self.assertIn("unit-test-standard.md", dev_optional)
+
+    def test_steps_are_bound_to_roles_and_filtered(self):
         workflows = load_catalog(self.root)["workflows"]
-        for workflow_id in ("quick", "complex", "bugfix", "research", "starlink-task"):
+        for workflow_id in (QUICK, COMPLEX, "research"):
             workflow = workflows[workflow_id]
             roles = set(workflow["roles"])
             covered = set()
@@ -102,25 +153,39 @@ class ContextPolicyTest(unittest.TestCase):
                 covered.update(step["roles"])
             self.assertEqual(covered, roles, workflow_id)
 
-        quick = new_task(self.root, "quick", "角色过滤", acceptance=["ok"])
-        backend = task_context(self.root, quick["id"], "backend")
-        self.assertEqual([step["id"] for step in backend["steps"]],
-                         ["step-1", "step-2", "step-3"])
+        quick = new_task(self.root, QUICK, "角色过滤", acceptance=["ok"])
+        developer = task_context(self.root, quick["id"], "developer")
+        self.assertEqual([s["id"] for s in developer["steps"]],
+                         ["scope", "implement", "verify-deliver"])
         qa = task_context(self.root, quick["id"], "qa")
-        self.assertEqual([step["id"] for step in qa["steps"]], ["step-3"])
-        lead = task_context(self.root, quick["id"], "lead")
-        self.assertEqual([step["id"] for step in lead["steps"]], ["step-1", "step-3"])
-        self.assertEqual(lead["steps_total"], 3)
-        self.assertTrue(all("roles" in step for step in lead["steps"]))
-        self.assertNotIn("defaulted", lead["role"])
+        self.assertEqual([s["id"] for s in qa["steps"]], ["verify-deliver"])
+        self.assertEqual(qa["steps_total"], 3)
+        self.assertNotIn("defaulted", developer["role"])
 
-    def test_task_context_defaults_to_lead_and_loads_its_prompt(self):
-        quick = new_task(self.root, "quick", "默认角色", acceptance=["ok"])
+        complex_task = new_task(self.root, COMPLEX, "复杂角色", acceptance=["ok"])
+        architect = task_context(self.root, complex_task["id"], "architect")
+        self.assertEqual([s["id"] for s in architect["steps"]], ["requirements", "architecture"])
+        reviewer = task_context(self.root, complex_task["id"], "reviewer")
+        self.assertEqual([s["id"] for s in reviewer["steps"]], ["review"])
+        self.assertTrue(all("roles" in step for step in architect["steps"]))
+
+        architecture_step = next(step for step in workflows[COMPLEX]["steps"]
+                                 if step["id"] == "architecture")
+        self.assertFalse(architecture_step.get("uses"))
+
+        # A catalog role that does not participate in this workflow fails loudly.
+        with self.assertRaisesRegex(HarnessError, "不参与工作流"):
+            task_context(self.root, quick["id"], "frontend")
+        with self.assertRaisesRegex(HarnessError, "未知角色"):
+            task_context(self.root, quick["id"], "not-a-role")
+
+    def test_task_context_defaults_to_lead_and_research_falls_back_to_first_role(self):
+        quick = new_task(self.root, QUICK, "默认角色", acceptance=["ok"])
         context = task_context(self.root, quick["id"])
         self.assertEqual(context["role"], {"id": "lead", "defaulted": True})
-        must_paths = [item["path"] for item in context["must_read"]]
-        self.assertIn(".harness/roles/lead.md", must_paths)
-        self.assertEqual([step["id"] for step in context["steps"]], ["step-1", "step-3"])
+        self.assertIn(".harness/roles/lead.md", [item["path"] for item in context["must_read"]])
+        self.assertEqual([s["id"] for s in context["steps"]],
+                         ["scope", "implement", "verify-deliver"])
 
         research = new_task(self.root, "research", "默认首个角色", acceptance=["ok"])
         research_context = task_context(self.root, research["id"])
@@ -128,56 +193,8 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertEqual(research_context["role"], {"id": "product", "defaulted": True})
         self.assertIn(".harness/roles/product.md",
                       [item["path"] for item in research_context["must_read"]])
-        self.assertEqual([step["id"] for step in research_context["steps"]], ["step-1", "step-4"])
 
-        with self.assertRaisesRegex(HarnessError, "未知角色"):
-            task_context(self.root, quick["id"], "not-a-role")
-
-    def test_standards_pack_is_installed_and_routed_by_workflow_and_role(self):
-        catalog = read_json(self.root, ".harness/runtime/harnesskit/standards_catalog.json")
-        self.assertIn("enterprise-harness", catalog["packs"])
-        self.assertTrue(
-            (self.root / ".harness/standards/enterprise-harness/design-rules/"
-             "general-principles-standard.md").is_file())
-        self.assertTrue(all(path.suffix == ".md" for path in
-                            (self.root / ".harness/standards").rglob("*") if path.is_file()))
-        context_map = catalog["packs"]["enterprise-harness"]
-        routed = {path for section in ("workflows", "roles")
-                  for profile in context_map[section].values()
-                  for key in ("must_read", "optional")
-                  for path in profile.get(key, [])}
-        routed |= {path for profile in context_map["roles"].values()
-                   for path in profile.get("quick_must_read", [])}
-        self.assertEqual(set(context_map["documents"]), routed)
-
-        quick = new_task(self.root, "quick", "规范路由", acceptance=["ok"])
-        quick_context = task_context(self.root, quick["id"], "backend")
-        self.assertEqual(quick_context["context_policy"]["standard_packs"],
-                         ["enterprise-harness"])
-        quick_paths = [item["path"] for item in quick_context["standards"]["must_read"]]
-        self.assertTrue(any(path.endswith("/general-principles-standard.md") for path in quick_paths))
-        self.assertTrue(any(path.endswith("/java-coding-standard.md") for path in quick_paths))
-        self.assertEqual(len(quick_paths), 2)  # quick: 总纲 + 角色主规范
-        self.assertFalse(any(path.endswith("/api-design-standard.md") for path in quick_paths))
-        self.assertTrue(any(path.endswith("/api-design-standard.md")
-                            for path in (item["path"] for item in quick_context["standards"]["optional_read"])))
-        self.assertFalse(any(path.endswith("/architecture-standard.md") for path in quick_paths))
-        self.assertTrue(all(item["exists"] for item in quick_context["standards"]["must_read"]))
-        self.assertFalse(quick_context["standards"]["missing"])
-        self.assertTrue(any(
-            item["path"].startswith(".harness/standards/enterprise-harness/")
-            for item in quick_context["must_read"]))
-
-        complex_task = new_task(self.root, "complex", "架构规范路由", acceptance=["ok"])
-        complex_context = task_context(self.root, complex_task["id"], "architect")
-        complex_paths = [item["path"] for item in complex_context["standards"]["must_read"]]
-        self.assertTrue(any(path.endswith("/architecture-standard.md") for path in complex_paths))
-        self.assertTrue(any(path.endswith("/domain-design-standard.md") for path in complex_paths))
-        self.assertTrue(any(path.endswith("/unit-test-standard.md") for path in complex_paths))
-        self.assertTrue(all(item["exists"] for item in complex_context["standards"]["must_read"]))
-
-        # A project-owned pack lives outside the installed enterprise pack.
-        # Its catalog is separate from its Markdown documents.
+    def test_custom_standard_pack_routes_through_custom_workflow(self):
         atomic(self.root, ".harness/custom/standards/project-payment/INDEX.md",
                b"# Project payment standards\n")
         atomic(self.root, ".harness/custom/standards/project-payment/api-change.md",
@@ -210,6 +227,10 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertEqual([item["origin"] for item in payment_context["standards"]["packs"]],
                          ["builtin", "custom"])
         self.assertFalse(payment_context["standards"]["missing"])
+        enterprise_must = {item["path"].split("/")[-1]
+                           for item in payment_context["standards"]["must_read"]
+                           if item["pack"] == "enterprise-harness"}
+        self.assertIn("api-design-standard.md", enterprise_must)
 
         # Unknown standard packs are a workflow-definition issue, not a silent typo.
         atomic(self.root, ".harness/custom/workflows/broken-std.json", encoded({
@@ -222,66 +243,70 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertTrue(any(issue["code"] == "unknown-standard-pack"
                             and "missing-pack" in issue["message"] for issue in issues))
 
-    def test_quick_command_is_lightweight(self):
-        quick_command = task_command_text("quick", "claude")
-        self.assertNotIn("task delegate", quick_command)
+    def test_command_texts_match_workflow_requirements(self):
+        quick_command = task_command_text(QUICK, "opencode")
+        self.assertNotIn("task evidence", quick_command)
         self.assertNotIn("required_evidence", quick_command)
+        self.assertNotIn("review-required", quick_command)
         self.assertNotIn("独立审查", quick_command)
         self.assertIn("task reclassify", quick_command)
+        self.assertIn(f"task new {QUICK}", quick_command)
         self.assertIn("task context", quick_command)
-        self.assertIn("task delegate", task_command_text("complex", "claude"))
-        workflows = load_catalog(self.root)["workflows"]
-        self.assertNotIn("plan.md", workflow_text("quick", workflows["quick"]))
-        self.assertNotIn("更新 brief 和 plan", workflow_text("complex", workflows["complex"]))
-        self.assertIn("通用约束见 `.harness/CONTRACT.md`", workflow_text("complex"))
-        self.assertNotIn("plan.md", workflows["quick"]["required_artifacts"])
-        self.assertIn("plan.md", workflows["complex"]["required_artifacts"])
+        self.assertIn(f".harness/workflows/{QUICK}.md", quick_command)
+        self.assertNotIn(".harness/CONTRACT.md` 和 `.harness/workflows/index.json", quick_command)
 
-    def test_bugfix_finish_requires_named_source_evidence(self):
-        task = new_task(self.root, "bugfix", "修复重复扣款", task_id="bug",
-                        acceptance=["重复请求只扣一次"])
-        self.assertTrue(check(self.root, "bug")["passed"])
-        with self.assertRaisesRegex(HarnessError, "reproduction"):
-            finish(self.root, "bug", "已修复")
-        for key in ("reproduction", "root_cause"):
-            record_evidence(self.root, "bug", key, f"{key} verified", "context.md")
-        with self.assertRaisesRegex(HarnessError, "regression"):
-            finish(self.root, "bug", "已修复")
-        record_evidence(self.root, "bug", "regression", "回归通过", "runs/check.json")
-        self.assertEqual(finish(self.root, "bug", "已修复")["status"], "done")
+        complex_command = task_command_text(COMPLEX, "opencode")
+        self.assertNotIn("task delegate", complex_command)
+        self.assertNotIn("review-required", complex_command)
+        self.assertNotIn("collect", complex_command)
+        self.assertIn("task evidence", complex_command)
+        for key in ("requirements", "architecture", "risks", "verification"):
+            self.assertIn(key, complex_command)
+        self.assertNotIn("SKILL.md", complex_command)
+        self.assertIn(f"task new {COMPLEX}", complex_command)
 
-    def test_complex_finish_requires_reviewed_subtask(self):
-        task = new_task(self.root, "complex", "重构状态机", task_id="complex",
+        research_command = task_command_text("research", "opencode")
+        self.assertIn(".harness/workflows/research.md", research_command)
+        self.assertIn("task new research", research_command)
+        self.assertNotIn("starlink-task-complex", research_command)
+
+        catalog = load_catalog(self.root)["workflows"]
+        self.assertNotIn("plan.md", catalog[QUICK]["required_artifacts"])
+        self.assertIn("plan.md", catalog[COMPLEX]["required_artifacts"])
+        self.assertIn("通用约束见 `.harness/CONTRACT.md`", workflow_text(COMPLEX))
+
+    def test_complex_finish_requires_recorded_evidence(self):
+        task = new_task(self.root, COMPLEX, "重构状态机", task_id="complex",
                         acceptance=["兼容旧数据"])
-        for key in ("requirements", "architecture", "risks"):
-            record_evidence(self.root, "complex", key, f"{key} verified", "plan.md")
         self.assertTrue(check(self.root, "complex")["passed"])
-        with self.assertRaisesRegex(HarnessError, "独立审查"):
+        with self.assertRaisesRegex(HarnessError, "requirements"):
             finish(self.root, "complex", "已交付")
-        child = delegate(self.root, "complex", "reviewer", "独立复核", "src", [],
-                         review_required=True)
-        atomic(self.root, task_path("complex", f"subtasks/{child['id']}/result.md"), b"reviewed")
-        review_subtask(self.root, "complex", child["id"], "方案与变更已复核")
-        from harnesskit.tasks import collect
-        collect(self.root, "complex", child["id"])
-        self.assertTrue(check(self.root, "complex")["passed"])
+        for key in ("requirements", "architecture", "risks", "verification"):
+            record_evidence(self.root, "complex", key, f"{key} verified", "plan.md")
         self.assertEqual(finish(self.root, "complex", "已交付")["status"], "done")
 
+    def test_quick_finish_needs_no_evidence_or_plan(self):
+        new_task(self.root, QUICK, "小改动", task_id="tiny", acceptance=["ok"])
+        self.assertFalse((self.root / task_path("tiny", "plan.md")).exists())
+        self.assertTrue(check(self.root, "tiny")["passed"])
+        self.assertEqual(finish(self.root, "tiny", "小改动完成")["status"], "done")
+
     def test_reclassify_updates_policy_and_invalidates_prior_check(self):
-        task = new_task(self.root, "quick", "范围扩大", task_id="upgrade", acceptance=["ok"])
+        new_task(self.root, QUICK, "范围扩大", task_id="upgrade", acceptance=["ok"])
         self.assertTrue(check(self.root, "upgrade")["passed"])
-        result = reclassify(self.root, "upgrade", "complex", "发现需要跨模块拆分")
-        self.assertEqual(result["from"], "quick")
-        self.assertEqual(result["to"], "complex")
+        result = reclassify(self.root, "upgrade", COMPLEX, "发现需要跨模块拆分")
+        self.assertEqual(result["from"], QUICK)
+        self.assertEqual(result["to"], COMPLEX)
         reloaded = load_task(self.root, "upgrade")
-        self.assertEqual(reloaded["workflow"]["id"], "complex")
-        self.assertEqual(reloaded["kind"], "complex")
+        self.assertEqual(reloaded["workflow"]["id"], COMPLEX)
+        self.assertEqual(reloaded["kind"], COMPLEX)
         self.assertIsNone(reloaded["last_check"])
         self.assertEqual(reloaded["status"], "in_progress")
         self.assertIn("工作流重新分类", (self.root / task_path("upgrade", "context.md")).read_text())
         context = task_context(self.root, "upgrade", "architect")
-        self.assertEqual(context["workflow"]["id"], "complex")
-        self.assertTrue(context["review_required"])
+        self.assertEqual(context["workflow"]["id"], COMPLEX)
+        self.assertEqual(set(context["pending_evidence"]),
+                         {"requirements", "architecture", "risks", "verification"})
 
     def test_loop_feedback_omits_passing_logs_and_bounds_failed_tail(self):
         cfg = read_json(self.root, ".harness/config.json")
@@ -294,7 +319,7 @@ class ContextPolicyTest(unittest.TestCase):
              "timeout_seconds": 30},
         ]
         atomic(self.root, ".harness/config.json", encoded(cfg))
-        new_task(self.root, "quick", "loop feedback", task_id="loopctx", acceptance=["ok"])
+        new_task(self.root, QUICK, "loop feedback", task_id="loopctx", acceptance=["ok"])
         self.assertFalse(check(self.root, "loopctx")["passed"])
         result = loop(self.root, "loopctx", [sys.executable, "-c", "pass"], rounds=1)
         run_id = result["rounds"][0]["run"]

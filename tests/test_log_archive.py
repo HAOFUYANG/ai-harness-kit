@@ -34,7 +34,7 @@ class LogArchiveTest(unittest.TestCase):
             "max_runs_per_task": 100, "max_total_mb": 200, "max_events_mb": 5,
         })
         atomic(self.root, ".harness/config.json", encoded(cfg))
-        new_task(self.root, "quick", "archive task", "archive", acceptance=["ok"])
+        new_task(self.root, "starlink-task-quick", "archive task", "archive", acceptance=["ok"])
         self.run_ids = [check(self.root, "archive")["id"] for _ in range(4)]
 
     def run_dir(self, run_id):

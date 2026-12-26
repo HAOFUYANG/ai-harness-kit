@@ -33,10 +33,14 @@
 | D-026 | **npm 入口与 OpenCode 全局 `/starlink-init`** | 以 `starlink-harness` npm 包提供 Node 启动器，转调包内 Python Harness；`postinstall` 写入 `~/.config/opencode/commands/starlink-init.md`，全局命令执行 `starlink-harness init --tools opencode`。`postinstall` 不覆盖非本包管理的同名命令；`--ignore-scripts` 时可用 `install-opencode-command` 补装。 |
 | D-027 | **把 Harness 状态侧边栏做进同一 npm 包** | 新增 `./tui` 导出（只读 Harness 任务/证据/上下文面板 + `/harness-status`）；通过 `cli.json plugins` 加载（写入本包绝对安装目录，本地 tarball 可直接加载），`postinstall` 自动启用；不复制 `opencode-sidebar-tui` 的 sqlite、auth、provider budget、auto-todo，也不依赖鼠标；Windows 路径用 node:path；`STARLINK_NO_TUI=1` 可跳过，`uninstall-opencode` 清理 npm 10 不会自动移除的全局配置。 |
 | D-028 | **统一命名为 starlink-harness** | 本地目录、GitHub 仓库、Python 项目名、CLI 主命令与文档统一为 `starlink-harness`；npm 包名沿用同一名称。保留 `ai-harness` CLI 兼容别名。 |
+| D-029 | **编码工作流只保留 quick / complex 两档，并显式三级阅读** | 编码入口合并为 `starlink-task-quick`（minimal-just-in-time：只必读 project.md、brief、workflow/role prompt，不注入标准包、不生成 plan、不要求证据与独立审查，按 `escalate_if` reclassify）与 `starlink-task-complex`（survey-then-decide：必读 CONTRACT、plan、workflow skill 与角色规范必需项，要求四类证据与独立 review）；`context_policy` 用 `required_reads` / `reference_reads` / `deferred_reads` + `contract_read` 显式区分「一定读 / 需要时参考 / 默认不读」。旧 workflow id 通过 `LEGACY_WORKFLOW_ALIASES` 解析兼容历史任务，新建拒绝旧 id；upgrade 清理未修改的旧受管入口。 |
+| D-030 | **仅支持 OpenCode，且不提供子任务 / 子 Agent 机制** | 用户明确不需要 subAgent/subTask 与多工具适配：删除 `delegate` / `collect` / `review` 命令、`subtasks` 状态与 `review_required` 强制、子任务与 review 展示、agent 适配文件、Claude / Codex / TRAE 入口与 TRAE 适配。角色由当前会话按 workflow 的 `steps` 顺序执行；旧任务的 `subtasks` 字段保留可读但忽略；升级清理未修改的旧受管文件并剥离 `CLAUDE.md` 受管块（保留用户文本）。 |
+| D-031 | **只保留被真实消费的文件，删除说明性副本与全量派生索引** | 删除 prompts 模板目录、各目录 README、`roles/index.json` 与内置 complex skill；`workflows/index.json` 只保留 TUI 需要的摘要字段。规则正文以 `CONTRACT.md`、roles/workflows md 与规范包为准，说明文档留在仓库 `docs/`；升级按哈希清理未修改旧文件，不删除用户自定义文件。 |
+| D-032 | **任务按当前 Git 分支归档，分支内按序号 + 时间 + 简称命名** | 任务 ID 即 `.harness/tasks/` 下的相对路径：`<分支>/<两位数序号>-<UTC时间>-<标题slug>`；分支名按段安全化，无 Git / detached HEAD 回退 `default`；显式 `--id` 与旧顶层任务目录保持兼容。`task.json.branch` 记录分支目录；索引、日志、进度与 TUI 均递归识别旧/新目录。 |
 
 ## 一直重申的边界
 
-- 不是完整的 workflow 调度器：`loop` 有界；`task delegate` 不会自动拉起 subagent。
+- 不是完整的 workflow 调度器：`loop` 有界；不提供子任务 / 子 Agent 调度。
 - 不是跨机器锁：`owner` 只是协作约定。
 - 不是“绝对安全”：日志脱敏是正则安全网；不要提交 `.env`/密钥/私有客户数据。
 - 不包含 repo-wiki / 扩展执行引擎；未实现的 `extensions/`、`wiki/` 不再默认生成（v1.0.1）。未来若实现，页面归入 `analysis/pages/`，不另起顶层知识层。

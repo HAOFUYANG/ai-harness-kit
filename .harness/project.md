@@ -1,12 +1,12 @@
 # 项目上下文（starlink-harness 自动摘要）
 
 > 本文件是可人工维护的一页入口；机器事实在 `profile.json`。
-> 自动快照 `input_digest`：`sha256:d0b564be2e31b1191d62b98f226db51c9718bd2334bec8881a30bc29e3fcbe31`。
+> 自动快照 `input_digest`：`sha256:1e6e1aa2fa0db66277b7310001b814a3f8b914546563df3de4037ce57d61d74d`。
 > 命令是否通过仍须看 `check/runs` 的真实证据，不要只看本页。
 
 ## 项目
 
-- **名称**：starlink-harness 1.0.1
+- **名称**：starlink-harness 1.1.0
 - **类型**：application
 - **技术栈**：Python
 - **运行时**：node=>=18, package_manager=npm

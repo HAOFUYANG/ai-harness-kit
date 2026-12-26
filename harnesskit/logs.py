@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from .events import append_event, read_events
 from .redact import redact_text
 from .storage import HarnessError, apply, atomic, encoded, read_bytes, read_json, safe
-from .tasks import identifier, load_task
+from .tasks import identifier, load_task, task_identifier
 
 _LOG_SUFFIXES = {".json", ".md", ".txt"}
 _DEFAULT_RETENTION = {
@@ -74,13 +74,14 @@ def normalize_log_extensions(root: Path) -> dict:
 
 def _task_ids(root: Path, task_id: str | None = None) -> list[str]:
     if task_id:
-        identifier(task_id)
+        task_identifier(task_id)
         load_task(root, task_id)
         return [task_id]
     folder = root / ".harness/tasks"
     if not folder.is_dir():
         return []
-    return sorted(path.parent.name for path in folder.glob("*/task.json"))
+    return sorted(path.parent.relative_to(folder).as_posix()
+                  for path in folder.rglob("task.json"))
 
 
 def _run_dirs(root: Path, task_id: str) -> list[Path]:

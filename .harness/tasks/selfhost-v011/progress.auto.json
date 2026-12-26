@@ -44,18 +44,7 @@
     "total": 3,
     "latest": "6edda842b7e8"
   },
-  "subtasks": {
-    "total": 2,
-    "collected": 2,
-    "uncollected": []
-  },
-  "pending_evidence": [
-    "reproduction",
-    "root_cause",
-    "regression"
-  ],
-  "review_required": false,
-  "review_satisfied": true,
+  "pending_evidence": [],
   "last_progress": {
     "at": "2026-12-19T23:30:29.101481+00:00",
     "by": "ai-harness-self",
@@ -68,7 +57,7 @@
   ],
   "blockers": [],
   "state": "done",
-  "summary": "状态：done；最近 check：通过 (3/3 gates)；检查结果已过期；子任务 2/2 已 collect；待补证据 reproduction, root_cause, regression",
+  "summary": "状态：done；最近 check：通过 (3/3 gates)；检查结果已过期",
   "next_actions": [
     "任务已完成，无需继续"
   ]

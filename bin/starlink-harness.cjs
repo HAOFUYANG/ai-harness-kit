@@ -21,6 +21,7 @@ function usage() {
 
 用法：
   starlink-harness init [--tools opencode]         初始化当前项目
+  starlink-harness upgrade [--tools opencode]      升级当前项目 .harness（先备份并保留存量配置）
   starlink-harness <harness.py 子命令> ...         透传给 Harness Python CLI
   starlink-harness install-opencode-command        安装全局 OpenCode /starlink-init
   starlink-harness uninstall-opencode-command      移除本包管理的全局命令

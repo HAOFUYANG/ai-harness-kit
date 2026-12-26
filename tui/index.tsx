@@ -54,8 +54,6 @@ function taskText(task: HarnessTaskSummary): string {
   ]
   if (task.roles.length > 0) lines.push(`roles: ${task.roles.join(", ")}`)
   if (task.pendingEvidence.length > 0) lines.push(`evidence pending: ${task.pendingEvidence.join(", ")}`)
-  if (task.reviewRequired && task.reviewSatisfied === false) lines.push("review pending")
-  if (task.subtasks.total > 0) lines.push(`subtasks: ${task.subtasks.collected}/${task.subtasks.total} collected`)
   if (task.skillFiles.length > 0) lines.push(`skills: ${task.skillFiles.map((path) => path.split(/[\\/]/).pop()).join(", ")}`)
   if (task.nextActions.length > 0) lines.push(`next: ${task.nextActions[0]}`)
   return lines.join("\n")
@@ -108,7 +106,7 @@ function HarnessSidebar(props: { sessionID?: string; context: HostContext }) {
         </Show>
         <For each={board()?.tasks ?? []}>{(task) => <HarnessTask task={task} context={context} />}</For>
         <Show when={(board()?.tasks ?? []).length === 0}>
-          <text fg={muted()}>No active tasks. Start with /starlink-task or /harness-quick.</text>
+          <text fg={muted()}>No active tasks. Start with /starlink-task-quick or /starlink-task-complex.</text>
         </Show>
         <Show when={usage()}>
           <box flexDirection="column">

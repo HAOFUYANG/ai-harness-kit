@@ -19,7 +19,7 @@ class CheckpointTest(unittest.TestCase):
         install(self.root, ["opencode"])
 
     def test_claim_checkpoint_and_handoff(self):
-        new_task(self.root, "complex", "跨人续接", "handoff", acceptance=["完成实现"])
+        new_task(self.root, "starlink-task-complex", "跨人续接", "handoff", acceptance=["完成实现"])
         claimed = claim_task(self.root, "handoff", "alice")
         self.assertEqual(claimed["owner"], "alice")
         self.assertEqual(claimed["status"], "in_progress")
@@ -58,7 +58,7 @@ class CheckpointTest(unittest.TestCase):
         self.assertIn("task.handoff", events)
 
     def test_checkpoint_does_not_invalidate_check_evidence(self):
-        new_task(self.root, "quick", "checkpoint fingerprint", "fingerprint",
+        new_task(self.root, "starlink-task-quick", "checkpoint fingerprint", "fingerprint",
                  acceptance=["ok"])
         cfg = read_json(self.root, ".harness/config.json")
         cfg["gates"] = [{"name": "ok", "argv": [sys.executable, "-c", "print('ok')"],
@@ -72,7 +72,7 @@ class CheckpointTest(unittest.TestCase):
         self.assertEqual(finished["status"], "done")
 
     def test_checkpoint_rejects_done_task(self):
-        new_task(self.root, "quick", "done task", "done-check", acceptance=["ok"])
+        new_task(self.root, "starlink-task-quick", "done task", "done-check", acceptance=["ok"])
         cfg = read_json(self.root, ".harness/config.json")
         cfg["gates"] = [{"name": "ok", "argv": [sys.executable, "-c", "print('ok')"],
                          "timeout_seconds": 30}]

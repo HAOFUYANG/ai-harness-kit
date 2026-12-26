@@ -9,9 +9,9 @@ from . import __version__
 from .install import doctor, install, status
 from .storage import HarnessError, apply, digest, encoded, locked, read_bytes, read_json
 from .tasks import (
-    accept, check, checkpoint_task, claim_task, collect, delegate, finish,
+    accept, check, checkpoint_task, claim_task, finish,
     identifier, load_progress, load_task, loop, new_task, next_task,
-    reclassify, record_evidence, review_subtask, task_context,
+    reclassify, record_evidence, task_context,
 )
 from .templates import TOOLS
 
@@ -58,10 +58,10 @@ def parser():
     scan.add_argument("paths", nargs="+", help="明确指定的项目根目录")
     restore = commands.add_parser("restore", help="恢复一次安装/升级备份；有后续修改则拒绝")
     restore.add_argument("backup_id")
-    task = commands.add_parser("task", help="创建、分派、续接与验收任务")
+    task = commands.add_parser("task", help="创建、续接与验收任务")
     subs = task.add_subparsers(dest="task_command", required=True)
     new = subs.add_parser("new")
-    new.add_argument("kind", help="工作流程 id：内置 quick/complex/bugfix/research/starlink-task，或 .harness/custom/workflows/<id>.json")
+    new.add_argument("kind", help="工作流程 id：内置 starlink-task-quick/starlink-task-complex/research，或 .harness/custom/workflows/<id>.json")
     new.add_argument("title")
     new.add_argument("--id")
     new.add_argument("--accept", action="append", default=[], help="可重复的验收标准")
@@ -71,17 +71,6 @@ def parser():
     subs.add_parser("list")
     show = subs.add_parser("show")
     show.add_argument("id")
-    assignment = subs.add_parser("delegate")
-    assignment.add_argument("id")
-    assignment.add_argument("role", help="角色 id：内置角色或 .harness/custom/roles/<id>.json")
-    assignment.add_argument("title")
-    assignment.add_argument("--scope", required=True)
-    assignment.add_argument("--depends-on", action="append", default=[])
-    assignment.add_argument("--review-required", action="store_true",
-                            help="要求 reviewer 先写 review.md，collect 才通过")
-    collection = subs.add_parser("collect")
-    collection.add_argument("id")
-    collection.add_argument("child_id")
     acceptance = subs.add_parser("accept")
     acceptance.add_argument("id")
     acceptance.add_argument("criteria", nargs="+")
@@ -131,10 +120,6 @@ def parser():
     handoff.add_argument("--next", dest="next_steps", action="append", default=[])
     handoff.add_argument("--branch")
     handoff.add_argument("--commit", dest="head_commit")
-    review = subs.add_parser("review", help="记录子任务的独立 review.md")
-    review.add_argument("id")
-    review.add_argument("child_id")
-    review.add_argument("--summary", required=True)
     verification = commands.add_parser("check", help="执行配置的质量门禁")
     verification.add_argument("id")
     runner = commands.add_parser("loop", help="受限 worker → 验证 → 反馈循环")
@@ -160,10 +145,34 @@ def restore(root, backup_id):
     return {"restored": backup_id, "undo_backup_id": apply(root, changes)}
 
 
+def _guarded_upgrade(root, args):
+    from .update import protected_snapshot
+    if args.dry_run:
+        result = install(root, args.tools, True, True,
+                         args.replace_modified, args.source, allow_downgrade=args.allow_downgrade)
+        result["protected_unchanged"] = None
+        return result
+    before = protected_snapshot(root)
+    result = install(root, args.tools, True, False,
+                     args.replace_modified, args.source, allow_downgrade=args.allow_downgrade)
+    after = protected_snapshot(root)
+    unchanged = before["sha256"] == after["sha256"]
+    result["protected_unchanged"] = unchanged
+    result["protected"] = {"files": after["files"], "sha256": after["sha256"]}
+    if not unchanged:
+        result["ok"] = False
+        result["error"] = "受保护任务/笔记在升级后发生变化；请检查 backup_id 对应备份并人工恢复"
+        if result.get("backup_id"):
+            result["rollback_hint"] = f"python3 .harness/run.py restore {result['backup_id']}"
+    return result
+
+
 def execute(args, root):
-    if args.command in ("init", "upgrade"):
-        return install(root, args.tools, args.command == "upgrade", args.dry_run,
+    if args.command == "init":
+        return install(root, args.tools, False, args.dry_run,
                        args.replace_modified, args.source, allow_downgrade=args.allow_downgrade)
+    if args.command == "upgrade":
+        return _guarded_upgrade(root, args)
     if args.command == "restore":
         return restore(root, args.backup_id)
     if args.command == "status":
@@ -218,12 +227,9 @@ def execute(args, root):
         from .storage import manifest, safe
         manifest(root)
         safe(root, ".harness/tasks/.probe")
-        return [load_task(root, path.parent.name) for path in sorted((root / ".harness/tasks").glob("*/task.json"))]
-    if args.task_command == "delegate":
-        return delegate(root, args.id, args.role, args.title, args.scope, args.depends_on,
-                        review_required=args.review_required)
-    if args.task_command == "collect":
-        return collect(root, args.id, args.child_id)
+        folder = root / ".harness/tasks"
+        return [load_task(root, path.parent.relative_to(folder).as_posix())
+                for path in sorted(folder.rglob("task.json"))]
     if args.task_command == "accept":
         return accept(root, args.id, args.criteria)
     if args.task_command == "finish":
@@ -259,8 +265,6 @@ def execute(args, root):
             blockers=args.blockers, next_steps=args.next_steps,
             branch=args.branch, head_commit=args.head_commit,
         )
-    if args.task_command == "review":
-        return review_subtask(root, args.id, args.child_id, args.summary)
     raise HarnessError("未知命令")
 
 
@@ -289,7 +293,7 @@ def main(argv=None):
             return 1
         if args.command == "loop" and output["reason"] != "checks_passed":
             return 1
-        if args.command == "update" and output.get("ok") is False:
+        if args.command in ("upgrade", "update") and output.get("ok") is False:
             return 1
         if args.command == "scan" and any("error" in item or item.get("drift") for item in output):
             return 1

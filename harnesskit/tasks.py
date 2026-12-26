@@ -16,7 +16,7 @@ from . import SCHEMA_VERSION, __version__
 from .events import append_event
 from .redact import redact_file, redact_text, redact_value
 from .storage import HarnessError, atomic, digest, encoded, manifest, now, read_bytes, read_json, safe
-from .definitions import load_catalog, role_text_for
+from .definitions import LEGACY_WORKFLOW_ALIASES, load_catalog, role_text_for, resolve_workflow
 from .templates import workflow_text
 
 
@@ -26,12 +26,13 @@ def _read_task_documents(root):
     if not folder.is_dir():
         return []
     result = []
-    for path in sorted(folder.glob("*/task.json")):
+    for path in sorted(folder.rglob("task.json")):
+        relative = path.parent.relative_to(folder).as_posix()
         try:
             task = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if isinstance(task, dict) and isinstance(task.get("id"), str) and path.parent.name == task["id"]:
+        if isinstance(task, dict) and isinstance(task.get("id"), str) and relative == task["id"]:
             result.append((task["id"], task))
     return result
 
@@ -118,30 +119,70 @@ def _slugify(text, limit=32):
     return slug or "task"
 
 
+def task_identifier(value):
+    """Task id is the path below .harness/tasks; branch dirs may use '/'."""
+    if (not isinstance(value, str) or not 1 <= len(value) <= 200
+            or value.startswith("/") or value.endswith("/") or "\\" in value
+            or "//" in value):
+        raise HarnessError("任务 ID 只能包含字母（含中文）、数字、下划线和连字符，可用 / 分隔分支目录，长度 1–200")
+    for part in value.split("/"):
+        identifier(part)
+    return value
+
+
+def _branch_slug(raw):
+    """Sanitize a git branch name into safe nested directory segments."""
+    parts = []
+    for piece in str(raw or "").strip().split("/"):
+        piece = piece.strip()
+        if not piece or not any(char.isalnum() for char in piece):
+            continue
+        parts.append(_slugify(piece, 32))
+        if len(parts) >= 4:
+            break
+    return "/".join(parts) or "default"
+
+
+def current_branch(root):
+    """Return the sanitized current git branch, or 'default' outside git/detached."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), "symbolic-ref", "--short", "-q", "HEAD"],
+            capture_output=True, text=True, timeout=5,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return "default"
+    if result.returncode != 0:
+        return "default"
+    return _branch_slug((result.stdout or "").strip())
+
+
 def _new_task_id(root, kind, title):
-    """Zero-padded date + workflow + title slug + 4 random hex characters."""
-    date = datetime.now().strftime("%Y%m%d")
-    slug_limit = min(32, max(1, 80 - 15 - len(kind)))
-    for _ in range(20):
-        candidate = f"{date}-{kind}-{_slugify(title, slug_limit)}-{uuid.uuid4().hex[:4]}"
-        if read_bytes(root, task_path(candidate)) is None:
+    """<branch>/<sequence>-<UTC timestamp>-<title slug>."""
+    branch = current_branch(root)
+    base = root / ".harness/tasks"
+    for part in branch.split("/"):
+        base = base / part
+    sequence = 1
+    if base.is_dir():
+        existing = []
+        for child in base.iterdir():
+            if not child.is_dir():
+                continue
+            match = re.match(r"^(\d+)-", child.name)
+            if match:
+                existing.append(int(match.group(1)))
+        sequence = max(existing, default=0) + 1
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    slug = _slugify(title, 32)
+    for _ in range(100):
+        leaf = f"{sequence:02d}-{stamp}-{slug}"
+        candidate = f"{branch}/{leaf}"
+        if (not (root / ".harness/tasks").joinpath(*candidate.split("/")).exists()
+                and read_bytes(root, task_path(candidate)) is None):
             return candidate
+        sequence += 1
     raise HarnessError("无法生成唯一任务 ID，请稍后重试或显式使用 --id")
-
-
-def _new_subtask_id(root, task_id, task, role, title):
-    """Sequence + role + title slug + 4 random hex characters."""
-    seq = len(task["subtasks"]) + 1
-    for _ in range(20):
-        prefix = f"{seq:02d}-{_slugify(role, 24)}-"
-        suffix = f"-{uuid.uuid4().hex[:4]}"
-        slug = _slugify(title, max(1, 80 - len(prefix) - len(suffix)))
-        candidate = prefix + slug + suffix
-        folder = root / ".harness/tasks" / task_id / "subtasks" / candidate
-        if candidate not in task["subtasks"] and not folder.exists():
-            return candidate
-        seq += 1
-    raise HarnessError("无法生成唯一子任务 ID")
 
 
 def _new_run_id(root, task):
@@ -158,7 +199,7 @@ def _new_run_id(root, task):
 
 
 def task_path(task_id, name="task.json"):
-    return f".harness/tasks/{identifier(task_id)}/{name}"
+    return f".harness/tasks/{task_identifier(task_id)}/{name}"
 
 
 def load_task(root, task_id):
@@ -166,8 +207,9 @@ def load_task(root, task_id):
     task = read_json(root, task_path(task_id))
     if not isinstance(task, dict) or task.get("schema_version") != SCHEMA_VERSION:
         raise HarnessError("不支持的任务 schema")
-    if task.get("id") != task_id or not isinstance(task.get("subtasks"), dict) or not isinstance(task.get("acceptance"), list) or not isinstance(task.get("runs"), list):
-        raise HarnessError("任务记录缺少有效 id/subtasks/acceptance/runs")
+    if (task.get("id") != task_id or not isinstance(task.get("acceptance"), list)
+            or not isinstance(task.get("runs"), list)):
+        raise HarnessError("任务记录缺少有效 id/acceptance/runs")
     return task
 
 
@@ -185,21 +227,24 @@ def task_context(root, task_id, role=None):
     from .progress import build_task_progress
 
     catalog = load_catalog(root)
-    workflow = catalog["workflows"].get(task["workflow"]["id"])
+    workflow_id, workflow, legacy_from = resolve_workflow(catalog, task["workflow"]["id"])
     if workflow is None:
         raise HarnessError(f"任务工作流已不存在：{task['workflow']['id']}")
     policy = workflow.get("context_policy") or {}
+    workflow_roles = [item for item in (workflow.get("roles") or []) if item in catalog["roles"]]
     role_defaulted = False
-    if role is None:
-        workflow_roles = [item for item in (workflow.get("roles") or []) if item in catalog["roles"]]
-        if workflow_roles:
-            role = "lead" if "lead" in workflow_roles else workflow_roles[0]
-            role_defaulted = True
+    if role is None and workflow_roles:
+        role = "lead" if "lead" in workflow_roles else workflow_roles[0]
+        role_defaulted = True
     role_record = None
     if role is not None:
         role_record = catalog["roles"].get(role)
         if role_record is None:
             raise HarnessError(f"未知角色：{role}")
+        if workflow_roles and role not in workflow_roles and not legacy_from:
+            raise HarnessError(
+                f"角色 {role} 不参与工作流 {workflow_id}（可选：{', '.join(workflow_roles)}）"
+            )
 
     all_steps = workflow.get("steps") or []
     steps = []
@@ -217,16 +262,16 @@ def task_context(root, task_id, role=None):
         steps.append(item)
 
     base = f".harness/tasks/{task['id']}"
-    must_read = [
-        ".harness/CONTRACT.md", ".harness/project.md",
-        f"{base}/brief.md",
-    ]
-    if "plan.md" in (workflow.get("required_artifacts") or []):
-        must_read.append(f"{base}/plan.md")
-    must_read += [
-        f"{base}/context.md", f"{base}/task.json",
-        workflow.get("prompt"),
-    ]
+    required_artifacts = set(workflow.get("required_artifacts") or [])
+    contract_read = policy.get("contract_read", "required")
+    must_read = []
+    if contract_read != "reference":
+        must_read.append(".harness/CONTRACT.md")
+    must_read += [".harness/project.md", f"{base}/brief.md"]
+    for name in ("plan.md", "context.md"):
+        if name in required_artifacts:
+            must_read.append(f"{base}/{name}")
+    must_read.append(workflow.get("prompt"))
     if role_record:
         must_read.append(role_record.get("prompt"))
     for skill_file in workflow.get("skill_files") or []:
@@ -234,36 +279,24 @@ def task_context(root, task_id, role=None):
             must_read.append(skill_file)
     from .standards import standard_context
     standards = standard_context(root, list(policy.get("standard_packs") or []),
-                                 task["workflow"]["id"], role)
+                                 workflow_id, role)
     for item in standards["must_read"]:
         if item["path"] not in must_read:
             must_read.append(item["path"])
-    optional_read = [".harness/profile.json",
-                     ".harness/roles/index.json", ".harness/workflows/index.json"]
-    for candidate in (".harness/README.md", ".harness/config.json",
-                      ".harness/custom/README.md", ".harness/prompts/README.md",
-                      ".harness/logs/README.md", ".harness/update/README.md",
-                      ".harness/adapters/trae.md"):
-        if read_bytes(root, candidate) is not None:
+    optional_read = []
+    if contract_read == "reference":
+        optional_read.append(".harness/CONTRACT.md")
+    for candidate in (".harness/profile.json", ".harness/config.json",
+                      f"{base}/context.md", f"{base}/plan.md",
+                      f"{base}/progress.json", f"{base}/delivery.md"):
+        if candidate not in must_read and read_bytes(root, candidate) is not None:
             optional_read.append(candidate)
-    for candidate in (f"{base}/progress.json", f"{base}/delivery.md"):
-        if read_bytes(root, candidate) is not None:
-            optional_read.append(candidate)
-    if f"{base}/plan.md" not in must_read and read_bytes(root, f"{base}/plan.md") is not None:
-        optional_read.append(f"{base}/plan.md")
     handoff_dir = root / base / "handoffs"
     if handoff_dir.is_dir():
         optional_read.extend(
             path.relative_to(root).as_posix()
             for path in sorted(handoff_dir.glob("H-*.md"))
             if path.is_file()
-        )
-    subtask_dir = root / base / "subtasks"
-    if subtask_dir.is_dir():
-        optional_read.extend(
-            path.relative_to(root).as_posix()
-            for path in sorted(subtask_dir.rglob("*"))
-            if path.is_file() and path.name in {"handoff.md", "result.md", "review.md"}
         )
     optional_read.extend(item["path"] for item in standards["optional_read"])
     for pack in standards["packs"]:
@@ -285,18 +318,11 @@ def task_context(root, task_id, role=None):
     evidence = task.get("evidence") if isinstance(task.get("evidence"), dict) else {}
     required_evidence = list(policy.get("required_evidence") or [])
     pending_evidence = [key for key in required_evidence if key not in evidence]
-    review_required = bool((workflow.get("subagent_policy") or {}).get("review_required"))
-    reviews = [
-        {"id": child_id, "role": child.get("role"), "status": child.get("status"),
-         "review_required": bool(child.get("review_required")),
-         "reviewed": bool(child.get("review_hash"))}
-        for child_id, child in sorted((task.get("subtasks") or {}).items())
-    ]
-    reviewed = any(item["reviewed"] for item in reviews)
     return {
         "task": {"id": task["id"], "title": task["title"], "status": task["status"],
                  "acceptance": list(task.get("acceptance") or [])},
-        "workflow": {"id": task["workflow"]["id"], "title": workflow.get("title"),
+        "workflow": {"id": workflow_id, "title": workflow.get("title"),
+                     **({"legacy_from": legacy_from} if legacy_from else {}),
                      "strategy": policy.get("strategy"),
                      "search_scope": policy.get("search_scope"),
                      "roles": list(workflow.get("roles") or []),
@@ -313,9 +339,6 @@ def task_context(root, task_id, role=None):
         "required_evidence": required_evidence,
         "recorded_evidence": sorted(evidence),
         "pending_evidence": pending_evidence,
-        "review_required": review_required,
-        "reviews": reviews,
-        "review_satisfied": bool(reviewed) if review_required else True,
         "last_check": derived.get("last_check"),
         "check_is_current": derived.get("check_is_current"),
         "state": derived.get("state"),
@@ -435,111 +458,43 @@ def new_task(root, kind, title, task_id=None, acceptance=None,
     catalog = load_catalog(root)
     workflow = catalog["workflows"].get(kind)
     if workflow is None:
+        alias = LEGACY_WORKFLOW_ALIASES.get(kind)
+        if alias:
+            raise HarnessError(
+                f"工作流 {kind} 已停用；请改用 {alias}"
+                "（编码只保留 starlink-task-quick / starlink-task-complex）"
+            )
         available = ", ".join(sorted(catalog["workflows"]))
         raise HarnessError(f"未知工作流程：{kind}（可用：{available}）")
-    task_id = identifier(task_id) if task_id else _new_task_id(root, kind, title)
+    task_id = task_identifier(task_id) if task_id else _new_task_id(root, kind, title)
     if read_bytes(root, task_path(task_id)) is not None:
         raise HarnessError(f"任务已存在：{task_id}")
     if priority not in {"high", "normal", "low"}:
         raise HarnessError("priority 必须是 high / normal / low")
     depends_on = list(depends_on or [])
     for dependency in depends_on:
-        identifier(dependency)
+        task_identifier(dependency)
     task = {"schema_version": SCHEMA_VERSION, "id": task_id, "kind": kind, "title": title,
             "kit_version": installed["kit_version"], "status": "ready", "created_at": now(),
-            "acceptance": acceptance or [], "subtasks": {}, "runs": [], "last_check": None,
+            "acceptance": acceptance or [], "runs": [], "last_check": None,
             "evidence": {},
             "depends_on": depends_on, "priority": priority, "tags": list(tags or []),
             "workflow": {"id": kind, "version": workflow.get("version", 1)}}
+    if "/" in task_id:
+        task["branch"] = task_id.rsplit("/", 1)[0]
     brief = (f"# {title}\n\n任务类型：{kind}\n\n## 目标与范围\n\n{title}\n\n"
              "## 验收标准\n\n" + ("\n".join(f"- {a}" for a in acceptance) if acceptance else
              "待填写；finish 前必须通过 task accept 设置至少一条可核验标准。") +
              "\n\n验收标准的当前权威记录在 task.json.acceptance；后续 task accept 会更新该记录。"
              "\n\n## 约束与非目标\n\n按项目现有约定实现，补充影响范围和依赖。\n\n" + workflow_text(kind, workflow))
     atomic(root, task_path(task_id, "brief.md"), brief.encode())
-    atomic(root, task_path(task_id, "plan.md"), "# 执行计划\n\n记录步骤、依赖、文件所有权和阶段验收。\n".encode())
+    if "plan.md" in (workflow.get("required_artifacts") or []):
+        atomic(root, task_path(task_id, "plan.md"),
+               "# 执行计划\n\n记录步骤、依赖、文件所有权和阶段验收。\n".encode())
     atomic(root, task_path(task_id, "context.md"), "# 续接上下文\n\n记录发现、决策、证据、阻塞和下一步。\n".encode())
     save_task(root, task)
     append_event(root, "task.created", task_id=task_id, kind=kind, title=title)
     return task
-
-
-def delegate(root, task_id, role, title, scope, dependencies, review_required=False):
-    task = load_task(root, task_id)
-    if task["status"] == "done":
-        raise HarnessError("已交付任务不能追加子任务")
-    if not scope or not scope.strip():
-        raise HarnessError("必须声明子任务负责的文件或只读范围")
-    for dependency in dependencies:
-        if dependency not in task["subtasks"]:
-            raise HarnessError(f"不存在的依赖：{dependency}")
-    catalog = load_catalog(root)
-    if role not in catalog["roles"]:
-        available = ", ".join(sorted(catalog["roles"]))
-        raise HarnessError(f"未知角色：{role}（可用：{available}）")
-    _role, role_prompt = role_text_for(root, role)
-    child_id = _new_subtask_id(root, task_id, task, role, title)
-    child = {"id": child_id, "role": role, "title": title, "scope": scope,
-             "dependencies": dependencies, "status": "ready", "result_hash": None}
-    if review_required:
-        child["review_required"] = True
-    task["subtasks"][child_id] = child
-    atomic(root, task_path(task_id, f"subtasks/{child_id}/handoff.md"), (
-        f"# {title}\n\n父任务：{task_id}\n角色：{role}\n负责范围：{scope}\n依赖：{', '.join(dependencies) or '无'}\n\n"
-        f"输入：.harness/tasks/{task_id}/brief.md、context.md 和依赖子任务的 result.md。\n"
-        "先确认依赖完成，遵循父任务验收；只修改分配范围。写入同目录 result.md，包含成果、验证证据、风险和未决问题。\n"
-        "由主 Agent 复核结果后执行 collect；本命令只创建交接，不自动启动外部 Agent。\n\n" + role_prompt).encode())
-    task["status"] = "in_progress"
-    task["last_check"] = None
-    save_task(root, task)
-    append_event(root, "subtask.created", task_id=task_id, subtask_id=child_id, role=role)
-    return child
-
-
-def collect(root, task_id, child_id):
-    identifier(child_id)
-    task = load_task(root, task_id)
-    if task["status"] == "done":
-        raise HarnessError("已交付任务不能更新子任务")
-    child = task["subtasks"].get(child_id)
-    if child is None:
-        raise HarnessError(f"不存在的子任务：{child_id}")
-    if any(task["subtasks"][dep]["status"] != "collected" for dep in child["dependencies"]):
-        raise HarnessError("子任务依赖尚未 collect")
-    result = read_bytes(root, task_path(task_id, f"subtasks/{child_id}/result.md"))
-    if result is None or not result.strip():
-        raise HarnessError("请先写入非空 result.md；主 Agent 复核后再 collect")
-    if child.get("review_required"):
-        review = read_bytes(root, task_path(task_id, f"subtasks/{child_id}/review.md"))
-        if review is None or not review.strip():
-            raise HarnessError("该子任务要求独立审查：请先写入同目录 review.md，再 collect")
-        child["review_hash"] = digest(review)
-        child["reviewed_at"] = now()
-    child.update(status="collected", result_hash=digest(result))
-    child["collected_at"] = now()
-    task["last_check"] = None
-    save_task(root, task)
-    append_event(root, "subtask.collected", task_id=task_id, subtask_id=child_id)
-    return child
-
-
-def review_subtask(root, task_id, child_id, summary):
-    """Record an independent review receipt before collect (if required)."""
-    identifier(child_id)
-    task = load_task(root, task_id)
-    child = task["subtasks"].get(child_id)
-    if child is None:
-        raise HarnessError(f"不存在的子任务：{child_id}")
-    if not summary.strip():
-        raise HarnessError("review 内容不能为空")
-    text = f"# 独立审查\n\n{summary.strip()}\n\n审查时间：{now()}\n"
-    atomic(root, task_path(task_id, f"subtasks/{child_id}/review.md"), text.encode())
-    child["review_required"] = True
-    child["review_hash"] = digest(text.encode())
-    child["reviewed_at"] = now()
-    save_task(root, task)
-    append_event(root, "subtask.reviewed", task_id=task_id, subtask_id=child_id)
-    return child
 
 
 def _git_snapshot(root):
@@ -683,7 +638,7 @@ def _managed_sources(root):
 
     Manifest ``kind: file`` entries (commands, agents, skills, roles, ...) are
     owned by Harness and change on upgrade, so they must not invalidate a
-    passed check.  ``kind: block`` entries (AGENTS.md / CLAUDE.md) also carry
+    passed check.  ``kind: block`` entries (AGENTS.md) also carry
     project-authored text; only the managed marker block is ignored.
     """
     owned, blocks = set(), set()
@@ -754,9 +709,6 @@ def evidence_fingerprint(root, task):
             relative = str(path.relative_to(root))
             hashed.update(relative.encode() + b"\0" + (read_bytes(root, relative) or b""))
     hashed.update(encoded(task["acceptance"]))
-    for child_id, child in sorted(task["subtasks"].items()):
-        hashed.update(encoded(child))
-        hashed.update(read_bytes(root, task_path(task["id"], f"subtasks/{child_id}/result.md")) or b"")
     return hashed.hexdigest()
 
 
@@ -939,14 +891,10 @@ def finish(root, task_id, summary):
     if task["status"] != "checks_passed" or not report or not report["passed"]:
         raise HarnessError("必须先执行 check / loop 并通过所有门禁")
     if evidence_fingerprint(root, task) != report["fingerprint"]:
-        raise HarnessError("代码、配置、验收或交接结果已变化，请重新 check")
-    if any(child["status"] != "collected" for child in task["subtasks"].values()):
-        raise HarnessError("仍有子任务尚未 collect")
-    for child_id, child in task["subtasks"].items():
-        data = read_bytes(root, task_path(task_id, f"subtasks/{child_id}/result.md"))
-        if data is None or digest(data) != child["result_hash"]:
-            raise HarnessError("子任务结果已变化，请重新 collect 和 check")
-    workflow = load_catalog(root)["workflows"].get(task["workflow"]["id"]) or {}
+        raise HarnessError("代码、配置或验收已变化，请重新 check")
+    _workflow_id, workflow, _legacy = resolve_workflow(load_catalog(root),
+                                                       task["workflow"]["id"])
+    workflow = workflow or {}
     policy = workflow.get("context_policy") or {}
     recorded = task.get("evidence") if isinstance(task.get("evidence"), dict) else {}
     missing = [key for key in (policy.get("required_evidence") or []) if key not in recorded]
@@ -956,14 +904,6 @@ def finish(root, task_id, summary):
             + ", ".join(missing)
             + f"（python3 .harness/run.py task evidence {task_id} <key> --source ... --summary ...）"
         )
-    if (workflow.get("subagent_policy") or {}).get("review_required"):
-        reviewed = any(child.get("review_required") and child.get("review_hash")
-                       for child in task["subtasks"].values())
-        if not reviewed:
-            raise HarnessError(
-                "该工作流要求独立审查：请 task delegate ... --review-required，"
-                "写 review.md（可用 task review）并 collect 后再 finish"
-            )
     atomic(root, task_path(task_id, "delivery.md"), (
         f"# 交付说明\n\n{summary}\n\n已确认验收：\n" +
         "\n".join(f"- {a}" for a in task["acceptance"]) +

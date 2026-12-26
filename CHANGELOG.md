@@ -1,6 +1,19 @@
 # 更新记录
 
-## 1.0.1 — 2026-12-20（当前正式版）
+## 1.1.0 — 2026-12-26（当前正式版）
+
+本版包含破坏性调整：工具支持收缩为仅 OpenCode，移除子任务 / 子 Agent 机制与旧编码 workflow ID；
+升级会先备份，安全清理未修改且停用的旧受管文件，并保留任务、配置、自定义定义、人工备注和项目自有文件。
+
+- 编码工作流合并重设计：移除 `quick` / `complex` / `bugfix` / `starlink-task` 新任务入口，只保留 `starlink-task-quick`（scope → implement → verify-deliver，最小按需，不要求 plan / 证据 / 独立 review，可 `task reclassify` 升级）、`starlink-task-complex`（7 步绑定角色，要求 `requirements` / `architecture` / `risks` / `verification` 证据与独立审查）和 `research`；旧任务通过 `workflow.legacy_from` 兼容读取与 finish。
+- 上下文三级阅读：`context_policy` 新增 `reference_reads` 与 `contract_read`；`task context` 返回当前角色参与的 `steps` 与精简后的 `must_read` / `optional_read`（省略 `--role` 默认 `lead`）；`starlink-task-quick` 不注入标准包，`starlink-task-complex` 按 workflow / role 路由纯 Markdown 标准包。
+- 移除子任务 / 子 Agent 机制：删除 `task delegate` / `task collect` / `task review`、`subtask` 状态与 finish 校验、`subagent_policy`、agent 适配文件及 progress / TUI 中的子任务与 review 展示；旧任务中的 `subtasks` 字段可读取但忽略。
+- 仅保留 OpenCode：移除 Claude、Codex、TRAE 的命令 / 技能 / Agent / 规则适配（`.claude/`、`.agents/skills/`、`CLAUDE.md` 受管块、`.harness/adapters/trae.md`）；升级只清理未修改的旧受管文件，修改过的内容保留，并剥离未修改的 `CLAUDE.md` 受管块；`install.sh` 与 `--tools` 只接受 `opencode`。
+- 任务目录按当前 Git 分支组织：自动任务 ID 为 `<分支>/<序号>-<UTC时间>-<标题简称>`（如 `feat/login/01-20261226T101500-修复登录跳转`），同一分支内序号递增，无 Git / detached HEAD 回退 `default`；索引、日志、进度与 TUI 支持嵌套任务目录，旧任务目录与显式 `--id` 兼容。
+- 清理冗余生成物：不再生成 `.harness/prompts/`、说明性 README、`roles/index.json` 与内置 complex skill；`workflows/index.json` 精简为 TUI 摘要。升级按旧 manifest 与内容哈希清理未修改旧文件，保留 `.harness/custom/`、用户自建文件、旧 `analysis/notes.md` 人工备注，且尊重显式 `config.gates: []`。
+- npm 升级链路与存量保护加固：`starlink-harness upgrade` 与 `/harness-update` 都校验 `protected_unchanged` 并返回备份/回滚提示；`/harness-update` 可优先使用本机全局 npm CLI 升级；补充 npm 已有项目升级文档与发布步骤，统一包内文件权限，版本一致性测试覆盖 `package.json`；全量 105 Python + 8 Node tests 通过。
+
+## 1.0.1 — 2026-12-20（正式版）
 
 本版整合 v1.0.0 之后的全部改动（开发阶段曾用 1.1.0 / 1.2.0 编号）：
 

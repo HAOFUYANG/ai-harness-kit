@@ -42,7 +42,12 @@ def _prune_legacy_builtins(root, old, records, changes):
             continue
         retire = (name.startswith(".opencode/skills/") and name.endswith("/SKILL.md")) \
             or name == ".harness/runtime/harnesskit/mcp_server.py"
-        if retire and read_bytes(root, name) is not None:
+        data = read_bytes(root, name)
+        if not retire or data is None:
+            continue
+        # Core runtime is always replaceable; other managed files are retired
+        # only when untouched so local customization is never deleted.
+        if ownership_tier(name) == "core" or digest(data) == old_files[name].get("sha256"):
             changes[name] = None
             removed.append(name)
 
@@ -101,10 +106,73 @@ def _prune_legacy_builtins(root, old, records, changes):
     return removed
 
 
+def _retire_managed_files(root, old, records, changes):
+    """Delete unmodified managed files the current version no longer generates.
+
+    Consolidating workflows (quick/complex/bugfix/starlink-task → starlink-task-quick /
+    starlink-task-complex) or dropping non-OpenCode tool support would otherwise leave
+    old command/skill/agent/workflow files on disk while dropping them from the manifest.
+    Modified files are preserved and simply stop being managed; owned blocks are handled
+    separately by ``_retire_owned_blocks``.
+    """
+    removed = []
+    for name, record in sorted((old.get("files") or {}).items()):
+        if name in records or name in changes:
+            continue
+        if not isinstance(record, dict) or record.get("kind") == "block":
+            continue
+        data = read_bytes(root, name)
+        if data is None:
+            continue
+        if digest(data) == record.get("sha256"):
+            changes[name] = None
+            removed.append(name)
+    return removed
+
+
+def _retire_owned_blocks(root, old, entries, changes):
+    """Strip the managed block from files no longer managed (e.g. CLAUDE.md)."""
+    removed = []
+    for name, record in sorted((old.get("files") or {}).items()):
+        if not isinstance(record, dict) or record.get("kind") != "block" or name in entries:
+            continue
+        data = read_bytes(root, name)
+        if data is None:
+            continue
+        text = data.decode("utf-8", errors="replace")
+        try:
+            owned = block(text)
+        except HarnessError:
+            continue
+        if owned is None or block_digest(text) != record.get("sha256"):
+            continue
+        newline = _newline(text)
+        start = text.index(owned)
+        before = text[:start]
+        after = text[start + len(owned):]
+        if after.startswith(newline):
+            after = after[len(newline):]
+        if before.strip():
+            before = before.rstrip("\r\n") + newline
+        else:
+            before = ""
+        replacement = before + after.lstrip("\r\n") if after else before
+        if replacement.strip():
+            if replacement != text:
+                changes[name] = replacement.encode("utf-8")
+        else:
+            changes[name] = None
+            removed.append(name)
+    return removed
+
+
 def _prune_empty_builtin_dirs(root):
     for relative in (".opencode/skills", ".harness/skills", ".harness/mcp",
                      ".harness/extensions", ".harness/wiki", ".harness/memory",
-                     ".harness/prompts/shared", ".harness/analysis"):
+                     ".harness/prompts/shared", ".harness/prompts/templates", ".harness/prompts",
+                     ".harness/analysis", ".harness/update", ".harness/adapters", ".opencode/agents",
+                     ".claude/commands", ".claude/agents", ".claude",
+                     ".agents/skills", ".agents", ".opencode/commands"):
         folder = root / relative
         if not folder.is_dir():
             continue
@@ -136,6 +204,109 @@ _RETIRED_PLACEHOLDER_HASHES = {
     ".harness/extensions/index.json":
         "47c084fa06d90254d6ccd7ed34eb918b1b6ee92f31e2d1a693dc2eca52c2b40d",
 }
+
+
+_RETIRED_GENERATED_DOCS = {
+    ".harness/README.md": {
+        "1fda5bc8156decb046c8cffac7d1e8a6c00cef6445b61426c76252847b1cd139",
+        "1c6b3d0b26d4cea89f2f794d0b2ecccb2437104668aa830a4bd4543c29beec0f",
+        "042a7d4066bad6392fbd08c932f3a0c9bf66757aae5250b62350777a095e91c8",
+        "273f9a9c35438d8f4f48ef748277f8c391aaccf33be314eefbc605a7a0fcb8b9",
+        "877ee6ccb9637b200c06e418cd10acebc5e1839ac363400aa0deb8f4842f419b",
+        "385051d7bbd0268399a17df95ce1fdd9f437827948faa4a0b6c070d1f2625bd6",
+        "f24fd708da2b991efe8f16904ab3281bdec4e5fe6c24d4a3cdc5feda9a3a5293",
+        "0f4da9615d49330c31a7c0d6f36117ec398987ec208386202ee39d0a94704ac4",
+        "cd4e523dedeb1e68ee7f015e72612d54077858a16a128a2d7b7b09616ac4ba77",
+    },
+    ".harness/logs/README.md": {
+        "61c97cf4089c3b89285f52f5eccde5803f64fabed271cb0b7dfb570573223f13",
+        "2d58bee7e487a2c86548c89be1e21db8135a655d1f7fe2beaf31c2733c56ae1a",
+        "cf48ab9d5e36cf2cf4f235ebea9b184eca2b3fc766cbaea537ba2e8fa1697bc2",
+        "0358ba470b0bb2597b4a04fba322dc7ded08b15a87508ef314fbd376ba64de38",
+    },
+    ".harness/prompts/README.md": {
+        "79bb2a53daf1cd47f5dc5d03bdd1fd2b16533b671b5fffdeead1178abe6dbc24",
+        "f3f12acfd32779e81706b9f74cec4b71876228035f387cdd2862d8947240d3c0",
+        "7370bb25c0f29a5d6b6f25676d34422958c354ea34cf8b6eb9aabd597099c8c9",
+    },
+    ".harness/prompts/templates/task-brief.md": {
+        "66b44201955b48298edd14d2e71d78a7187c7ebb1444c4f12b06e02c5da373ea",
+        "0b18d7872520655aeca5c3fef7a7eb5adafb3f9c914a6dcabc05f93c320577a0",
+    },
+    ".harness/prompts/templates/task-plan.md":
+        {"96842daed6f0cce0a726fe6950420ad7fffa214500f1a7863d8aa9808606f8b2"},
+    ".harness/prompts/templates/task-context.md":
+        {"a1f3539d452602d40c60029f46c53ce54ddf4ae98728b1810d732ce525445eb8"},
+    ".harness/prompts/templates/delivery.md":
+        {"831f3318bddafef8cbd8154a87be60441c5bf2b486506817024fa5cc22c0e066"},
+    ".harness/prompts/templates/review.md":
+        {"35668a84c326f6160f76359613c020e4065ade096bf72b5050946e86f1b50843"},
+    ".harness/prompts/templates/subtask-handoff.md":
+        {"2d6d9abb1679ec70bd4b73fc21bc3a9b21dc0afc64125a245976c29f08bbca59"},
+    ".harness/prompts/templates/subtask-result.md":
+        {"ef55739ef35549ded48d098bd104398240a9bc25c25869a8ef1e581ae40a7d79"},
+    ".harness/update/README.md": {
+        "c801c47c87e8b681950e0cd97fa4aaa3a08172d1283c9b572a84c05af16af94f",
+        "88258f86c1f38445ad6223b480fd001f7775d86515a3fa29fed8b76613fe5c2b",
+    },
+}
+
+_LEGACY_CUSTOM_README_HASHES = {
+    "ac45b5f2cc80a675790dee0352bf99573ac1815a6f3b1ba1528fc495af485a27",
+    "42c806d771d9307f374558b9863e77d24510668842f34d42a68d0351957f82fe",
+    "9c90daaefb4b5f1499045d64915cee89236e6f015d1adf214ecaa38a5c105800",
+    "056e01402300f9df1cbfc282b7d1cca012365d0ac5b390d59a67f71f708dd54e",
+}
+
+
+_RETIRED_ANALYSIS_FILES = {
+    "index.json", "overview.md", "architecture.md", "conventions.md",
+    "quality.md", "ownership.md", "risks.md", "glossary.md",
+}
+
+
+_RETIRED_SHARED_PROMPTS = {
+    ".harness/prompts/shared/evidence.md": {
+        "4c9ab44ebf5579e391480ec461e5b94a95bf66075963cedc65132b0d402ea0f7",
+    },
+    ".harness/prompts/shared/reading-order.md": {
+        "b22d1c6a1937e6b3a5e9d68d0100d451f0be80555f959b5dc1aa3375da3d982d",
+        "4138e1bcc40f72c923f4416ea80c6850870da69350dd0d52d6cdc8b5bc9b722e",
+    },
+    ".harness/prompts/shared/scope-and-handoff.md": {
+        "067665fe204b96a6adf93c665101ef7d19189048fcd67306c6188193bdeb5e17",
+        "d224a3f87ae080ab1c5b1d404af8917c5d51293681caa2667b56bfbbe7c73df1",
+    },
+}
+
+
+def _retire_generated_docs(root, changes, custom_readme):
+    """Remove untouched old scaffold docs and derived indexes on upgrade."""
+    removed = []
+    for name, hashes in sorted(_RETIRED_GENERATED_DOCS.items()):
+        data = read_bytes(root, name)
+        if data is not None and digest(data) in hashes:
+            changes[name] = None
+            removed.append(name)
+    for name, hashes in sorted(_RETIRED_SHARED_PROMPTS.items()):
+        data = read_bytes(root, name)
+        if data is not None and digest(data) in hashes:
+            changes[name] = None
+            removed.append(name)
+    legacy_custom = read_bytes(root, ".harness/custom/README.md")
+    if legacy_custom is not None and digest(legacy_custom) in _LEGACY_CUSTOM_README_HASHES:
+        if legacy_custom != custom_readme.encode():
+            changes[".harness/custom/README.md"] = custom_readme.encode()
+    roles_index = read_bytes(root, ".harness/roles/index.json")
+    if roles_index is not None:
+        try:
+            value = json.loads(roles_index.decode("utf-8"))
+        except (ValueError, UnicodeError):
+            value = None
+        if isinstance(value, dict) and isinstance(value.get("roles"), dict):
+            changes[".harness/roles/index.json"] = None
+            removed.append(".harness/roles/index.json")
+    return removed
 
 
 def _retire_placeholder_files(root, changes):
@@ -248,7 +419,13 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     if (old_bytes and release(old["kit_version"]) > release(__version__)
             and not allow_downgrade):
         raise HarnessError("拒绝降级；请使用不低于项目版本的安装器，或显式 --allow-downgrade")
-    tools = sorted(set(selected or old["tools"] or TOOLS) | set(old["tools"]))
+    requested = set(selected or TOOLS)
+    unsupported = requested - set(TOOLS)
+    if unsupported:
+        raise HarnessError(
+            f"不支持的工具：{', '.join(sorted(unsupported))}（当前仅支持 {', '.join(TOOLS)}）"
+        )
+    tools = sorted(requested)
     files = managed_files(tools)
     from .standards import builtin_standard_files
     files.update(builtin_standard_files())
@@ -266,11 +443,7 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
         "raise SystemExit(main(['--project', str(Path(__file__).resolve().parent.parent), *sys.argv[1:]]))\n")
     candidates = {key: value.encode() for key, value in files.items()}
     kinds = {key: "file" for key in candidates}
-    entries = set()
-    if "codex" in tools or "opencode" in tools:
-        entries.add("AGENTS.md")
-    if "claude" in tools:
-        entries.add("CLAUDE.md")
+    entries = {"AGENTS.md"} if "opencode" in tools else set()
     for entry in sorted(entries):
         original = read_bytes(root, entry)
         text = original.decode("utf-8") if original is not None else ""
@@ -301,22 +474,12 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
         records[name] = {"kind": kind, "sha256": desired, "tier": tier}
         if current != data:
             changes[name] = data
-    for name in sorted(old["files"]):
-        if name.startswith(".harness/standards/") and name not in records:
-            changes[name] = None
     if conflicts and not replace_modified:
         raise HarnessError("本地修改/同名文件冲突（未写入）：\n" + "\n".join(conflicts) +
                            "\n人工合并后重试，或使用 --replace-modified（保留备份）")
     # Analyze produces only profile.json and project.md; legacy analysis
     # topic documents are retired on upgrade.
     from .analysis import analyze_files, build_analysis
-    from .content import (
-        HARNESS_README, HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256,
-        HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256,
-        HARNESS_README_V101B_SHA256, HARNESS_README_V101C_SHA256,
-        HARNESS_README_V101D_SHA256, HARNESS_README_V101E_SHA256, LOGS_README, PROMPTS_README,
-        LOGS_README_V05_SHA256, LOGS_README_V101_SHA256,
-    )
     from .scaffold import CUSTOM_README, registry_files, skeleton_files
 
     catalog = load_catalog(root)
@@ -341,7 +504,7 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
             config_value = json.loads(current_config.decode("utf-8"))
         except (ValueError, UnicodeError):
             config_value = None
-        if isinstance(config_value, dict) and not config_value.get("gates"):
+        if isinstance(config_value, dict) and "gates" not in config_value:
             config_value["gates"] = suggested_gates
             changes[config] = encoded(config_value)
 
@@ -359,44 +522,14 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     _retire_empty_memory_scaffold(root, changes)
     analysis_dir = root / ".harness/analysis"
     if analysis_dir.is_dir():
-        for path in sorted(analysis_dir.rglob("*")):
+        # Retire only known generated topics; keep human notes.md and
+        # user-authored files in the directory.
+        for name in sorted(_RETIRED_ANALYSIS_FILES):
+            path = analysis_dir / name
             if path.is_file():
                 changes[path.relative_to(root).as_posix()] = None
     if read_bytes(root, ".harness/runtime/harnesskit/memory.py") is not None:
         changes[".harness/runtime/harnesskit/memory.py"] = None
-    legacy_logs_readme = read_bytes(root, ".harness/logs/README.md")
-    if (legacy_logs_readme is not None
-            and digest(legacy_logs_readme) in {LOGS_README_V05_SHA256, LOGS_README_V101_SHA256}
-            and legacy_logs_readme != LOGS_README.encode()):
-        changes[".harness/logs/README.md"] = LOGS_README.encode()
-    legacy_harness_readme = read_bytes(root, ".harness/README.md")
-    if (legacy_harness_readme is not None
-            and digest(legacy_harness_readme) in {
-                HARNESS_README_V06_SHA256, HARNESS_README_V07_SHA256,
-                HARNESS_README_V010_SHA256, HARNESS_README_V101_SHA256,
-                HARNESS_README_V101B_SHA256, HARNESS_README_V101C_SHA256,
-                HARNESS_README_V101D_SHA256, HARNESS_README_V101E_SHA256,
-            }
-            and legacy_harness_readme != HARNESS_README.encode()):
-        changes[".harness/README.md"] = HARNESS_README.encode()
-    shared_prompt_dir = root / ".harness/prompts/shared"
-    if shared_prompt_dir.is_dir():
-        for path in sorted(shared_prompt_dir.rglob("*")):
-            if path.is_file():
-                changes[path.relative_to(root).as_posix()] = None
-    legacy_prompts_readme = read_bytes(root, ".harness/prompts/README.md")
-    if (legacy_prompts_readme is not None
-            and digest(legacy_prompts_readme) == "79bb2a53daf1cd47f5dc5d03bdd1fd2b16533b671b5fffdeead1178abe6dbc24"
-            and legacy_prompts_readme != PROMPTS_README.encode()):
-        changes[".harness/prompts/README.md"] = PROMPTS_README.encode()
-    legacy_custom_readme = read_bytes(root, ".harness/custom/README.md")
-    if (legacy_custom_readme is not None
-            and digest(legacy_custom_readme) in {
-                "ac45b5f2cc80a675790dee0352bf99573ac1815a6f3b1ba1528fc495af485a27",
-                "42c806d771d9307f374558b9863e77d24510668842f34d42a68d0351957f82fe",
-            }
-            and legacy_custom_readme != CUSTOM_README.encode()):
-        changes[".harness/custom/README.md"] = CUSTOM_README.encode()
     for name, payload in registry_files(root, tools).items():
         # These are generated registries (role/workflow/skill/MCP metadata);
         # upgrade refreshes them so a new built-in skill/role appears in the index.
@@ -408,6 +541,9 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
         from .tasks import build_task_index
         changes.setdefault(".harness/tasks/index.json", encoded(build_task_index(root)))
     removed = _prune_legacy_builtins(root, old, records, changes)
+    removed.extend(_retire_managed_files(root, old, records, changes))
+    removed.extend(_retire_owned_blocks(root, old, entries, changes))
+    removed.extend(_retire_generated_docs(root, changes, CUSTOM_README))
     new = {"schema_version": SCHEMA_VERSION, "kit_version": __version__,
            "installed_at": old.get("installed_at", now()), "updated_at": old.get("updated_at", now()),
            "tools": tools, "files": records, "source": source}
@@ -449,9 +585,10 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
         try:
             from .progress import refresh_task_progress
             from .tasks import load_task
-            for path in sorted((root / ".harness/tasks").glob("*/task.json")):
+            task_root = root / ".harness/tasks"
+            for path in sorted(task_root.rglob("task.json")):
                 try:
-                    refresh_task_progress(root, load_task(root, path.parent.name))
+                    refresh_task_progress(root, load_task(root, path.parent.relative_to(task_root).as_posix()))
                 except (HarnessError, OSError, ValueError, KeyError):
                     continue
         except (HarnessError, OSError, ValueError):
@@ -530,7 +667,7 @@ def doctor(root):
                 if detail and detail not in warnings:
                     warnings.append(detail)
     task_folder = root / ".harness/tasks"
-    result["task_count"] = len(list(task_folder.glob("*/task.json"))) if task_folder.is_dir() else 0
+    result["task_count"] = len(list(task_folder.rglob("task.json"))) if task_folder.is_dir() else 0
     try:
         from .standards import standard_context, standard_pack_ids
         pack_ids = standard_pack_ids()
@@ -573,8 +710,6 @@ def doctor(root):
     except (HarnessError, OSError, ValueError, TypeError):
         pass
     result["warnings"] = warnings
-    result["executables"] = {tool: shutil.which(tool) for tool in ("claude", "codex", "opencode")
+    result["executables"] = {tool: shutil.which(tool) for tool in ("opencode",)
                              if tool in result["tools"]}
-    if "trae" in result["tools"]:
-        warnings.append("TRAE 需要在 IDE 显式加载 .harness/adapters/trae.md 中的规则")
     return result

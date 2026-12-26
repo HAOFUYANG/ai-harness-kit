@@ -7,7 +7,7 @@ import unittest
 from harnesskit.definitions import load_catalog, normalize_references
 from harnesskit.install import doctor, install
 from harnesskit.storage import HarnessError, read_json
-from harnesskit.tasks import delegate, new_task
+from harnesskit.tasks import new_task, task_context
 
 
 def write_package(root: Path):
@@ -69,16 +69,20 @@ class DefinitionLayerTest(unittest.TestCase):
         self.assertEqual(result["customization"]["roles"], 1)
         self.assertEqual(result["customization"]["workflows"], 1)
 
-        roles = read_json(self.root, ".harness/roles/index.json")["roles"]
-        self.assertEqual(roles["security-reviewer"]["origin"], "custom")
-        self.assertEqual(roles["security-reviewer"]["prompt"],
-                         ".harness/custom/roles/security-reviewer.json")
-        self.assertEqual(roles["security-reviewer"]["workflows"], ["security-review"])
-        workflows = read_json(self.root, ".harness/workflows/index.json")["workflows"]
-        step = workflows["security-review"]["steps"][1]
-        self.assertEqual(step["uses"][0], {"type": "skill", "target": "security-review"})
-        self.assertEqual(workflows["security-review"]["steps"][2]["uses"][0]["target"], "security-scanner")
-        self.assertEqual(workflows["quick"]["steps"][0]["id"], "step-1")
+        catalog = load_catalog(self.root)
+        self.assertFalse((self.root / ".harness/roles/index.json").exists())
+        role = catalog["roles"]["security-reviewer"]
+        self.assertEqual(role["origin"], "custom")
+        self.assertEqual(role["prompt"], ".harness/custom/roles/security-reviewer.json")
+        self.assertIn("security-reviewer", catalog["workflows"]["security-review"]["roles"])
+        steps = catalog["workflows"]["security-review"]["steps"]
+        self.assertEqual(steps[1]["uses"][0], {"type": "skill", "target": "security-review"})
+        self.assertEqual(steps[2]["uses"][0]["target"], "security-scanner")
+        self.assertEqual(catalog["workflows"]["starlink-task-quick"]["steps"][0]["id"], "scope")
+        summary = read_json(self.root, ".harness/workflows/index.json")["workflows"]
+        self.assertEqual(summary["security-review"]["roles"],
+                         ["lead", "security-reviewer", "reviewer"])
+        self.assertNotIn("steps", summary["security-review"])
 
         task = new_task(self.root, "security-review", "security audit", "sec-1", acceptance=["ok"])
         self.assertEqual(task["workflow"]["id"], "security-review")
@@ -87,9 +91,11 @@ class DefinitionLayerTest(unittest.TestCase):
         self.assertIn("mcp:security-scanner", brief)
         self.assertIn("声明，不是自动执行", brief)
 
-        child = delegate(self.root, "sec-1", "security-reviewer", "审查", "src", [])
-        handoff = (self.root / ".harness/tasks/sec-1/subtasks" / child["id"] / "handoff.md").read_text(encoding="utf-8")
-        self.assertIn("检查敏感数据与权限", handoff)
+        context = task_context(self.root, "sec-1", "security-reviewer")
+        self.assertIn(".harness/custom/roles/security-reviewer.json",
+                      [item["path"] for item in context["must_read"]])
+        self.assertIn("检查敏感数据与权限",
+                      (self.root / ".harness/custom/roles/security-reviewer.json").read_text(encoding="utf-8"))
         self.assertEqual(doctor(self.root)["definitions"]["roles"]["security-reviewer"], "custom")
 
     def test_same_id_custom_requires_explicit_override_and_collision_blocks_upgrade(self):
@@ -108,7 +114,7 @@ class DefinitionLayerTest(unittest.TestCase):
         write_json(path, payload)
         result = install(self.root, None, upgrade=True)
         self.assertEqual(result["customization"]["roles"], 1)
-        role = read_json(self.root, ".harness/roles/index.json")["roles"]["lead"]
+        role = load_catalog(self.root)["roles"]["lead"]
         self.assertEqual(role["origin"], "custom")
         self.assertEqual(role["overrides"], "lead")
         self.assertEqual(role["title"], "我的负责人")

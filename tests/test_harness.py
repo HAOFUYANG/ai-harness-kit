@@ -13,7 +13,7 @@ from harnesskit import SCHEMA_VERSION, __version__
 from harnesskit.cli import main, restore
 from harnesskit.install import doctor, install, status
 from harnesskit.storage import HarnessError, atomic, encoded, locked, read_json
-from harnesskit.tasks import (accept, check, collect, delegate, finish, load_task, loop, new_task, record_evidence, review_subtask, task_path)
+from harnesskit.tasks import (accept, check, finish, load_task, loop, new_task, record_evidence, task_path)
 
 
 class ProjectTest(unittest.TestCase):
@@ -23,7 +23,7 @@ class ProjectTest(unittest.TestCase):
         self.root = Path(self.tmp.name)
 
     def setup_project(self, tools=None):
-        return install(self.root, tools or ["codex"])
+        return install(self.root, tools or ["opencode"])
 
     def configure(self, code="pass", **settings):
         cfg = {"schema_version": SCHEMA_VERSION,
@@ -31,23 +31,25 @@ class ProjectTest(unittest.TestCase):
                "loop": {"max_rounds": 4, "timeout_seconds": 5, "stagnation_rounds": 1, **settings}}
         atomic(self.root, ".harness/config.json", encoded(cfg))
 
-    def task(self, kind="quick", task_id="demo"):
+    def task(self, kind="starlink-task-quick", task_id="demo"):
         return new_task(self.root, kind, "可验证目标", task_id, ["观察预期结果"])
 
     def test_dry_run_does_not_create_target(self):
         target = self.root / "missing"
-        result = install(target, ["codex"], dry_run=True)
+        result = install(target, ["opencode"], dry_run=True)
         self.assertTrue(result["changed"])
         self.assertFalse(target.exists())
 
     def test_install_merges_existing_rules_and_portable_runtime(self):
         original = "# 团队规则\n\n使用现有测试约定。\n"
         (self.root / "AGENTS.md").write_text(original)
-        self.setup_project(["codex", "claude", "opencode", "trae"])
+        self.setup_project(["opencode"])
         self.assertTrue((self.root / "AGENTS.md").read_text().startswith(original))
-        self.assertTrue((self.root / ".claude/agents/harness-qa.md").exists())
-        self.assertTrue((self.root / ".opencode/agents/harness-qa.md").exists())
-        self.assertTrue((self.root / ".harness/adapters/trae.md").exists())
+        self.assertTrue((self.root / ".opencode/commands/starlink-task-quick.md").exists())
+        self.assertFalse((self.root / ".opencode/agents").exists())
+        self.assertFalse((self.root / ".claude").exists())
+        self.assertFalse((self.root / ".agents").exists())
+        self.assertFalse((self.root / ".harness/adapters/trae.md").exists())
         result = subprocess.run([sys.executable, str(self.root / ".harness/run.py"), "status"],
                                 cwd=tempfile.gettempdir(), capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -84,7 +86,7 @@ class ProjectTest(unittest.TestCase):
         role.write_text("定制角色")
         before = (self.root / ".harness/manifest.json").read_bytes()
         with self.assertRaises(HarnessError):
-            install(self.root, ["claude"], upgrade=True)
+            install(self.root, ["opencode"], upgrade=True)
         self.assertEqual((self.root / ".harness/manifest.json").read_bytes(), before)
         self.assertFalse((self.root / "CLAUDE.md").exists())
         self.assertEqual(len(status(self.root)["drift"]), 1)
@@ -93,13 +95,11 @@ class ProjectTest(unittest.TestCase):
         self.setup_project()
         role = self.root / ".harness/roles/qa.md"
         role.write_text("定制角色")
-        result = install(self.root, ["claude"], upgrade=True, replace_modified=True)
+        result = install(self.root, ["opencode"], upgrade=True, replace_modified=True)
         restored = restore(self.root, result["backup_id"])
         self.assertEqual(role.read_text(), "定制角色")
-        self.assertFalse((self.root / "CLAUDE.md").exists())
         restore(self.root, restored["undo_backup_id"])
         self.assertIn("测试工程师", role.read_text())
-        self.assertTrue((self.root / "CLAUDE.md").exists())
 
     def test_restore_refuses_to_overwrite_later_user_edits(self):
         result = self.setup_project()
@@ -160,12 +160,12 @@ class ProjectTest(unittest.TestCase):
 
     def test_all_workflows_can_create_and_resume(self):
         self.setup_project()
-        for kind in ("quick", "complex", "bugfix", "starlink-task", "research"):
+        for kind in ("starlink-task-quick", "starlink-task-complex", "research"):
             self.task(kind, kind)
             self.assertEqual(load_task(self.root, kind)["kind"], kind)
             self.assertTrue((self.root / task_path(kind, "context.md")).exists())
         with self.assertRaises(HarnessError):
-            self.task("quick", "quick")
+            self.task("starlink-task-quick", "starlink-task-quick")
 
     def test_no_gates_cannot_pass_or_loop(self):
         self.setup_project()
@@ -213,41 +213,29 @@ class ProjectTest(unittest.TestCase):
         with self.assertRaises(HarnessError):
             finish(self.root, "demo", "验证")
 
-    def test_subtask_dependencies_and_result_drift(self):
+    def test_legacy_subtask_state_is_ignored(self):
         self.setup_project()
         self.configure()
-        self.task("complex")
-        first = delegate(self.root, "demo", "architect", "接口设计", "只读设计", [])
-        second = delegate(self.root, "demo", "backend", "实现", "src/api.py", [first["id"]])
-        second_result = task_path("demo", f"subtasks/{second['id']}/result.md")
-        atomic(self.root, second_result, b"evidence")
-        with self.assertRaises(HarnessError):
-            collect(self.root, "demo", second["id"])
-        atomic(self.root, task_path("demo", f"subtasks/{first['id']}/result.md"), b"design")
-        collect(self.root, "demo", first["id"])
-        review_subtask(self.root, "demo", second["id"], "独立复核通过")
-        collect(self.root, "demo", second["id"])
-        check(self.root, "demo")
-        atomic(self.root, second_result, b"changed evidence")
-        with self.assertRaises(HarnessError):
-            finish(self.root, "demo", "已验证")
-        collect(self.root, "demo", second["id"])
-        check(self.root, "demo")
-        for key in ("requirements", "architecture", "risks"):
+        self.task("starlink-task-complex")
+        path = self.root / task_path("demo", "task.json")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["subtasks"] = {"01-old": {"id": "01-old", "role": "backend", "status": "ready"}}
+        atomic(self.root, task_path("demo", "task.json"), encoded(data))
+        self.assertEqual(load_task(self.root, "demo")["subtasks"]["01-old"]["status"], "ready")
+        self.assertTrue(check(self.root, "demo")["passed"])
+        for key in ("requirements", "architecture", "risks", "verification"):
             record_evidence(self.root, "demo", key, f"{key} evidence", "plan.md")
         self.assertEqual(finish(self.root, "demo", "验证所有角色产出")["status"], "done")
 
     def test_loop_executes_repair_then_quality_gate(self):
         self.setup_project()
         self.configure("from pathlib import Path; assert Path('fixed.txt').read_text() == 'ok'")
-        self.task("bugfix")
+        self.task()
         worker = [sys.executable, "-c", "from pathlib import Path; import sys; assert '工程任务' in sys.stdin.read(); Path('fixed.txt').write_text('ok')"]
         result = loop(self.root, "demo", worker)
         self.assertEqual(result["reason"], "checks_passed")
         self.assertEqual(load_task(self.root, "demo")["status"], "checks_passed")
-        for key in ("reproduction", "root_cause", "regression"):
-            record_evidence(self.root, "demo", key, f"{key} evidence", "context.md")
-        self.assertEqual(finish(self.root, "demo", "已复现并验证修复")["status"], "done")
+        self.assertEqual(finish(self.root, "demo", "已实现并验证修复")["status"], "done")
 
     def test_loop_stagnation_and_feedback_prompt(self):
         self.setup_project()
@@ -304,6 +292,14 @@ class ProjectTest(unittest.TestCase):
     def test_release_metadata_matches_runtime(self):
         project = Path(__file__).resolve().parents[1]
         self.assertIn(f'version = "{__version__}"', (project / "pyproject.toml").read_text())
+        package = json.loads((project / "package.json").read_text(encoding="utf-8"))
+        self.assertEqual(package["version"], __version__)
+        required = {
+            "bin/", "lib/", "scripts/", "assets/", "harness.py",
+            "harnesskit/*.py", "harnesskit/standards_catalog.json",
+            "standards/**/*.md", "tui/",
+        }
+        self.assertTrue(required.issubset(set(package["files"])), package["files"])
 
 
 if __name__ == "__main__":

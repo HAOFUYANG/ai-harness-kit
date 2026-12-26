@@ -197,22 +197,9 @@ def standard_context(root: Path, pack_ids: list[str], workflow_id: str,
             profiles = meta.get(section)
             if not isinstance(profiles, dict):
                 continue
-            all_must, optional = _doc_entries(root, meta, base_relative,
-                                               profiles.get(key) or {}, ("must_read", "optional"),
-                                               pack_id)
-            must = all_must
-            role_profile = profiles.get(key) or {}
-            if (section == "roles" and workflow_id == "quick"
-                    and isinstance(role_profile, dict) and "quick_must_read" in role_profile):
-                primary_must, _ = _doc_entries(
-                    root, meta, base_relative,
-                    {"must_read": role_profile.get("quick_must_read") or [], "optional": []},
-                    ("must_read", "optional"), pack_id,
-                )
-                primary_paths = {item["path"] for item in primary_must}
-                must = primary_must
-                optional = [item for item in all_must + optional
-                            if item["path"] not in primary_paths]
+            must, optional = _doc_entries(root, meta, base_relative,
+                                          profiles.get(key) or {}, ("must_read", "optional"),
+                                          pack_id)
             for item in must:
                 current = seen.setdefault(item["path"], dict(item, required=True))
                 current["required"] = True

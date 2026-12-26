@@ -1,8 +1,12 @@
 # 开发历史
 
 这份文档按“问题 → 决策 → 改动 → 验证”记录迭代，而不是重复 CHANGELOG 的条目。
-当前发布 **v1.0.1**（2026-12-20），97 个测试通过；下方 v1.1.0 / v1.2.0 是开发阶段编号，内容已并入 1.0.1。
+当前发布 **v1.1.0**（2026-12-26），105 个 Python + 8 个 Node 测试通过；1.0.1 之后的 workflow 合并、移除子任务/子代理、仅 OpenCode、分支任务命名、冗余清理与 npm 升级加固统一归入 1.1.0。历史文档中 v1.1.0 / v1.2.0 开发阶段编号的内容已并入 1.0.1，与本次 1.1.0 正式版区分。
 
+任务按分支归档（2026-12-26）：自动任务 ID 改为 `<分支>/<序号>-<UTC时间>-<简称>`，同一分支序号递增；无 Git / detached HEAD 回退 `default`，显式 `--id` 与旧顶层目录兼容；索引、日志、进度与 TUI 支持嵌套任务目录；103 tests。
+清理冗余文件（2026-12-26）：删除 prompts 模板目录、说明性 README、roles/index.json 与内置 complex skill（并入 workflow），workflows/index.json 瘦身为 TUI 摘要；升级按哈希清理旧文件保留自定义文件；101 tests。
+移除子任务/子代理并收缩为仅 OpenCode（2026-12-26）：删除 delegate/collect/review 命令、subtasks 状态与校验、subagent_policy、agent 适配文件与 TUI/progress 展示；移除 Claude、Codex、TRAE 适配与入口（.claude、.agents/skills、CLAUDE.md 受管块、trae 规则），升级清理未修改旧文件并剥离 CLAUDE.md 受管块；全量 101 个测试通过。
+工作流合并与三级阅读（2026-12-26）：编码入口合并为 `starlink-task-quick` / `starlink-task-complex`（`research` 保留），`context_policy` 增加 `reference_reads` 与 `contract_read`，`task context` 按三级阅读精简 `must_read` / `optional_read`；旧 id 任务经 `LEGACY_WORKFLOW_ALIASES` 兼容，upgrade 清理未修改的旧受管入口；新增 `test_v14_workflow_consolidation.py` 并重写 `test_v12_context.py`，全量 102 个测试通过。
 角色绑定（2026-12-26）：内置 workflow（quick / complex / bugfix / research / starlink-task）步骤全部声明 `roles`；`task context` 返回当前角色参与的 `steps` 与 `steps_total`，省略 `--role` 默认 `lead`（无 `lead` 取首个角色）并自动加载其 prompt。
 指纹边界（2026-12-26）：`source_fingerprint` 排除 manifest 受管文件，`AGENTS.md` / `CLAUDE.md` 只计受管标记块之外的项目内容；upgrade 不再让已通过的 check 失效。
 门禁口径（2026-12-26）：`analyze` 生成的 `profile.json` / `project.md` 以 `config.json` 实际配置的 gates 为准，`doctor` 增加 `profile.gates_stale`。
@@ -28,6 +32,10 @@
 | v1.0.1 | 日志归档改为纯文本，不生成 zip/gzip/tar 文件 | 84 | 行内规范禁止压缩文件上传 GitLab |
 | v1.1.0 | 可读 task / run / subtask 名称；保留旧 ID 兼容 | 87 | 用户反馈任务目录名不友好 |
 | v1.2.0 | workflow 级 context_policy、task context/evidence/reclassify、finish 校验、loop 反馈预算 | 91 | 用户要求 quick/bugfix/complex 执行机制真正区分 |
+| v1.0.1 后续 | 编码 workflow 合并为 starlink-task-quick / starlink-task-complex + 三级阅读、旧入口清理 | 102 | 用户反馈 quick 模式并不 quick，要求重新设计编码工作流与阅读策略 |
+| v1.0.1 后续 | 移除子任务/子代理机制，仅保留 OpenCode 适配 | 101 | 用户明确不需要 subAgent/subTask，并要求只保留 OpenCode 配置 |
+| v1.0.1 后续 | 任务按当前 Git 分支归档（分支/序号-时间-简称）并清理冗余文档索引 | 103 | 用户要求任务跟随分支目录、清理冗余文件 |
+| v1.1.0 | 仅 OpenCode、workflow 合并与三级阅读、移除子任务/子代理、分支任务命名、冗余清理、npm 升级保护 | 105 Python + 8 Node | 1.1.0 发布整理 |
 
 ## 1. 起点（v0.1–v0.3）
 

@@ -1,10 +1,6 @@
 """Machine-readable registries and default project-scaffold data."""
 from __future__ import annotations
 
-from .content import (
-    HARNESS_README, LOGS_README,
-    PROMPTS_README, PROMPT_TEMPLATES,
-)
 from .definitions import default_roles, default_workflows, load_catalog
 from .storage import encoded
 
@@ -17,90 +13,12 @@ CUSTOM_README = """# custom/ — 用户自定义定义
 
 这里的内容归你所有，升级 Harness 不会覆盖或删除。
 
-- `roles/<id>.json`：新增角色
-- `workflows/<id>.json`：新增工作流程，`steps[].uses` 可声明 `skill` / `mcp` / `doc` 等引用
-- `standards/<pack-id>/*.md`：项目自己的通用开发场景规范（只放 Markdown）
-- `standards_catalog.json`：把这些规范按 workflow / role 路由给 `task context`
-- `prompts/`：你自己的提示词、检查清单、文档，可在 step 里用 `{"type": "doc", "target": "..."}` 引用；Harness 不自动扫描此目录
+- `roles/<id>.json`、`workflows/<id>.json`：新增角色 / 工作流；覆盖内置定义时写 `"overrides": "<id>"`，否则同名文件按冲突处理
+- `standards/<pack-id>/*.md` + `standards_catalog.json`：项目规范包与路由（只放 Markdown，路由 JSON 放在 `custom/` 根目录）
+- 工作流 `steps[].uses` 可声明 `skill` / `mcp` / `doc` 引用，Harness 只校验声明、不自动执行
 
-项目标准包最小示例：
-
-```text
-.harness/custom/standards/project-payment/
-├── INDEX.md
-└── api-change.md
-
-.harness/custom/standards_catalog.json
-{
-  "schema_version": 1,
-  "packs": {
-    "project-payment": {
-      "title": "支付项目开发场景规范",
-      "entry": "INDEX.md",
-      "documents": {"api-change.md": {"title": "接口变更场景", "when": "改接口/DTO 时"}},
-      "workflows": {"complex": {"must_read": ["api-change.md"], "optional": []}},
-      "roles": {"backend": {"must_read": ["api-change.md"], "optional": []}}
-    }
-  }
-}
-```
-
-然后在 custom workflow 的 `context_policy.standard_packs` 中加 `project-payment`。
-规范文档不能放在 `standards/`（那是受管的内置标准）；路由 JSON 也不能放在
-`custom/standards/` 目录中。
-
-要改写内置角色/流程，用同名文件并显式写 `"overrides": "<id>"`。
-不写 `overrides` 的同名文件会作为冲突报出，不会悄悄覆盖内置定义。
-
-最小角色示例（`custom/roles/security-reviewer.json`）：
-
-```json
-{
-  "title": "安全审查",
-  "description": "从权限、机密性和攻击面审查变更。",
-  "instructions": "先读 brief 与相关 diff，再逐条列出安全发现。"
-}
-```
-
-最小工作流示例（`custom/workflows/security-review.json`）：
-
-```json
-{
-  "title": "安全审查",
-  "roles": ["lead", "security-reviewer", "reviewer"],
-  "steps": [
-    {"title": "确认改动范围与威胁模型", "roles": ["lead"]},
-    {"title": "执行安全检查", "roles": ["security-reviewer"],
-     "uses": [{"type": "skill", "target": "security-review"}]},
-    {"title": "独立复核并交付", "roles": ["reviewer"],
-     "uses": ["mcp:security-scanner"]}
-  ],
-  "deliverables": ["安全审查结论", "修复建议与残余风险"]
-}
-```
-
-`uses` 只是**声明引用**，Harness 本身不会自动调用 skill/MCP；由宿主工具或代理按实际能力执行。
-`type` 是开放的命名空间（例如以后的 `prompt`、`tool` 或自定义能力），升级器只校验形状，不需要为每种引用改代码。
+完整示例与字段说明见仓库 `docs/standards.md` 与 `docs/context.md`。
 """
-
-
-def _public_role(role):
-    value = {
-        "title": role["title"], "description": role["description"],
-        "prompt": role["prompt"], "mode": role.get("mode", "subagent"),
-        "workflows": list(role.get("workflows") or []),
-        "origin": role.get("origin", "builtin"), "uses": list(role.get("uses") or []),
-    }
-    if role.get("overrides"):
-        value["overrides"] = role["overrides"]
-    return value
-
-
-def _public_workflow(workflow):
-    value = dict(workflow)
-    value.pop("origin", None)
-    value["origin"] = workflow.get("origin", "builtin")
-    return value
 
 
 def _catalog_defaults():
@@ -111,16 +29,19 @@ def _catalog_defaults():
     return {"roles": roles, "workflows": workflows, "issues": []}
 
 
-def roles_registry(catalog=None) -> dict:
-    catalog = catalog or _catalog_defaults()
-    return {"schema_version": 1,
-            "roles": {key: _public_role(role) for key, role in catalog["roles"].items()}}
-
-
 def workflows_registry(catalog=None) -> dict:
+    """Compact metadata for read-only consumers such as the OpenCode TUI."""
     catalog = catalog or _catalog_defaults()
-    return {"schema_version": 1,
-            "workflows": {key: _public_workflow(wf) for key, wf in catalog["workflows"].items()}}
+    workflows = {}
+    for key, wf in catalog["workflows"].items():
+        policy = wf.get("context_policy") or {}
+        workflows[key] = {
+            "title": wf.get("title", ""),
+            "roles": list(wf.get("roles") or []),
+            "skill_files": list(wf.get("skill_files") or []),
+            "required_evidence": list(policy.get("required_evidence") or []),
+        }
+    return {"schema_version": 1, "workflows": workflows}
 
 
 def definition_issues(catalog=None) -> list[dict]:
@@ -138,19 +59,7 @@ def skeleton_files(tools) -> dict[str, bytes]:
     files[".harness/update.json"] = _json({
         "schema_version": 1, "source": None, "last_update": None,
     })
-    files[".harness/update/README.md"] = (
-        "# Harness update\n\n"
-        "- 入口：`/harness-update <source>` 或 `python3 .harness/run.py update --source <checkout>`。\n"
-        "- 更新源、上次成功更新记录：`.harness/update.json`（本项目持久数据，升级不覆盖）。\n"
-        "- 更新前可 `--dry-run`；它调用新源自己的 `harness.py upgrade`。\n"
-        "- 不要手改 `.harness/tasks` 或受管文件；升级会校验 protected_unchanged。\n"
-    ).encode()
-    files[".harness/README.md"] = HARNESS_README.encode()
-    files[".harness/prompts/README.md"] = PROMPTS_README.encode()
     files[".harness/custom/README.md"] = CUSTOM_README.encode()
-    for name, text in PROMPT_TEMPLATES.items():
-        files[f".harness/prompts/templates/{name}"] = text.encode()
-    files[".harness/logs/README.md"] = LOGS_README.encode()
     return files
 
 
@@ -161,7 +70,4 @@ def registry_files(root, tools=None) -> dict[str, bytes]:
     every install/upgrade; never treat a manual edit to an index as authorship.
     """
     catalog = load_catalog(root)
-    return {
-        ".harness/roles/index.json": _json(roles_registry(catalog)),
-        ".harness/workflows/index.json": _json(workflows_registry(catalog)),
-    }
+    return {".harness/workflows/index.json": _json(workflows_registry(catalog))}

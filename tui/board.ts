@@ -15,9 +15,6 @@ export type HarnessTaskSummary = {
   checkAt?: string
   pendingEvidence: string[]
   requiredEvidence: string[]
-  reviewRequired: boolean
-  reviewSatisfied: boolean | null
-  subtasks: { total: number; collected: number; uncollected: string[] }
   roles: string[]
   skillFiles: string[]
   nextActions: string[]
@@ -69,31 +66,44 @@ export function findHarnessRoot(start: string | undefined): string | undefined {
   }
 }
 
+function walkTaskFiles(root: string, folder: string, out: any[] = []): any[] {
+  let entries: any[]
+  try {
+    entries = readdirSync(folder, { withFileTypes: true })
+  } catch {
+    return out
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue
+    const path = join(folder, entry.name)
+    const task = readJson(join(path, "task.json"))
+    if (task && typeof task === "object" && asString(task.id)) out.push(task)
+    walkTaskFiles(root, path, out)
+  }
+  return out
+}
+
+function taskFolder(root: string, id: string): string {
+  return join(root, ".harness", "tasks", ...id.split("/").filter(Boolean))
+}
+
 function indexTasks(root: string): any[] {
   const index = readJson(join(root, ".harness", "tasks", "index.json"))
   if (Array.isArray(index?.tasks)) return index.tasks
-  // The derived index is optional; fall back to task.json files so a project
-  // whose index has not been rebuilt still gets a useful sidebar.
-  try {
-    return readdirSync(join(root, ".harness", "tasks"), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => readJson(join(root, ".harness", "tasks", entry.name, "task.json")))
-      .filter(Boolean)
-  } catch {
-    return []
-  }
+  // The derived index is optional; fall back to task.json files (including
+  // branch sub-directories) so a project whose index is stale still works.
+  return walkTaskFiles(root, join(root, ".harness", "tasks"))
 }
 
 function summarize(root: string, entry: any, workflows: Record<string, any>): HarnessTaskSummary {
   const id = asString(entry?.id)
-  const task = readJson(join(root, ".harness", "tasks", id, "task.json")) ?? {}
-  const auto = readJson(join(root, ".harness", "tasks", id, "progress.auto.json")) ?? {}
+  const folder = taskFolder(root, id)
+  const task = readJson(join(folder, "task.json")) ?? {}
+  const auto = readJson(join(folder, "progress.auto.json")) ?? {}
   const workflowId = asString(task?.workflow?.id || entry?.kind || entry?.workflow?.id)
   const workflow = workflows[workflowId] ?? {}
   const policy = workflow?.context_policy ?? {}
   const lastCheck = task?.last_check ?? entry?.last_check
-  const autoSubs = auto?.subtasks && typeof auto.subtasks === "object" ? auto.subtasks : {}
-  const subNames = Object.keys(task?.subtasks && typeof task.subtasks === "object" ? task.subtasks : {})
   return {
     id,
     title: asString(task.title || entry.title) || id,
@@ -107,16 +117,7 @@ function summarize(root: string, entry: any, workflows: Record<string, any>): Ha
     checkCurrent: typeof auto.check_is_current === "boolean" ? auto.check_is_current : null,
     checkAt: asString(lastCheck?.at) || undefined,
     pendingEvidence: asStrings(auto.pending_evidence),
-    requiredEvidence: asStrings(policy.required_evidence),
-    reviewRequired: typeof auto.review_required === "boolean"
-      ? auto.review_required
-      : Boolean(workflow?.subagent_policy?.review_required),
-    reviewSatisfied: typeof auto.review_satisfied === "boolean" ? auto.review_satisfied : null,
-    subtasks: {
-      total: typeof autoSubs.total === "number" ? autoSubs.total : subNames.length,
-      collected: typeof autoSubs.collected === "number" ? autoSubs.collected : 0,
-      uncollected: asStrings(autoSubs.uncollected),
-    },
+    requiredEvidence: asStrings(workflow?.required_evidence ?? policy.required_evidence),
     roles: asStrings(workflow?.roles),
     skillFiles: asStrings(workflow?.skill_files),
     nextActions: asStrings(auto.next_actions),
@@ -180,9 +181,8 @@ export function boardAsText(board: HarnessBoard): string {
       lines.push("  check: 通过且当前")
     }
     if (task.pendingEvidence.length > 0) lines.push(`  待补证据: ${task.pendingEvidence.join(", ")}`)
-    if (task.reviewRequired) lines.push(`  独立审查: ${task.reviewSatisfied ? "已完成" : "未完成"}`)
     if (task.nextActions.length > 0) lines.push(`  下一步: ${task.nextActions.join("；")}`)
   }
-  if ((board.tasks ?? []).length === 0) lines.push("尚无任务。可用 /starlink-task 或 /harness-quick 创建。")
+  if ((board.tasks ?? []).length === 0) lines.push("尚无任务。可用 /starlink-task-quick 或 /starlink-task-complex 创建。")
   return lines.join("\n")
 }
