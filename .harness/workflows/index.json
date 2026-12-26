@@ -14,17 +14,29 @@
         {
           "id": "step-1",
           "title": "阅读相关实现和项目约定，明确最小验收",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "lead",
+            "backend"
+          ]
         },
         {
           "id": "step-2",
           "title": "实现最小完整改动",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "backend"
+          ]
         },
         {
           "id": "step-3",
           "title": "执行相关检查，复核差异并交付",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "backend",
+            "qa",
+            "lead"
+          ]
         }
       ],
       "deliverables": [
@@ -91,27 +103,51 @@
         {
           "id": "step-1",
           "title": "调查系统边界和需求，列出未知与风险",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "product",
+            "architect",
+            "lead"
+          ]
         },
         {
           "id": "step-2",
           "title": "编写方案、接口契约、里程碑和回滚策略",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "architect",
+            "lead",
+            "devops"
+          ]
         },
         {
           "id": "step-3",
           "title": "按依赖拆解子任务，分配互斥文件范围",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "lead"
+          ]
         },
         {
           "id": "step-4",
           "title": "逐阶段实现、验证和集成，更新上下文",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "frontend",
+            "backend",
+            "qa",
+            "lead"
+          ]
         },
         {
           "id": "step-5",
           "title": "独立审查并关闭阻塞问题，准备交付和回滚",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "reviewer",
+            "devops",
+            "lead"
+          ]
         }
       ],
       "deliverables": [
@@ -173,22 +209,38 @@
         {
           "id": "step-1",
           "title": "记录环境、输入、预期与实际，建立最小复现",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "backend",
+            "qa"
+          ]
         },
         {
           "id": "step-2",
           "title": "定位根因并验证假设，确定影响范围",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "backend",
+            "lead"
+          ]
         },
         {
           "id": "step-3",
           "title": "实施最小修复，补充能防止复发的测试",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "backend"
+          ]
         },
         {
           "id": "step-4",
           "title": "执行复现与相关回归，审查相邻路径并交付",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "qa",
+            "reviewer",
+            "lead"
+          ]
         }
       ],
       "deliverables": [
@@ -379,22 +431,38 @@
         {
           "id": "step-1",
           "title": "明确决策问题、目标用户、时间范围与比较维度",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "product",
+            "researcher"
+          ]
         },
         {
           "id": "step-2",
           "title": "检索一手资料，记录来源链接、采集日期和适用范围",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "researcher"
+          ]
         },
         {
           "id": "step-3",
           "title": "区分事实、推断与未知，比较成本、收益和风险",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "researcher",
+            "architect"
+          ]
         },
         {
           "id": "step-4",
           "title": "提供建议、替代方案、验证实验和决策条件",
-          "uses": []
+          "uses": [],
+          "roles": [
+            "product",
+            "architect",
+            "reviewer"
+          ]
         }
       ],
       "deliverables": [

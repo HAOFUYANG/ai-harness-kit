@@ -297,6 +297,68 @@ def _facts(profile: dict[str, Any]) -> list[dict[str, Any]]:
     return facts[:20]
 
 
+_TEST_GATE_HINTS = ("test", "unittest", "pytest", "vitest", "jest")
+
+
+def has_test_gate(gates: Any) -> bool:
+    """Whether a gate list clearly includes a test command (advisory check)."""
+    if not isinstance(gates, list):
+        return False
+    for gate in gates:
+        if not isinstance(gate, dict):
+            continue
+        argv = gate.get("argv") if isinstance(gate.get("argv"), list) else []
+        text = " ".join([str(gate.get("name", ""))] + [str(part) for part in argv]).lower()
+        if any(hint in text for hint in _TEST_GATE_HINTS):
+            return True
+    return False
+
+
+def configured_gates(root: Path) -> list[dict[str, Any]]:
+    """Read gates actually configured in .harness/config.json.
+
+    Malformed entries are skipped: analyze stays read-only and tolerant, and
+    `check` remains the place that validates config strictly.
+    """
+    cfg = _load_json(root, ".harness/config.json")
+    gates = cfg.get("gates") if isinstance(cfg, dict) else None
+    if not isinstance(gates, list):
+        return []
+    result: list[dict[str, Any]] = []
+    for gate in gates:
+        if not isinstance(gate, dict):
+            continue
+        name, argv = gate.get("name"), gate.get("argv")
+        if not isinstance(name, str) or not name.strip():
+            continue
+        if not isinstance(argv, list) or not argv or any(not isinstance(part, str) or not part for part in argv):
+            continue
+        item: dict[str, Any] = {"name": name, "argv": list(argv)}
+        timeout = gate.get("timeout_seconds")
+        if isinstance(timeout, int) and not isinstance(timeout, bool):
+            item["timeout_seconds"] = timeout
+        result.append(item)
+    return result
+
+
+def normalize_gates(gates: Any) -> list[tuple[str, tuple[str, ...], int | None]]:
+    """Comparable gate tuples so doctor/analyze can detect drift between copies."""
+    result: list[tuple[str, tuple[str, ...], int | None]] = []
+    if not isinstance(gates, list):
+        return result
+    for gate in gates:
+        if not isinstance(gate, dict):
+            continue
+        name, argv = gate.get("name"), gate.get("argv")
+        if not isinstance(name, str) or not isinstance(argv, list):
+            continue
+        timeout = gate.get("timeout_seconds")
+        if not isinstance(timeout, int) or isinstance(timeout, bool):
+            timeout = None
+        result.append((name, tuple(str(part) for part in argv), timeout))
+    return result
+
+
 def build_analysis(root: Path) -> dict[str, Any]:
     """Return the profile and generated project.md without writing."""
     root = Path(root)
@@ -306,19 +368,29 @@ def build_analysis(root: Path) -> dict[str, Any]:
     stacks.extend(_simple_other_stacks(root))
     runtime: dict[str, Any] = {}
     commands: dict[str, Any] = {}
-    gates: list[dict[str, Any]] = []
+    candidate_gates: list[dict[str, Any]] = []
     excluded_scripts: list[str] = []
     if node:
         runtime.update(node["runtime"])
         commands.update(node["commands"])
-        gates = node["gates"]
+        candidate_gates = node["gates"]
         excluded_scripts = node["excluded_scripts"]
+    configured = configured_gates(root)
+    # Config.json is seeded from manifest candidates on first install, so an
+    # identical config copy must not churn profile.json (install stays
+    # idempotent).  Any divergence means the team owns the configured gates.
+    if configured and normalize_gates(configured) == normalize_gates(candidate_gates):
+        configured = []
+    # Configured gates are what `check` actually runs; manifest-derived
+    # candidates are only a suggestion until `.harness/config.json` has gates.
+    gates = configured or candidate_gates
+    gates_source = "configured" if configured else ("candidate" if candidate_gates else "none")
 
     gaps: list[dict[str, Any]] = []
     if not gates:
         gaps.append({"id": "G-001", "kind": "no-gates", "severity": "warning",
                      "detail": "未发现可用的候选质量门禁；check/loop/finish 无法通过。"})
-    if not any(name == "test" for name in [g["name"] for g in gates]):
+    if not (has_test_gate(configured) or has_test_gate(candidate_gates)):
         gaps.append({"id": "G-002", "kind": "missing-test", "severity": "warning",
                      "detail": "未发现 test 脚本或可确认的测试命令；不要宣称已有自动化测试。"})
     if not (root / ".git").exists():
@@ -326,7 +398,7 @@ def build_analysis(root: Path) -> dict[str, Any]:
                      "detail": "当前目录没有 .git；无法使用 git diff/commit 作为完整证据链。"})
     if gates:
         gaps.append({"id": "G-004", "kind": "gates-unverified", "severity": "info",
-                     "detail": "gates 仅从配置解析为 candidate，尚未在本机实际运行验证。"})
+                     "detail": "gates 仅从配置解析，尚未在本机实际运行验证；以 check 的 runs 证据为准。"})
 
     risks: list[dict[str, Any]] = []
     for script in excluded_scripts:
@@ -360,6 +432,8 @@ def build_analysis(root: Path) -> dict[str, Any]:
         "languages": _languages(root),
         "commands": commands,
         "gates": gates,
+        "gates_source": gates_source,
+        "candidate_gates": candidate_gates,
         "gaps": gaps,
         "risks": risks,
         "detected_configs": configs,
@@ -372,8 +446,10 @@ def build_analysis(root: Path) -> dict[str, Any]:
     tech = " · ".join(f"{s['name']} {s.get('declared') or ''}".strip() for s in stacks[:12]) or "（未识别）"
     runtime_line = ", ".join(f"{k}={v}" for k, v in runtime.items() if v) or "（未发现）"
     gates_show = "\n".join(
-        f"- `{g['name']}`: `{' '.join(g['argv'])}`（candidate）" for g in gates
-    ) or "- 未配置候选 gate"
+        f"- `{g['name']}`: `{' '.join(g['argv'])}`（config.json）" for g in configured
+    ) or "\n".join(
+        f"- `{g['name']}`: `{' '.join(g['argv'])}`（candidate）" for g in candidate_gates
+    ) or "- 未配置 gate"
     gap_lines = "\n".join(f"- [{g['id']}] {g['detail']}" for g in gaps) or "- 暂无"
     project_md = f"""# 项目上下文（starlink-harness 自动摘要）
 
@@ -389,7 +465,7 @@ def build_analysis(root: Path) -> dict[str, Any]:
 - **运行时**：{runtime_line}
 - **Git**：{'有' if project['git'] else '无'}
 
-## 常用命令 / 候选门禁
+## 常用命令 / 质量门禁
 
 {gates_show}
 

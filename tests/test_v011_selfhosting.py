@@ -46,6 +46,39 @@ class SelfHostingDoctorTest(unittest.TestCase):
         self.assertTrue(any("尚未配置质量门禁" in item for item in empty))
         self.assertTrue(any("未发现可用的候选质量门禁" in item for item in empty))
 
+    def test_analyze_profile_reflects_configured_gates(self):
+        from harnesskit.analysis import run_analyze
+
+        self._write_gates([{"name": "unit-tests", "argv": ["python3.11", "-m", "unittest"],
+                            "timeout_seconds": 30}])
+        self.assertTrue(doctor(self.root)["profile"]["gates_stale"])
+
+        run_analyze(self.root)
+        profile = read_json(self.root, ".harness/profile.json")
+        self.assertEqual(profile["gates_source"], "configured")
+        self.assertEqual(profile["gates"], [{"name": "unit-tests",
+                                             "argv": ["python3.11", "-m", "unittest"],
+                                             "timeout_seconds": 30}])
+        kinds = {gap["kind"] for gap in profile["gaps"]}
+        self.assertNotIn("no-gates", kinds)
+        self.assertNotIn("missing-test", kinds)
+        self.assertIn("gates-unverified", kinds)
+        project_md = (self.root / ".harness/project.md").read_text(encoding="utf-8")
+        self.assertIn("unit-tests", project_md)
+        self.assertIn("config.json", project_md)
+
+        after = doctor(self.root)
+        self.assertFalse(after["profile"]["gates_stale"])
+        self.assertFalse(any("未发现可用的候选质量门禁" in item for item in after["warnings"]))
+        self.assertFalse(any("未发现 test 脚本" in item for item in after["warnings"]))
+        self.assertFalse(any("profile.json 记录的门禁" in item for item in after["warnings"]))
+
+        self._write_gates([{"name": "build", "argv": ["python3.11", "-m", "compileall"],
+                            "timeout_seconds": 30}])
+        stale = doctor(self.root)
+        self.assertTrue(stale["profile"]["gates_stale"])
+        self.assertTrue(any("profile.json 记录的门禁" in item for item in stale["warnings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -17,7 +17,11 @@ ROLES = {
 WORKFLOWS = {
     "quick": {
         "title": "快速研发", "roles": ["lead", "backend", "qa"],
-        "steps": ["阅读相关实现和项目约定，明确最小验收", "实现最小完整改动", "执行相关检查，复核差异并交付"],
+        "steps": [
+            {"title": "阅读相关实现和项目约定，明确最小验收", "roles": ["lead", "backend"]},
+            {"title": "实现最小完整改动", "roles": ["backend"]},
+            {"title": "执行相关检查，复核差异并交付", "roles": ["backend", "qa", "lead"]},
+        ],
         "deliverables": ["实现与必要测试", "验证记录", "交付说明"],
         "required_artifacts": ["brief.md", "context.md", "delivery.md"],
         "context_policy": {
@@ -31,7 +35,13 @@ WORKFLOWS = {
     },
     "complex": {
         "title": "复杂场景", "roles": ["product", "architect", "lead", "frontend", "backend", "qa", "reviewer", "devops"],
-        "steps": ["调查系统边界和需求，列出未知与风险", "编写方案、接口契约、里程碑和回滚策略", "按依赖拆解子任务，分配互斥文件范围", "逐阶段实现、验证和集成，更新上下文", "独立审查并关闭阻塞问题，准备交付和回滚"],
+        "steps": [
+            {"title": "调查系统边界和需求，列出未知与风险", "roles": ["product", "architect", "lead"]},
+            {"title": "编写方案、接口契约、里程碑和回滚策略", "roles": ["architect", "lead", "devops"]},
+            {"title": "按依赖拆解子任务，分配互斥文件范围", "roles": ["lead"]},
+            {"title": "逐阶段实现、验证和集成，更新上下文", "roles": ["frontend", "backend", "qa", "lead"]},
+            {"title": "独立审查并关闭阻塞问题，准备交付和回滚", "roles": ["reviewer", "devops", "lead"]},
+        ],
         "deliverables": ["架构决策与执行计划", "子任务交接与实现", "回归和审查证据", "迁移及回滚说明"],
         "context_policy": {
             "strategy": "survey-then-decide", "search_scope": "broad-then-targeted",
@@ -44,7 +54,12 @@ WORKFLOWS = {
     },
     "bugfix": {
         "title": "Bug 修复", "roles": ["lead", "backend", "qa", "reviewer"],
-        "steps": ["记录环境、输入、预期与实际，建立最小复现", "定位根因并验证假设，确定影响范围", "实施最小修复，补充能防止复发的测试", "执行复现与相关回归，审查相邻路径并交付"],
+        "steps": [
+            {"title": "记录环境、输入、预期与实际，建立最小复现", "roles": ["backend", "qa"]},
+            {"title": "定位根因并验证假设，确定影响范围", "roles": ["backend", "lead"]},
+            {"title": "实施最小修复，补充能防止复发的测试", "roles": ["backend"]},
+            {"title": "执行复现与相关回归，审查相邻路径并交付", "roles": ["qa", "reviewer", "lead"]},
+        ],
         "deliverables": ["复现与根因", "修复与回归测试", "验证记录与影响范围"],
         "context_policy": {
             "strategy": "evidence-first", "search_scope": "failure-chain",
@@ -93,7 +108,12 @@ WORKFLOWS = {
     },
     "research": {
         "title": "产品调研", "roles": ["product", "researcher", "architect", "reviewer"],
-        "steps": ["明确决策问题、目标用户、时间范围与比较维度", "检索一手资料，记录来源链接、采集日期和适用范围", "区分事实、推断与未知，比较成本、收益和风险", "提供建议、替代方案、验证实验和决策条件"],
+        "steps": [
+            {"title": "明确决策问题、目标用户、时间范围与比较维度", "roles": ["product", "researcher"]},
+            {"title": "检索一手资料，记录来源链接、采集日期和适用范围", "roles": ["researcher"]},
+            {"title": "区分事实、推断与未知，比较成本、收益和风险", "roles": ["researcher", "architect"]},
+            {"title": "提供建议、替代方案、验证实验和决策条件", "roles": ["product", "architect", "reviewer"]},
+        ],
         "deliverables": ["来源清单与证据", "对比矩阵", "建议与待验证假设"],
         "context_policy": {
             "strategy": "sources-first", "search_scope": "source-led",
@@ -125,6 +145,8 @@ CONTRACT = """# 工程协作契约
 - 每个任务位于 `.harness/tasks/<id>/`；读取 brief.md、task.json 和历史证据后继续。
 - 按 `context_policy` 阅读；摘要或补读提示不能替代验收原文、失败日志和真实源码。
   quick 不因求快跳过验收/检查；信息不足时停下补读，不要用猜测填空。
+- `task context` 省略 `--role` 时默认使用 `lead`（该 workflow 无 `lead` 时用其首个角色），
+  并返回该角色参与的 `steps`、自动加载对应角色 prompt；需要换角色时显式传 `--role <角色>`。
 - workflow 的 `required_evidence` 必须在 finish 前用
   `python3 .harness/run.py task evidence <id> <key> --source <...> --summary <...>` 记录；
   review_required 的工作流必须完成带 review.md 的子任务并 collect。
@@ -431,8 +453,8 @@ def task_command_text(kind, tool):
 2. 概括最小目标和可观察的验收；信息足够就直接执行：
    `python3 .harness/run.py task new quick <标题> --accept <验收标准>`。
    从返回 JSON 读取实际任务 ID。
-3. 运行 `python3 .harness/run.py task context <任务ID> --role <角色>`，
-   只读返回的 `must_read`；需要时再按 `optional_read` 补读。
+3. 运行 `python3 .harness/run.py task context <任务ID> --role <角色>`（省略 `--role` 时默认 lead），
+   只读返回的 `must_read` 与该角色的 `steps`；需要时再按 `optional_read` 补读。
    只做目标文件、直接调用方和相关测试范围内的最小完整改动。
 4. 运行 `python3 .harness/run.py check <任务ID>`；失败时看 gate 日志修复并重跑。
    在当前会话内按 `.harness/config.json` 的 loop 预算控制重试，不自动无限重试。
@@ -462,8 +484,8 @@ quick 默认不需要独立 review、必需 evidence 或计划文档；从 workf
    使用真实参数安全传递用户文本，避免把需求中的反引号、美元符号或换行当作 shell 代码。
    不指定 `--id` 时会生成 `YYYYMMDD-{kind}-<标题slug>-<4位随机码>` 的可读任务 ID；
    也可以显式使用 `--id <短名称>`。从返回 JSON 读取实际任务 ID。
-   创建后运行 `python3 .harness/run.py task context <任务ID> --role <角色>`，按返回的
-   must_read 读取，而不是一次读完所有标准。
+   创建后运行 `python3 .harness/run.py task context <任务ID> --role <角色>`（省略 `--role` 时默认 lead），
+   按返回的 must_read 与 steps 读取，而不是一次读完所有标准。
    用户明确要求继续已有任务时先 task show 对应 ID，按该任务实际工作流续接，避免重复创建。
 3. 立即执行工作流，不能停在创建资料。角色按需读取；复杂任务维护计划与依赖，
    使用 task delegate 明确范围和交接。当前平台支持并获授权时调用原生子 Agent，

@@ -15,8 +15,8 @@ $ARGUMENTS
 2. 概括最小目标和可观察的验收；信息足够就直接执行：
    `python3 .harness/run.py task new quick <标题> --accept <验收标准>`。
    从返回 JSON 读取实际任务 ID。
-3. 运行 `python3 .harness/run.py task context <任务ID> --role <角色>`，
-   只读返回的 `must_read`；需要时再按 `optional_read` 补读。
+3. 运行 `python3 .harness/run.py task context <任务ID> --role <角色>`（省略 `--role` 时默认 lead），
+   只读返回的 `must_read` 与该角色的 `steps`；需要时再按 `optional_read` 补读。
    只做目标文件、直接调用方和相关测试范围内的最小完整改动。
 4. 运行 `python3 .harness/run.py check <任务ID>`；失败时看 gate 日志修复并重跑。
    在当前会话内按 `.harness/config.json` 的 loop 预算控制重试，不自动无限重试。

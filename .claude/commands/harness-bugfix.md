@@ -19,8 +19,8 @@ $ARGUMENTS
    使用真实参数安全传递用户文本，避免把需求中的反引号、美元符号或换行当作 shell 代码。
    不指定 `--id` 时会生成 `YYYYMMDD-bugfix-<标题slug>-<4位随机码>` 的可读任务 ID；
    也可以显式使用 `--id <短名称>`。从返回 JSON 读取实际任务 ID。
-   创建后运行 `python3 .harness/run.py task context <任务ID> --role <角色>`，按返回的
-   must_read 读取，而不是一次读完所有标准。
+   创建后运行 `python3 .harness/run.py task context <任务ID> --role <角色>`（省略 `--role` 时默认 lead），
+   按返回的 must_read 与 steps 读取，而不是一次读完所有标准。
    用户明确要求继续已有任务时先 task show 对应 ID，按该任务实际工作流续接，避免重复创建。
 3. 立即执行工作流，不能停在创建资料。角色按需读取；复杂任务维护计划与依赖，
    使用 task delegate 明确范围和交接。当前平台支持并获授权时调用原生子 Agent，

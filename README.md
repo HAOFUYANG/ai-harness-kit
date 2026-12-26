@@ -4,6 +4,21 @@
 
 当前版本 **1.0.1（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
 
+## 核心能力
+
+- **五种任务入口**：`quick`（轻量执行）、`complex`（调查后决策）、`bugfix`（证据优先）、`research`（一手来源）、`starlink-task`（前端 / 后端 / 全栈代码研发）。
+- **按 workflow 路由上下文**：每个 workflow 带 `context_policy`，步骤绑定 `roles`；`task context <id> --role <role>` 只返回该角色参与的 `steps` 与 `must_read` / `optional_read` 索引（省略 `--role` 默认 `lead`），不把全量分析或历史日志塞进上下文。
+- **证据优先的交付闭环**：`check` 运行真实门禁并计算源码指纹；`task evidence` 记录必需证据；`delegate` / `review` / `collect` 支持独立审查；`finish` 校验检查时效、证据、验收与子任务结果，检查后任何改动都会让旧 check 失效。Harness 自身受管文件（命令、角色、技能与 AGENTS / CLAUDE 受管块）不计入指纹，升级不会让已通过的 check 失效。
+- **有界 Loop**：`loop` 按 `max_rounds` / `timeout_seconds` / `stagnation_rounds` 执行 worker → 门禁 → 反馈，只回灌失败 gate 的日志尾部（每条 2000 字符、总预算 6000）。
+- **可续接的任务状态**：任务、交接、检查证据和交付说明持久化在 `.harness/tasks/<id>/`；新任务 / run / 子任务使用可读目录名（如 `20261220-quick-为列表增加筛选-7f3a`），旧 ID 与显式 `--id` 仍兼容。
+- **分层与自定义**：受管文件区分 `core` / `default`，用户层 `.harness/custom/{roles,workflows,standards}/` 升级不覆盖；工作流 step 的 `uses` 只是能力引用声明，不会自动执行。
+- **标准包**：企业规范以纯 Markdown 装在 `.harness/standards/`，由 `standards_catalog.json` 按 workflow / role 路由；项目可新增自定义规范包。
+- **安全升级与恢复**：`/harness-update` 预检前后校验 `protected_snapshot`（任务状态、事件、project.md 人工补充区）；所有受管改动先写备份，可 `restore` 且恢复本身可撤销。
+- **日志脱敏与纯文本归档**：门禁日志、提示词、check / worker 记录写入时自动脱敏；旧 run 原样归档到 `.harness/logs/archive/`，不生成压缩包。
+- **OpenCode 集成**：npm 全局安装后提供 `/starlink-init` 命令和只读 `HARNESS` 状态侧边栏（也可用 `/harness-status` 查看）。
+
+完整变更见 [CHANGELOG.md](CHANGELOG.md)，设计取舍与开发记录见 [development/](development/README.md)。
+
 ## npm 全局安装（OpenCode `/starlink-init`）
 
 前提：Node.js 18+、Python 3.10+。npm 包名为 `starlink-harness`。
@@ -52,125 +67,7 @@ npm uninstall -g starlink-harness
 - `standards/`：供用户项目引用的规范包。
 - `.harness/`：本仓库自身运行 Harness 的状态。
 
-## 1.0.1 正式版
-
-本版整合 v1.0.0 之后的改动（开发阶段曾用 1.1.0 / 1.2.0 编号）：
-
-- `quick`、`bugfix`、`complex` 使用不同的 `context_policy`：最小按需、证据优先、先调查后决策；
-- `task context` 输出紧凑 Context Pack；`task evidence` 记录带来源证据；`finish` 校验证据与复杂任务独立审查；
-- `task reclassify` 支持任务范围扩大后切换 workflow；loop 仅回灌失败 gate 的日志尾部（总量 6000 字符预算）；
-- 新任务/运行/子任务使用可读目录名（中文 slug 保留），旧 ID 与显式 `--id` 兼容；
-- 日志归档改为纯文本目录与 `.jsonl` 轮转，不生成 zip / gzip / tar；
-- 92 个自动化测试通过；三场景 demo 验证见 [development/validation/v1.2-demo-validation.md](development/validation/v1.2-demo-validation.md)。
-- 安装企业标准包到 `.harness/standards/enterprise-harness/`：workflow 的 `context_policy.standard_packs` 与内置 `standards_catalog.json` 按 workflow/role 选读，`task context` 返回 `standards.must_read`；项目自己的规范包放 `.harness/custom/standards/<pack-id>/`，路由写 `.harness/custom/standards_catalog.json`。
-- 移除未实现的 `.harness/wiki/`、`.harness/extensions/` 默认占位和不再使用的 memory 功能（文件/CLI/提示/校验）；项目事实留在 `profile.json` / `project.md`，规范留在 `standards/`。
-- 移除 `.harness/analysis/` 的生成主题文档及 `analysis_topics` / `context_topics` 引用；`analyze` 只生成 `profile.json` 和 `project.md`。
-- `quick` 改为轻量执行：专属入口提示、不强制计划文档、标准只带“设计总纲 + 1 份角色主规范”，其余进 optional；跨边界则 `task reclassify` 到 complex。
-- 新增 `starlink-task` 代码研发流程与 `/starlink-task` 命令：`developer` 按需承担前端、后端或全栈实现，读取 `.harness/skills/starlink-task/SKILL.md` 并接入 `uses: skill:starlink-task` 声明。
-
-设计说明见 [development/releases/v1.0.1.md](development/releases/v1.0.1.md)；开发阶段的细化记录保留在
-[development/releases/v1.1.0.md](development/releases/v1.1.0.md)、[development/releases/v1.2.0.md](development/releases/v1.2.0.md)。
-
-## 1.0.0 正式版
-
-- 首个正式版，整合 v0.4–v0.11 的能力：项目分析、任务协议、角色/工作流、质量门禁、受限循环、记忆、交接、日志脱敏/归档、安全更新与恢复。
-- 保留 v0.11.0 的文件格式与命令语义；文件归属分层（core/default/custom）与自定义角色/工作流为后续扩展入口。
-- 84 个自动化测试通过；包含 demo 场景验证与 starlink-harness 自举验证。
-- 工程目录、分发包名与 CLI 均为 `starlink-harness`；`ai-harness` 保留为兼容别名。
-- 详细发布说明见 [development/releases/v1.0.0.md](development/releases/v1.0.0.md)。
-
-## 0.11.0 本地预览：文件归属层与自定义角色/工作流
-
-- 默认文件与用户文件分开：manifest 文件记录新增 `tier: core | default`；`.harness/custom/` 是用户层，升级不覆盖。
-- 自定义角色：`.harness/custom/roles/<id>.json`；自定义工作流：`.harness/custom/workflows/<id>.json`。两者会并入 `roles/index.json` / `workflows/index.json`，带 `origin` 和 `overrides`。
-- 与内置同名要明确写 `"overrides": "<id>"`；没有写就是 `id-collision`，升级在写入前停止。
-- workflow 的 `steps` 支持对象 `{id,title,description,roles,uses}`；`uses` 可声明 `skill` / `mcp` / `doc` 等引用（字符串或对象）。它们只是能力引用声明，**不自动执行**；`type` 是开放命名空间，方便以后扩展。
-- 升级先校验自定义定义、比较旧/新默认清单与 ID 冲突；core 文件被本地改过时会备份后还原并报告 `core_files_restored`。自定义文件永不删除。
-- `doctor` 新增 `definitions` 摘要；`customization` 统计会出现在 install/upgrade/update 结果中。
-
-详见 [development/releases/v0.11-update-layers.md](development/releases/v0.11-update-layers.md)。
-
-在 demo 上的需求开发、更新冲突和 core drift 验证见 [development/validation/v0.11-demo-validation.md](development/validation/v0.11-demo-validation.md)。
-自举验证（用本仓库自己的 Harness 管理自身升级、bugfix、gates 与验收）见 [development/validation/v0.11-selfhost-validation.md](development/validation/v0.11-selfhost-validation.md)。
-
-## 0.10.0 本地预览：/harness-update 安全更新入口
-
-- 新增 `/harness-update`（OpenCode / Claude command，Codex skill）及 `python3 .harness/run.py update [--source PATH] [--dry-run]`。
-- 更新编排：解析 source → 调新源 `harness.py upgrade --dry-run` 预检 → 正式升级 → 更新前后校验 `protected_snapshot`。
-- 保护 task 状态/验收/交接、memory 条目、analysis/notes.md、logs/events.jsonl 和 project.md 人工补充区；`protected_unchanged` 必须为 true，否则返回 `backup_id`/rollback_hint 且不保存 source。
-- 固定槽位：`.harness/update.json`（source + last_update，持久，不覆盖）、`.harness/manifest.json`、`.harness/run.py`、`harness-update` 入口和 runtime 的 `update.py`。
-- 不自动 `--replace-modified`，不自动合并冲突；成功后才记住 source。
-- v0.10 仅支持本地 source checkout；远程 git/自动下载留后续。
-
-详见 [development/releases/v0.10-harness-update.md](development/releases/v0.10-harness-update.md)。
-
-## 0.9.0 本地预览：日志轮转/归档（v1.0.1 起纯文本）
-
-- `logs archive [--dry-run] [--task <id>] [--run <run-id>]`：把旧 run 日志原样移到 `.harness/logs/archive/<task>/<run-id>/`（纯文本，不压缩）；原 run 目录保留 `check.json` + `archived.json` 归档桩。
-- 永远保护 `last_check.id` 与最新/`keep_latest_runs` 内 run；旧日志可追溯、`task.json.runs` 和验收状态不变。
-- `events.jsonl` 超过 `max_events_mb` 时切成普通 `.jsonl` 文件（不压缩）；archive index 记录 sha256/清单。
-- 配置 `.harness/config.json` 的 `logging.retention`：`enabled / keep_latest_runs / archive_after_days / max_runs_per_task / max_total_mb / max_events_mb / archive_dir`（有默认值；旧 `compress_after_days` / `keep_days` 仍可读取）。
-- `check` 结束会自动尝试归档（`enabled=true` 时）；不改变 check 结果；`logs summary` 增加 `archived_run_count`，`logs show` 返回归档桩/文件列表。
-- 未实现：`logs prune`、archived events 查询、失败 run 更长保留、archive 写后完整性复验。
-
-## 0.8.0 本地预览：任务进度自动分析
-
-- 每次任务状态写入自动更新 `.harness/tasks/<id>/progress.auto.json`：状态、最近 check、`check_is_current`、子任务 collected 数、阻塞、下一步、`state` 和 `next_actions`。
-- `task progress <id>` 返回手工 checkpoint、自动 `derived` 和 handoff 列表；`task progress` 会按当前代码实时计算 `check_is_current`，不写文件。
-- 任务创建/claim/checkpoint/handoff/delegate/collect/accept/check/loop/finish 及 upgrade 都会刷新自动进度；对老任务也生效。
-- 自动进度是 `task.json` 的投影，不是验证证据；`progress.auto.json` 不参与 `evidence_fingerprint`。
-- 它是“任务状态变化时刷新”的；若只改源码没触发任何 task 命令，文件 `as_of` 会保留上次时间。要看实时真伪，使用 `task progress`（会比对当前指纹）。
-- 日志轮转在 v0.9.0 实现，见 [development/releases/v0.9-log-rotation.md](development/releases/v0.9-log-rotation.md)。
-
-## 0.7.0 本地预览：先不内置 skill / MCP
-
-- **不再内置 skill**：`init` 不再安装 `.opencode/skills/harness-*/SKILL.md`，不生成 `.harness/skills/index.json`。
-- **不再内置 MCP**：删除 `harnesskit/mcp_server.py` 与 `mcp-server` CLI，不生成 `.harness/mcp/index.json` 或 `.opencode/opencode.jsonc`。
-- 从 v0.4–v0.6 升级会移除旧的内置 skill 文件、MCP 注册表、生成的 opencode MCP 配置与旧 runtime 的 mcp_server.py；用户自写的 skill / 自定义配置不会动。
-- v0.3 原有任务入口（OpenCode `/harness-*` commands 与 subagent agents、Codex `.agents/skills/harness-*`）保留；它们不是本版移除的“内置 skill”。
-- 项目记忆、`logs` 查看/自动脱敏、任务交接等能力继续保留，仍可直接用 CLI。
-- 修复 `analyze --refresh` 后 `project.md` 摘要仍显示旧 `input_digest`：现在自动摘要会刷新、人工补充区保留，`doctor` 也会提示摘要过期。
-- 下方 v0.4–v0.6 段落里有关内置 skill/MCP 的描述是历史记录，v0.7 起不再安装。
-
-## 0.6.0 本地预览：日志安全默认 + 一键查看
-
-- gate 日志、`worker.txt`、`prompt.md`、`check.json` / `worker.json` 在写入时**自动脱敏**，常见 token / password / private key / URL 密码改写成 `[REDACTED:KIND]`；原文不另存到备份。
-- 新增 `logs summary / show / audit / sanitize`：一条命令看最近检查；旧日志可 `logs sanitize`，升级安装时也会自动脱敏旧 run 日志（不带明文备份）。
-- `doctor` 新增 `logs` 审计统计与疑似敏感值 warning；MCP 新增只读 `harness_logs_summary`。
-- 新增 `.harness/.gitignore` 默认忽略 `backups/` 和 `.lock/`（避免把未脱敏的本地快照提交）。
-- 脱敏是**尽力而为的安全网**，不是绝对保证；使用教程见 [development/releases/v0.6-logs.md](development/releases/v0.6-logs.md)。
-
-## 0.5.0 本地预览：跨人交接（原项目记忆已在 v1.0.1 移除）
-
-- `memory add / list / search / show / approve / supersede / stale`：记忆有 `candidate → active` 生命周期，检索默认只取 active；正文在 `.harness/memory/{lessons,decisions}/`，状态在 `index.json`。
-- `memory` 不是 `analysis` 事实表：用于带证据的决策和教训；有 `source_task` / `tags` / `paths` / `confidence` 等字段。
-- `task claim / checkpoint / handoff / progress`：新增 `progress.json` + 只追加的 `handoffs/H-*.md`，记录 `done / verified / not_done / blockers / next_steps`、`owner`、branch/commit。
-- 历史（v0.7 已移除）：新增内置 skill `harness-memory`（共 7 个）；MCP 新增只读 `harness_memory_search`、`harness_memory_get`、`harness_task_progress_get`。
-- `doctor` 新增 `memory` 统计与 candidate/stale 警告；`task_count`。
-- `progress.json`/`handoffs/` 不计入 `evidence_fingerprint`；checkpoint 不会让已有 check 证据失效，也不会伪装成 `checks_passed`。
-- 没有 embedding/语义搜索：当前 `memory search` 是标准库关键词匹配（title/tag/path/body）。
-
-详见 [development/releases/v0.5-memory.md](development/releases/v0.5-memory.md)。
-
-## 0.4.0 本地预览：项目感知 Harness 壳（全部为加法）
-
-`init` 之后不再只复制通用模板：新增项目分析、机器可读索引、记忆/日志骨架与内置能力。
-
-- `analyze [--refresh] [--dry-run]`：只读扫描当前项目（不执行项目命令、不安装依赖），生成
-  `.harness/profile.json` 与 `.harness/analysis/{overview,architecture,conventions,quality,ownership,risks,glossary}.md`。
-  自动识别 package.json 的技术栈/脚本/gates，并给出 gaps（无测试、无 git、gates 未实测）和 risks（会 `--fix` 的脚本不入选 gate）。
-- 保留原结构：`CONTRACT.md`、`project.md`、`config.json`、`roles/*.md`、`workflows/*.md`、`tasks/<id>/...`、`tasks/<id>/runs/...` 都还在原路径。
-- 新增加法：`roles/index.json`、`workflows/index.json`、`tasks/index.json`、`logs/events.jsonl`、`memory/`、
-  `prompts/`、`skills/index.json`、`mcp/index.json`、`extensions/`、`wiki/`。
-- `task new` 新增 `--depends-on / --priority / --tag`；`task next` 按依赖/状态/优先级推荐；`task delegate --review-required`
-  要求独立 `review.md`，`task review` 记录审查；`task collect` 在要求审查时会校验。
-- 历史（v0.7 已移除）：仅 opencode 模式会安装内置 skill 到 `.opencode/skills/harness-*/SKILL.md`（v0.5 为 7 个）；并新增
-  `.opencode/opencode.jsonc`，注册内置 `harness` 本地 stdio MCP server（`run.py mcp-server`，只读工具）。
-- 不会移动现有 `tasks/<id>/runs`；`logs/events.jsonl` 只追加跨任务事件。
-
-详见 [development/releases/v0.4-preview.md](development/releases/v0.4-preview.md)。
-
-## 1. 给存量项目快速建立能力
+## 给存量项目快速建立能力
 
 在业务项目目录中，一键安装 [HAOFUYANG/starlink-harness](https://github.com/HAOFUYANG/starlink-harness) 的固定版本：
 
@@ -236,7 +133,7 @@ python3 .harness/run.py task new quick "为列表增加筛选" --id filter \
 
 也支持安装为命令：`python3 -m pip install /path/to/starlink-harness`，随后使用 `starlink-harness --project /path/to/project status`。无需 pip 时，始终可用 `python3 /path/to/starlink-harness/harness.py ...`。
 
-## 2. 工具适配与角色协作
+## 工具适配与角色协作
 
 | 工具 | 安装的入口 | 子 Agent 使用方式 |
 | --- | --- | --- |
@@ -264,7 +161,7 @@ python3 .harness/run.py task collect filter 01-frontend-实现筛选交互-7f3a
 
 先收集依赖，再收集后续任务。实现角色在不同 worktree 或不重叠目录中工作，主 Agent 负责合并、审查和最终交付。范围与只读约束是协作约定，不能代替工具自身的权限隔离。
 
-## 3. 五种任务入口
+## 五种任务入口
 
 | 类型 | 场景 | 工作流重点 |
 | --- | --- | --- |
@@ -284,7 +181,7 @@ python3 .harness/run.py task show orders
 
 每个任务持久化 `brief.md`、`plan.md`、`context.md`、`task.json`、子任务结果和运行日志。换工具或会话后读取同一目录即可继续。调研任务也需要为交付物配置可执行检查；来源真实性、建议质量仍由负责人核验。
 
-## 4. 质量门禁与 Loop
+## 质量门禁与 Loop
 
 编辑目标项目 `.harness/config.json`，每条命令使用 **argv 数组**，工作目录固定为项目根目录：
 
@@ -332,7 +229,7 @@ python3 .harness/run.py loop filter --worker '["opencode", "run", "读取 {promp
 
 每轮执行 `worker → 全部门禁 → 记录证据 → 反馈下轮`。检查通过后状态为 `checks_passed`，仍需 `task finish` 确认业务验收。失败会按 worker 失败/超时、停滞或轮数耗尽停止，状态为 `blocked`；修复条件后可再次运行。
 
-## 5. 版本识别、升级与恢复
+## 版本识别、升级与恢复
 
 ```bash
 # 已安装到目标项目的版本与受管文件状态
@@ -349,6 +246,9 @@ python3 harness.py scan /path/to/project-a /path/to/project-b
 python3 harness.py --project /path/to/project upgrade --replace-modified
 python3 .harness/run.py restore BACKUP_ID
 ```
+
+已初始化项目也可以用 `/harness-update` 或 `python3 .harness/run.py update --source /path/to/starlink-harness` 安全更新：
+新源先 `upgrade --dry-run` 预检，再正式升级并对比 `protected_snapshot`，受保护数据变化时返回 `backup_id` / `rollback_hint`。
 
 - `.harness/manifest.json` 记录 `kit_version`、`schema_version`、工具列表及每个受管内容的 SHA-256；一键安装额外记录 source.repository/ref/commit。
 - `status` 同时展示运行 CLI 的版本和项目应用版本；缺失/修改文件会报告 drift，并返回非零退出码。
@@ -382,16 +282,12 @@ AGENTS.md / CLAUDE.md             按需追加的工具入口
 
 建议把入口、manifest、runtime、角色、工作流和团队配置提交到业务项目 Git。任务与运行日志按团队敏感信息政策管理；备份含原文件内容，不应无审查公开发布。检查 SHA-256 是完整性/修改检测，不是供应链签名或对抗恶意 Agent 的安全边界。
 
-## 开发资料与迭代
+## 开发资料与版本历史
 
-- [开发日志索引](development/README.md)
-- [开发历史 HISTORY](development/HISTORY.md)
-- [关键设计决策 DECISIONS](development/DECISIONS.md)
-- [待办 TODO](development/TODO.md)
-- [原始设计资料归档](development/archive/README.md)
-- [标准包与上下文使用](docs/standards.md)
-- [Context Pack 文件覆盖](docs/context.md)
-- [企业级规范包](standards/enterprise-harness/INDEX.md)（已安装并接入 `context_policy` / `task context`）
+- [CHANGELOG.md](CHANGELOG.md)：1.0.1 及全部历史版本的变更摘要
+- [开发日志索引](development/README.md)、[开发历史 HISTORY](development/HISTORY.md)、[关键设计决策 DECISIONS](development/DECISIONS.md)、[待办 TODO](development/TODO.md)
+- 发布说明 `development/releases/`、历史归档 `development/archive/`、验证记录 `development/validation/`
+- [Context Pack 文件覆盖](docs/context.md)、[标准包与上下文](docs/standards.md)、[企业级规范包](standards/enterprise-harness/INDEX.md)
 - [HTML 工程报告](harness-report.html)
 
 ## 本仓库验证
@@ -402,4 +298,4 @@ python3 -m unittest discover -s tests -v
 python3 harness.py --help
 ```
 
-CI 配置了 Linux、macOS、Windows × Python 3.10/3.12/3.13 的矩阵；本地验证结果不能替代尚未运行的 CI。实现架构和边界见 [工程设计](development/design.md)，适配依据见 [官方资料](development/adapters.md)。
+当前 1.0.1 共 97 个自动化测试；CI 配置了 Linux、macOS、Windows × Python 3.10/3.12/3.13 的矩阵；本地验证结果不能替代尚未运行的 CI。实现架构和边界见 [工程设计](development/design.md)，适配依据见 [官方资料](development/adapters.md)。

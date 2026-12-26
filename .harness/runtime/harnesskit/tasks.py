@@ -177,7 +177,9 @@ def task_context(root, task_id, role=None):
     The result is navigation, not evidence: it points at the task files,
     workflow/role/standard references and the current obstacle.
     Full text stays in the source files so an agent can expand only when
-    needed.  Nothing is written by this function.
+    needed.  Nothing is written by this function.  When ``role`` is omitted
+    the workflow's ``lead`` (or its first declared role) is used and the
+    returned ``steps`` are filtered to steps that role participates in.
     """
     task = load_task(root, task_id)
     from .progress import build_task_progress
@@ -187,11 +189,32 @@ def task_context(root, task_id, role=None):
     if workflow is None:
         raise HarnessError(f"任务工作流已不存在：{task['workflow']['id']}")
     policy = workflow.get("context_policy") or {}
+    role_defaulted = False
+    if role is None:
+        workflow_roles = [item for item in (workflow.get("roles") or []) if item in catalog["roles"]]
+        if workflow_roles:
+            role = "lead" if "lead" in workflow_roles else workflow_roles[0]
+            role_defaulted = True
     role_record = None
     if role is not None:
         role_record = catalog["roles"].get(role)
         if role_record is None:
             raise HarnessError(f"未知角色：{role}")
+
+    all_steps = workflow.get("steps") or []
+    steps = []
+    for index, step in enumerate(all_steps, 1):
+        step_roles = list(step.get("roles") or [])
+        # Steps without declared roles stay visible to every role.
+        if step_roles and role is not None and role not in step_roles:
+            continue
+        item = {"id": step.get("id") or f"step-{index}", "title": step.get("title", ""),
+                "roles": step_roles}
+        if step.get("description"):
+            item["description"] = step["description"]
+        if step.get("uses"):
+            item["uses"] = step["uses"]
+        steps.append(item)
 
     base = f".harness/tasks/{task['id']}"
     must_read = [
@@ -276,9 +299,13 @@ def task_context(root, task_id, role=None):
         "workflow": {"id": task["workflow"]["id"], "title": workflow.get("title"),
                      "strategy": policy.get("strategy"),
                      "search_scope": policy.get("search_scope"),
+                     "roles": list(workflow.get("roles") or []),
                      "skill_files": list(workflow.get("skill_files") or [])},
         "context_policy": policy,
-        "role": {"id": role} if role_record else None,
+        "role": ({"id": role, **({"defaulted": True} if role_defaulted else {})}
+                 if role_record else None),
+        "steps": steps,
+        "steps_total": len(all_steps),
         "must_read": files,
         "optional_read": list(dict.fromkeys(optional_read)),
         "standards": standards,
@@ -648,24 +675,62 @@ def load_progress(root, task_id):
     return data
 
 
+_MANAGED_BLOCK = re.compile(r"<!-- ai-harness:begin -->.*?<!-- ai-harness:end -->", re.DOTALL)
+
+
+def _managed_sources(root):
+    """Split Harness-managed files into fully owned files and owned-block files.
+
+    Manifest ``kind: file`` entries (commands, agents, skills, roles, ...) are
+    owned by Harness and change on upgrade, so they must not invalidate a
+    passed check.  ``kind: block`` entries (AGENTS.md / CLAUDE.md) also carry
+    project-authored text; only the managed marker block is ignored.
+    """
+    owned, blocks = set(), set()
+    try:
+        installed = manifest(root)
+    except (HarnessError, OSError, ValueError, KeyError, TypeError):
+        return owned, blocks
+    for name, record in installed.get("files", {}).items():
+        if not isinstance(record, dict):
+            continue
+        if record.get("kind") == "block":
+            blocks.add(name)
+        else:
+            owned.add(name)
+    return owned, blocks
+
+
 def source_fingerprint(root):
-    """Hash source bytes rather than mtimes; never follow source symlinks."""
+    """Hash source bytes rather than mtimes; never follow source symlinks.
+
+    Harness-owned files from the install manifest are excluded so running an
+    upgrade does not stale every task's passed check.  For owned-block files
+    the text outside the managed marker block still counts as project source.
+    """
     ignore = {".git", ".harness", "node_modules", ".venv", "venv", "__pycache__", ".pytest_cache",
               ".mypy_cache", ".ruff_cache", "dist", "build", ".next", "coverage", ".tox"}
+    owned, blocks = _managed_sources(root)
     hashed = hashlib.sha256()
     for parent, dirs, files in os.walk(root, followlinks=False):
         for name in sorted(d for d in dirs if d not in ignore and (Path(parent) / d).is_symlink()):
             path = Path(parent) / name
-            hashed.update(str(path.relative_to(root)).encode() + b"\0" + os.readlink(path).encode() + b"\0")
+            hashed.update(path.relative_to(root).as_posix().encode() + b"\0" + os.readlink(path).encode() + b"\0")
         dirs[:] = sorted(d for d in dirs if d not in ignore and not (Path(parent) / d).is_symlink())
         for name in sorted(files):
             path = Path(parent) / name
             if name.endswith((".pyc", ".pyo")) or name == ".DS_Store":
                 continue
-            hashed.update(str(path.relative_to(root)).encode())
+            relative = path.relative_to(root).as_posix()
+            if relative in owned:
+                continue
+            hashed.update(relative.encode())
             hashed.update(b"\0")
             if path.is_symlink():
                 hashed.update(os.readlink(path).encode())
+            elif relative in blocks:
+                text = path.read_text(encoding="utf-8", errors="replace")
+                hashed.update(_MANAGED_BLOCK.sub("", text).encode("utf-8"))
             else:
                 with path.open("rb") as stream:
                     for chunk in iter(lambda: stream.read(65536), b""):

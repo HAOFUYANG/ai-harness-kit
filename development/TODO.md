@@ -1,6 +1,6 @@
 # TODO / 待办与未实现边界
 
-最后更新：2026-12-22（v1.0.1）。
+最后更新：2026-12-26（v1.0.1）。
 只列需要继续设计或实现的事项；“当前不做的”也明确写出，避免以后重复讨论。
 
 ## P1 — 下一阶段优先设计
@@ -9,10 +9,6 @@
   - 已去除共享规则重复：通用规则只在 `.harness/CONTRACT.md`，删除 `.harness/prompts/shared/*.md`，role / workflow 只保留差异。
   - 删除 analysis 文档后，demo complex + architect 的 `must_read` 为 19 项、约 8.34 万字符；bugfix + architect 为 14 项、约 4.8 万字符。
   - 待设计：读取预算提示，以及 `optional_read` 的优先级和“为什么可能读”的说明。
-- [ ] **role 没有进入主执行流程**
-  - 除新 `starlink-task` 外，内置 workflow 的 `roles` 仍主要是建议名单；quick / complex / bugfix / research 的 `steps` 都没有 `roles`（字符串步骤），没有把步骤指派给角色。
-  - 其他 workflow 的 `task context` 只有显式传 `--role` 才会加载角色 prompt；入口提示里只是 `<角色>` 占位。`starlink-task` 已先接入 step→role 和 developer skill，其他 workflow 尚未采用。
-  - 待改：workflow steps 声明角色；`task context` 返回 step-role、按当前 role 过滤步骤并自动加载对应 role prompt；没有 role 时明确选择或默认 `lead`；补回归测试。
 - [ ] **workflow / 标准定义变更与 check 快照**
   - `task_context` 实时读取 workflow、custom 定义和 standards catalog；这些定义不在 `evidence_fingerprint` 中。
   - 待设计：把任务采用的定义快照纳入指纹，或在定义变化时让旧 check 失效。
@@ -26,10 +22,6 @@
 - [ ] **测试框架设计**（用户明确暂缓，尚未设计）
   - 当前 demo 无 test 脚本；`doctor` 会一直提示 `missing-test`。不要把它当已解决。
   - 设计时要先决定：选型、初始测试、进入 gates 的方式、如何避免破坏现有门禁。
-- [ ] **证据指纹与 harness 自身文件边界**
-  - 现在 `source_fingerprint` 会包含 `.opencode/` 入口、`AGENTS.md` 等受管文件；
-    每次 upgrade 修改 prompt/入口后，旧 `last_check` 会变 stale（demo 已多次重跑 check）。
-  - 待决定：是否将 harness-owned 的 prompts/入口/AGENTS 排除出 source_fingerprint，同时保留业务代码/配置/验收的严格校验。
 - [ ] **跨机协作与 owner 可信度**
   - `task claim` 只写 owner，没有 lock/lease/强校验；多人并发写 task.json / events.jsonl 冲突靠 Git 人工解。
   - 待设计：claim/lease 的有效期、branch 绑定、冲突时拒绝或 rebase 策略。
@@ -89,6 +81,9 @@
 - v1.0.1 标准包 / 自定义标准包 / context 覆盖、quick 轻量化、移除 memory / wiki / extensions。
 - v1.0.1 上下文去重：CONTRACT 作为唯一共享规则来源，删除 shared prompts，role / workflow 仅保留自身差异。
 - v1.0.1 删除 `analysis/` 主题文档和 `analysis_topics` / `context_topics` 路由；`analyze` 只保留 `profile.json` 与 `project.md`。
+- v1.0.1 `analyze` 生成的 `profile.json` / `project.md` 以 `config.json` 实际配置的 gates 为准；`doctor` 增加 `profile.gates_stale`。
+- v1.0.1 内置 workflow（quick / complex / bugfix / research / starlink-task）步骤全部绑定 `roles`；`task context` 返回并过滤 `steps`，省略 `--role` 默认 `lead`（无 `lead` 用首个角色）并加载其 prompt。
+- v1.0.1 `source_fingerprint` 排除 manifest 受管文件；`AGENTS.md` / `CLAUDE.md` 只计受管标记块之外的项目内容，upgrade 不再让旧 check 失效。
 
 ## 关联文档
 

@@ -5,10 +5,15 @@
 建议角色：product, architect, lead, frontend, backend, qa, reviewer, devops
 
 1. 调查系统边界和需求，列出未知与风险
+   - 参与角色：product, architect, lead
 2. 编写方案、接口契约、里程碑和回滚策略
+   - 参与角色：architect, lead, devops
 3. 按依赖拆解子任务，分配互斥文件范围
+   - 参与角色：lead
 4. 逐阶段实现、验证和集成，更新上下文
+   - 参与角色：frontend, backend, qa, lead
 5. 独立审查并关闭阻塞问题，准备交付和回滚
+   - 参与角色：reviewer, devops, lead
 
 交付物：架构决策与执行计划；子任务交接与实现；回归和审查证据；迁移及回滚说明。
 

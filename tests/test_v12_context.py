@@ -84,6 +84,54 @@ class ContextPolicyTest(unittest.TestCase):
                             starlink_context["context_policy"]["required_reads"]))
         self.assertIn("无关历史任务", starlink_context["context_policy"]["deferred_reads"])
         self.assertIn("depends_on", starlink_steps[0]["description"])
+        self.assertEqual([step["id"] for step in starlink_context["steps"]],
+                         ["scope", "skill-plan", "implement", "verify"])
+        self.assertEqual([step["id"] for step in
+                          task_context(self.root, starlink["id"], "reviewer")["steps"]],
+                         ["review"])
+
+    def test_workflow_steps_bind_roles_and_context_filters_by_role(self):
+        workflows = load_catalog(self.root)["workflows"]
+        for workflow_id in ("quick", "complex", "bugfix", "research", "starlink-task"):
+            workflow = workflows[workflow_id]
+            roles = set(workflow["roles"])
+            covered = set()
+            for step in workflow["steps"]:
+                self.assertTrue(step.get("roles"), f"{workflow_id}/{step['id']}")
+                self.assertTrue(set(step["roles"]) <= roles, workflow_id)
+                covered.update(step["roles"])
+            self.assertEqual(covered, roles, workflow_id)
+
+        quick = new_task(self.root, "quick", "角色过滤", acceptance=["ok"])
+        backend = task_context(self.root, quick["id"], "backend")
+        self.assertEqual([step["id"] for step in backend["steps"]],
+                         ["step-1", "step-2", "step-3"])
+        qa = task_context(self.root, quick["id"], "qa")
+        self.assertEqual([step["id"] for step in qa["steps"]], ["step-3"])
+        lead = task_context(self.root, quick["id"], "lead")
+        self.assertEqual([step["id"] for step in lead["steps"]], ["step-1", "step-3"])
+        self.assertEqual(lead["steps_total"], 3)
+        self.assertTrue(all("roles" in step for step in lead["steps"]))
+        self.assertNotIn("defaulted", lead["role"])
+
+    def test_task_context_defaults_to_lead_and_loads_its_prompt(self):
+        quick = new_task(self.root, "quick", "默认角色", acceptance=["ok"])
+        context = task_context(self.root, quick["id"])
+        self.assertEqual(context["role"], {"id": "lead", "defaulted": True})
+        must_paths = [item["path"] for item in context["must_read"]]
+        self.assertIn(".harness/roles/lead.md", must_paths)
+        self.assertEqual([step["id"] for step in context["steps"]], ["step-1", "step-3"])
+
+        research = new_task(self.root, "research", "默认首个角色", acceptance=["ok"])
+        research_context = task_context(self.root, research["id"])
+        # research declares no lead role: its first declared role is used.
+        self.assertEqual(research_context["role"], {"id": "product", "defaulted": True})
+        self.assertIn(".harness/roles/product.md",
+                      [item["path"] for item in research_context["must_read"]])
+        self.assertEqual([step["id"] for step in research_context["steps"]], ["step-1", "step-4"])
+
+        with self.assertRaisesRegex(HarnessError, "未知角色"):
+            task_context(self.root, quick["id"], "not-a-role")
 
     def test_standards_pack_is_installed_and_routed_by_workflow_and_role(self):
         catalog = read_json(self.root, ".harness/runtime/harnesskit/standards_catalog.json")

@@ -26,7 +26,7 @@
 ## 当前快照
 
 - 版本：`1.0.1`
-- 测试：92 个（原生 arm64 Python 3.11）通过
+- 测试：97 个（原生 arm64 Python 3.11）通过
 - 内置 skill / MCP：v0.7.0 起不安装
 - 当前 demo：`vue3-element-admin-master`，其 `.harness` 已升级到 1.0.1；
   v1.2 三个场景任务已完成，见 [v1.2-demo-validation.md](validation/v1.2-demo-validation.md)。

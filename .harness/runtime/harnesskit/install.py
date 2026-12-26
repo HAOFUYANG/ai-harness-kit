@@ -475,19 +475,6 @@ def status(root):
             "source": installed.get("source"), "drift": drift}
 
 
-_TEST_GATE_HINTS = ("test", "unittest", "pytest", "vitest", "jest")
-
-
-def _has_test_gate(gates) -> bool:
-    """Whether configured gates clearly include a test command (advisory check)."""
-    for gate in gates:
-        text = " ".join([str(gate.get("name", ""))] +
-                        [str(part) for part in gate.get("argv", [])]).lower()
-        if any(hint in text for hint in _TEST_GATE_HINTS):
-            return True
-    return False
-
-
 def doctor(root):
     from .tasks import config
     result = status(root)
@@ -503,8 +490,8 @@ def doctor(root):
     ]
     result["gates"] = [gate["name"] for gate in cfg["gates"]]
     warnings = [] if cfg["gates"] else ["尚未配置质量门禁，Loop 和 finish 会拒绝通过"]
+    from .analysis import current_input_digest, has_test_gate, normalize_gates
     try:
-        from .analysis import current_input_digest
         profile = read_json(root, ".harness/profile.json")
     except (HarnessError, OSError, ValueError):
         profile = {}
@@ -517,6 +504,10 @@ def doctor(root):
         }
         if result["profile"]["stale"]:
             warnings.append("project profile 可能已过期；可运行 analyze --refresh")
+        gates_stale = normalize_gates(profile.get("gates")) != normalize_gates(cfg["gates"])
+        result["profile"]["gates_stale"] = gates_stale
+        if gates_stale:
+            warnings.append("profile.json 记录的门禁与 config.json 不一致；可运行 analyze --refresh")
         from .analysis import LEGACY_PROJECT_MD_START, PROJECT_MD_START
         project_text = (read_bytes(root, ".harness/project.md") or b"").decode("utf-8", errors="replace")
         if (project_text.startswith((PROJECT_MD_START, LEGACY_PROJECT_MD_START))
@@ -533,7 +524,7 @@ def doctor(root):
                 # check/loop/finish cannot pass while real gates are set.
                 if gap.get("kind") == "no-gates" and cfg["gates"]:
                     continue
-                if gap.get("kind") == "missing-test" and _has_test_gate(cfg["gates"]):
+                if gap.get("kind") == "missing-test" and has_test_gate(cfg["gates"]):
                     continue
                 detail = str(gap.get("detail") or "")
                 if detail and detail not in warnings:

@@ -1,7 +1,11 @@
 # 开发历史
 
 这份文档按“问题 → 决策 → 改动 → 验证”记录迭代，而不是重复 CHANGELOG 的条目。
-当前发布 **v1.0.1**（2026-12-20），92 个测试通过；下方 v1.1.0 / v1.2.0 是开发阶段编号，内容已并入 1.0.1。
+当前发布 **v1.0.1**（2026-12-20），97 个测试通过；下方 v1.1.0 / v1.2.0 是开发阶段编号，内容已并入 1.0.1。
+
+角色绑定（2026-12-26）：内置 workflow（quick / complex / bugfix / research / starlink-task）步骤全部声明 `roles`；`task context` 返回当前角色参与的 `steps` 与 `steps_total`，省略 `--role` 默认 `lead`（无 `lead` 取首个角色）并自动加载其 prompt。
+指纹边界（2026-12-26）：`source_fingerprint` 排除 manifest 受管文件，`AGENTS.md` / `CLAUDE.md` 只计受管标记块之外的项目内容；upgrade 不再让已通过的 check 失效。
+门禁口径（2026-12-26）：`analyze` 生成的 `profile.json` / `project.md` 以 `config.json` 实际配置的 gates 为准，`doctor` 增加 `profile.gates_stale`。
 
 上下文去重（2026-12-22）：共享规则统一到 `.harness/CONTRACT.md`，删除 `.harness/prompts/shared/*.md`，role / workflow prompt 仅保留差异；quick 必读继续收紧，complex 仍保留重流程。
 删除 analysis 主题文档（2026-12-22）：保留 `profile.json` / `project.md`，移除 `.harness/analysis/`、workflow `analysis_topics` 与 role `context_topics`；doctor 的 `analysis` 字段改为 `profile`。

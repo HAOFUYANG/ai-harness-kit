@@ -17,6 +17,8 @@
 - 每个任务位于 `.harness/tasks/<id>/`；读取 brief.md、task.json 和历史证据后继续。
 - 按 `context_policy` 阅读；摘要或补读提示不能替代验收原文、失败日志和真实源码。
   quick 不因求快跳过验收/检查；信息不足时停下补读，不要用猜测填空。
+- `task context` 省略 `--role` 时默认使用 `lead`（该 workflow 无 `lead` 时用其首个角色），
+  并返回该角色参与的 `steps`、自动加载对应角色 prompt；需要换角色时显式传 `--role <角色>`。
 - workflow 的 `required_evidence` 必须在 finish 前用
   `python3 .harness/run.py task evidence <id> <key> --source <...> --summary <...>` 记录；
   review_required 的工作流必须完成带 review.md 的子任务并 collect。

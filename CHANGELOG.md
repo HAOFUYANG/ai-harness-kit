@@ -27,6 +27,10 @@
 - 去重：通用规则只由 `.harness/CONTRACT.md` 承担，role / workflow 只保留各自差异；删除 `.harness/prompts/shared/*.md`，不再重复读取。
 - 清理 `analysis/`：移除生成主题文档、
   `analysis_topics` / `context_topics` 路由及对应上下文；`analyze` 只生成 `profile.json` 和 `project.md`，doctor 的新鲜度字段改为 `profile`。
+- `analyze` 生成的 `profile.json` / `project.md` 现在反映 `.harness/config.json` 实际配置的 gates（新增 `gates_source`、`candidate_gates` 字段）；无 `package.json` 的项目配置 gates 后，profile 不再误报 `no-gates` / `missing-test`。`doctor` 新增 `profile.gates_stale` 提示 profile 与 config 门禁不一致。
+- 内置 `quick` / `complex` / `bugfix` / `research` 的步骤也声明 `roles`（与 `starlink-task` 一致）；`task context` 返回当前角色参与的 `steps` 与 `steps_total`，省略 `--role` 时默认 `lead`（该 workflow 无 `lead` 时取首个角色）并自动加载对应角色 prompt。
+- `source_fingerprint` 排除 manifest 受管文件（命令 / Agent / 技能 / 角色等）；`AGENTS.md` / `CLAUDE.md` 只计受管标记块之外的项目自有内容。升级 Harness 自身不再让已通过的 check 失效；新增 `tests/test_v13_managed_fingerprint.py` 与角色 / 默认角色回归测试，全量 97 tests 通过。
+- 精简 README：保留当前版本的使用说明，v0.4–v1.0.0 的版本说明统一收口到本文件与 `development/`。
 
 ## 1.0.0 — 2026-12-20（正式版）
 

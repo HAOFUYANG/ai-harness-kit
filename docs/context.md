@@ -3,6 +3,12 @@
 `task context <任务编号> --role <角色>` 返回一个紧凑的 JSON 索引。它不写文件，
 并区分 `must_read` 与 `optional_read`。
 
+所有内置 workflow 的步骤都声明了 `roles`。`task context` 返回的 `steps` 只列出当前角色参与
+的步骤（未声明 `roles` 的步骤对所有角色可见），每项含 `id`、`title`、`roles` 以及可选的
+`description` / `uses`；`steps_total` 是该 workflow 的全部步骤数。省略 `--role` 时默认使用
+`lead`（该 workflow 没有 `lead` 时用其声明的首个角色），自动把对应角色 prompt 加入
+`must_read`，并在 `role.defaulted` 标出这是默认角色。
+
 ## 会自动进入上下文的资料
 
 | 文件 | 位置 |
