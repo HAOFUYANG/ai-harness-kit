@@ -1,25 +1,25 @@
 {
   "schema_version": 1,
-  "kit_version": "1.4.1",
+  "kit_version": "1.5.0",
   "installed_at": "2026-10-18T00:20:54.915852+00:00",
-  "updated_at": "2026-12-26T10:51:35.902313+00:00",
+  "updated_at": "2026-12-26T11:01:33.460002+00:00",
   "tools": [
     "opencode"
   ],
   "files": {
     ".harness/CONTRACT.md": {
       "kind": "file",
-      "sha256": "730d8b1a6c3a3fb9c77c400476128d335d9e534280c2321846e5206966ca51db",
+      "sha256": "47aa54640c3221daaaefbf259927d14c271d1d96efab63bf1c0b096761e6b47f",
       "tier": "default"
     },
     ".opencode/commands/starlink-task-quick.md": {
       "kind": "file",
-      "sha256": "f206498ccffc89ef88e17fdf9399c33cd8b6ce6a188a0761f38ae80a0caca1ed",
+      "sha256": "23f53b6b754ddda1ca5331206a846cf8a80cb6ac0ef6f22461a3aca3f1d7c18b",
       "tier": "default"
     },
     ".opencode/commands/starlink-task-complex.md": {
       "kind": "file",
-      "sha256": "510c4d2b8afd6ecfafe499a5a275533d99d0d0284dcb9d062a57ef77dde14bb8",
+      "sha256": "6da80bb95b49d59aa4ffec1ddab392ae5f4e4c5c574c853c90cc1bce9e581145",
       "tier": "default"
     },
     ".opencode/commands/harness-research.md": {
@@ -84,12 +84,12 @@
     },
     ".harness/workflows/starlink-task-quick.md": {
       "kind": "file",
-      "sha256": "76731b524b8067fa55697b2ff0b099a7be02419ec7e1fc40cf6cc6d1eabae506",
+      "sha256": "cb5978f3199d290cf6dcccf9d68cd77b0f3e1f3e3a3ebc189d5dc6ba0ccefe25",
       "tier": "default"
     },
     ".harness/workflows/starlink-task-complex.md": {
       "kind": "file",
-      "sha256": "02ee346a69a80d37ca59e2526a935fe8ddc511057268216c4383cefebb41ae9a",
+      "sha256": "11e155654f6ba0aba82a0f3e0653c737a61499405ec01ffe781b03bc9dfe8a27",
       "tier": "default"
     },
     ".harness/workflows/research.md": {
@@ -189,7 +189,7 @@
     },
     ".harness/runtime/harnesskit/__init__.py": {
       "kind": "file",
-      "sha256": "e2d1ed707feb417e7cab2249d44401580339deb30910390132c118c1b1ff9272",
+      "sha256": "514275b36db767ab5104750b606ae7d374209b86783d32ab76d10f8d1b946257",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/__main__.py": {
@@ -204,12 +204,12 @@
     },
     ".harness/runtime/harnesskit/cli.py": {
       "kind": "file",
-      "sha256": "b062ecb99a624bb4c77f6c43c526b7a82383f6d01843ae0b6c011354b23ab0e6",
+      "sha256": "4819a67d3544d208909968bef97061e9fd9ebba72ddbae9d0cde15f2a1ef7ec8",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/definitions.py": {
       "kind": "file",
-      "sha256": "2496fced26a090be7e362dd3e7cbe6b1d1ddce3964f4657cfd52dfd46b55149c",
+      "sha256": "28acddea8febb580ef92b8d115149c4f2edc6da03f6e05eebe22aeaae2846017",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/events.py": {
@@ -229,7 +229,7 @@
     },
     ".harness/runtime/harnesskit/progress.py": {
       "kind": "file",
-      "sha256": "d64ebf4a0faac3599e24e1709e3610ec5be988e37cc34a40a7ea650e2bc4eb5f",
+      "sha256": "43e81b32f61b7231698fa4882c2ca31d7fd924bdd47c496cc8783af93cd42f30",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/redact.py": {
@@ -254,12 +254,12 @@
     },
     ".harness/runtime/harnesskit/tasks.py": {
       "kind": "file",
-      "sha256": "7797032e0c38cb419ca2c7272f27ace88555bbd661faf4ec6c586df0b682703b",
+      "sha256": "bd301a38170397cb2a9cf604c948cfbc942f146d2756302cc42e7a99e112d4f5",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/templates.py": {
       "kind": "file",
-      "sha256": "af3db7e3e09cd4d2139ec97bcda4e66a62cb70c73ed79aaf640f25cf32762242",
+      "sha256": "bbb9c89c25763de2adf5ae44cb0adb554465eee8fc7abbcd7a95957de745acc5",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/update.py": {
@@ -279,7 +279,7 @@
     },
     "AGENTS.md": {
       "kind": "block",
-      "sha256": "19de07da3f9744823fba556ec3efb0b35c23f0f82d1e6acb670810d4d64dc849",
+      "sha256": "2772b95d0c9f81d37c191ecd367ebe07599e113928a38e84438a242b18a9b2ed",
       "tier": "default"
     }
   },

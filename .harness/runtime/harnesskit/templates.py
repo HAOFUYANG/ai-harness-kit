@@ -20,7 +20,7 @@ WORKFLOWS = {
         "roles": ["lead", "developer", "qa"],
         "steps": [
             {"id": "scope", "title": "对齐目标、验收与范围，定位目标代码、直接调用方和相关测试",
-             "description": "核对目标、验收与非目标；范围不清时先记录并确认。只在有 depends_on、文件/接口重叠或重复故障时再查相关历史任务。",
+             "description": "核对目标、验收与非目标；信息不足、存在取舍或约束冲突时向用户提问；信息足够时形成实现方案后可直接自主开发，无需等待用户确认。只在有 depends_on、文件/接口重叠或重复故障时再查相关历史任务。",
              "roles": ["lead", "developer"]},
             {"id": "implement", "title": "完成最小完整改动并补充必要测试",
              "description": "按项目既有约定实现最小完整改动，同时维护必要测试与调用方；不做范围外重构。",
@@ -55,8 +55,11 @@ WORKFLOWS = {
             {"id": "plan-split", "title": "按依赖拆解实现步骤，分配互斥文件范围与阶段验收",
              "description": "在 plan.md 中写明实现顺序、依赖、文件所有权和每阶段验收；不要跳过计划直接实现。",
              "roles": ["lead"]},
+            {"id": "plan-confirm", "title": "向用户提交开发方案与计划，等待用户明确确认",
+             "description": "进入实现前向用户展示 plan.md 的目标、范围、接口/数据契约、步骤、文件所有权、风险与回滚并请求明确确认；用户确认前不得开始开发，也不得自行记录确认；非交互运行无法取得确认时停在方案阶段并报告等待确认。确认后用 task approve-plan 记录，方案变更需重新确认。",
+             "roles": ["lead", "product"]},
             {"id": "implement", "title": "逐阶段实现前端、后端或全栈改动与测试，更新上下文",
-             "description": "按 plan.md 实现，接口、数据、组件、调用方与必要测试（含错误态）一起维护，持续更新 context.md。",
+             "description": "仅在 plan.md 已获用户确认（task approve-plan 有效）后按 plan.md 实现，接口、数据、组件、调用方与必要测试（含错误态）一起维护，持续更新 context.md。",
              "roles": ["frontend", "backend", "developer", "lead"]},
             {"id": "verify", "title": "运行检查与回归，修复失败并记录验证证据",
              "description": "记录实际命令与结果；失败回到实现修复，不得跳过检查后宣称通过。",
@@ -70,6 +73,7 @@ WORKFLOWS = {
         ],
         "deliverables": ["架构决策与执行计划", "前端 / 后端 / 全栈实现与必要测试", "验证与审查证据", "迁移及回滚说明"],
         "required_artifacts": ["brief.md", "plan.md", "context.md", "delivery.md"],
+        "plan_approval": True,
         "context_policy": {
             "strategy": "survey-then-decide", "search_scope": "broad-then-targeted",
             "contract_read": "required",
@@ -105,10 +109,11 @@ CONTRACT = """# 工程协作契约
 
 先读项目原有约定，再按当前 workflow 的 `context_policy` 读取。
 上下文入口是 `python3 .harness/run.py task context <id> --role <role>`：它只做导航与摘要，
-不是事实源。编码任务只有 `starlink-task-quick`（最小按需：只读 `must_read`，需要时再查
-`optional_read` / `reference_reads`）与 `starlink-task-complex`（先调查边界、架构、契约和风险
-再定向深读，按 `steps` 分工并独立审查）；产品 / 技术调研用 `research`。quick 出现升级条件时用
-`task reclassify` 切到 complex；信息不足时补读原文并记录假设。
+不是事实源。编码任务只有 `starlink-task-quick`（最小按需：只读 `must_read`，信息足够时形成方案后
+可直接自主开发，只有遇到不确定或需要取舍时再向用户提问）与 `starlink-task-complex`（先调查边界、
+架构、契约和风险并编写 `plan.md`，**必须先获得用户对开发方案的明确确认后才能开始开发**，确认后
+用 `task approve-plan` 记录，按 `steps` 分工并独立审查）；产品 / 技术调研用 `research`。quick 出现
+升级条件时用 `task reclassify` 切到 complex；信息不足时补读原文并记录假设。
 如果收到的消息以 `/starlink-task-quick`、`/starlink-task-complex`、`/harness-research`、
 `/harness-update`、`/starlink-init` 开头（例如 `opencode run` 不会展开的斜杠命令），先读取对应
 命令文件（项目 `.opencode/commands/<name>.md` 或全局命令目录），把其余文字当作 `$ARGUMENTS`，
@@ -125,7 +130,12 @@ CONTRACT = """# 工程协作契约
 不要用 `project.md` 的人工区替代 `check` 的真实检查证据。
 
 ## 执行与上下文
-- 快速任务直接实施并验证；复杂任务先维护 plan.md，逐阶段更新 context.md。
+- 快速任务：信息足够、需求明确时形成实现方案后可直接自主开发，无需等待用户确认；遇到需求或约束
+  不确定、多个可行方案取舍、高风险或升级条件时先向用户提问/记录假设，不要猜测。
+- 复杂任务：先维护 `plan.md`，逐阶段更新 `context.md`；在开始实现前向用户展示开发方案并请求明确
+  确认，用户未确认前不得进入实现，也不得伪造确认（非交互运行无法取得确认时应停在方案阶段并报告）。
+  确认后运行 `python3 .harness/run.py task approve-plan <id> --confirmed-by <确认人/来源>`；若
+  `plan.md` 后续变化，原确认失效，需重新请求确认。未确认的复杂任务不能通过 `check`。
 - 每个任务位于 `.harness/tasks/<id>/`；读取 brief.md、task.json 和历史证据后继续。
 - 按 `context_policy` 阅读；摘要或补读提示不能替代验收原文、失败日志和真实源码。
   quick 不因求快跳过验收/检查；信息不足时停下补读，不要用猜测填空。
@@ -247,6 +257,12 @@ def workflow_text(key, workflow=None):
             f"- 验证：{stage_text}；build 不参与自动验证，前端暂不自动生成单测/E2E 门禁；"
             "`task context` 的 `verification` 列出本次将运行/跳过的 gate。\n"
         )
+        if workflow.get("plan_approval"):
+            policy_lines += (
+                "- 方案确认：实现前必须完成 `plan.md` 并获得用户明确确认；确认后运行 "
+                "`python3 .harness/run.py task approve-plan <id> --confirmed-by <确认人/来源>`；"
+                "未确认或方案变更后不得开始实现/通过 check（非交互运行无法确认时停在方案阶段并报告）。\n"
+            )
     skill_line = ""
     if workflow.get("skill_files"):
         skill_line = ("\n## 工作流 Skill\n\n"
@@ -353,7 +369,9 @@ def task_command_text(kind, tool):
         )
         if is_quick:
             details.append(
-                "4. 只做目标文件、直接调用方和相关测试范围内的最小完整改动与必要测试；\n"
+                "4. 需求与约束明确时，形成实现方案后直接自主开发，无需等待用户确认；只有遇到需求不明确、\n"
+                "   约束冲突、多个方案需要取舍、高风险或不确定项时才向用户提问或记录假设。\n"
+                "   只做目标文件、直接调用方和相关测试范围内的最小完整改动与必要测试；\n"
                 "   然后运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，\n"
                 "   前端暂不自动生成单测/E2E；运行前可看 `task context` 的 `verification`），\n"
                 "   失败时看 gate 日志修复并重跑，按 `.harness/config.json` 的 loop 预算控制重试，不自动无限重试。"
@@ -361,15 +379,25 @@ def task_command_text(kind, tool):
             details.append(
                 f"5. 如果出现{escalate}：不要继续用 quick 硬做，先运行\n"
                 "   `python3 .harness/run.py task reclassify <任务ID> starlink-task-complex --reason \"<原因>\"`，\n"
-                "   再按新 workflow 重新建立上下文。"
+                "   再按新 workflow 建立方案并等待用户确认后再继续。"
             )
         else:
             details.append(
-                "4. 按 `plan.md` 推进各阶段并持续更新 `context.md`；按步骤列出的角色依次完成实现、验证与审查，\n"
+                "4. 先只完成 requirements / architecture / plan-split：把开发方案写入 `plan.md`\n"
+                "   （目标与范围、接口/数据契约、文件所有权、实现步骤、验证方式、风险与回滚）。\n"
+                "   在开始实现前向用户展示方案并请求明确确认；用户未明确确认前不得进入实现，\n"
+                "   也不得自行调用 `approve-plan` 或伪造确认；非交互运行无法取得用户确认时停在方案阶段并报告等待确认。"
+            )
+            details.append(
+                "5. 用户明确确认后运行 `python3 .harness/run.py task approve-plan <任务ID> --confirmed-by \"<确认人/来源>\"`\n"
+                "   （可附 `--summary \"<确认结论>\"`）记录方案确认；若之后修改 `plan.md`，原确认失效，需重新请求用户确认。"
+            )
+            details.append(
+                "6. 确认有效后按 `plan.md` 推进各阶段并持续更新 `context.md`；按步骤列出的角色依次完成实现、验证与审查，\n"
                 "   同时维护必要测试、错误态、接口/数据契约与调用方；不把问题留给下游角色。"
             )
             details.append(
-                "5. 实现后运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，\n"
+                "7. 实现后运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，\n"
                 "   前端暂不自动生成单测/E2E；运行前可看 `task context` 的 `verification`）；失败时结合 gate 日志修复并重跑，\n"
                 "   按 `.harness/config.json` 的 loop 预算控制重试，不自动无限重试。"
             )
@@ -378,8 +406,8 @@ def task_command_text(kind, tool):
                     f"   `task evidence <任务ID> {key} --source \"<来源>\" --summary \"<摘要>\"`"
                     for key in evidence
                 )
-                details.append("6. 交付前用 `task evidence` 记录必需证据：\n" + lines)
-        closing_index = 6 if is_quick else 7
+                details.append("8. 交付前用 `task evidence` 记录必需证据：\n" + lines)
+        closing_index = 6 if is_quick else (9 if evidence else 8)
         details.append(
             f"{closing_index}. check 通过后向负责人汇报变更、检查和仍存风险；负责人确认业务验收后执行\n"
             "   `python3 .harness/run.py task finish <任务ID> --summary \"<交付说明>\" --confirmed-by \"<确认人/来源>\"`。\n"
@@ -452,6 +480,8 @@ def entry_block():
             "`/starlink-init` 开头时（如 `opencode run` 未展开的斜杠命令），先读取对应命令文件 "
             "`.opencode/commands/<name>.md`，把其余文字当作 `$ARGUMENTS` 并严格按其流程执行。\n"
             "验证范围看 `task context` 的 `verification`；gate 由项目识别与 `.harness/config.json` 决定，`build` 不自动运行。\n"
+            "quick 在需求明确时形成方案后可直接自主开发（不确定再向用户提问）；complex 必须先完成 `plan.md`，"
+            "向用户展示方案并取得明确确认（`task approve-plan`）后才能开始开发，未确认任务不能通过 check。\n"
             "任务入口：`python3 .harness/run.py --help`；版本检查：`python3 .harness/run.py status`。\n"
             "需要时再查 `.harness/workflows/<id>.md` 与 `.harness/roles/<role>.md`；遵循项目原有具体规则。\n"
             "<!-- ai-harness:end -->")

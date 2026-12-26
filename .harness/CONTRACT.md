@@ -2,10 +2,11 @@
 
 先读项目原有约定，再按当前 workflow 的 `context_policy` 读取。
 上下文入口是 `python3 .harness/run.py task context <id> --role <role>`：它只做导航与摘要，
-不是事实源。编码任务只有 `starlink-task-quick`（最小按需：只读 `must_read`，需要时再查
-`optional_read` / `reference_reads`）与 `starlink-task-complex`（先调查边界、架构、契约和风险
-再定向深读，按 `steps` 分工并独立审查）；产品 / 技术调研用 `research`。quick 出现升级条件时用
-`task reclassify` 切到 complex；信息不足时补读原文并记录假设。
+不是事实源。编码任务只有 `starlink-task-quick`（最小按需：只读 `must_read`，信息足够时形成方案后
+可直接自主开发，只有遇到不确定或需要取舍时再向用户提问）与 `starlink-task-complex`（先调查边界、
+架构、契约和风险并编写 `plan.md`，**必须先获得用户对开发方案的明确确认后才能开始开发**，确认后
+用 `task approve-plan` 记录，按 `steps` 分工并独立审查）；产品 / 技术调研用 `research`。quick 出现
+升级条件时用 `task reclassify` 切到 complex；信息不足时补读原文并记录假设。
 如果收到的消息以 `/starlink-task-quick`、`/starlink-task-complex`、`/harness-research`、
 `/harness-update`、`/starlink-init` 开头（例如 `opencode run` 不会展开的斜杠命令），先读取对应
 命令文件（项目 `.opencode/commands/<name>.md` 或全局命令目录），把其余文字当作 `$ARGUMENTS`，
@@ -22,7 +23,12 @@
 不要用 `project.md` 的人工区替代 `check` 的真实检查证据。
 
 ## 执行与上下文
-- 快速任务直接实施并验证；复杂任务先维护 plan.md，逐阶段更新 context.md。
+- 快速任务：信息足够、需求明确时形成实现方案后可直接自主开发，无需等待用户确认；遇到需求或约束
+  不确定、多个可行方案取舍、高风险或升级条件时先向用户提问/记录假设，不要猜测。
+- 复杂任务：先维护 `plan.md`，逐阶段更新 `context.md`；在开始实现前向用户展示开发方案并请求明确
+  确认，用户未确认前不得进入实现，也不得伪造确认（非交互运行无法取得确认时应停在方案阶段并报告）。
+  确认后运行 `python3 .harness/run.py task approve-plan <id> --confirmed-by <确认人/来源>`；若
+  `plan.md` 后续变化，原确认失效，需重新请求确认。未确认的复杂任务不能通过 `check`。
 - 每个任务位于 `.harness/tasks/<id>/`；读取 brief.md、task.json 和历史证据后继续。
 - 按 `context_policy` 阅读；摘要或补读提示不能替代验收原文、失败日志和真实源码。
   quick 不因求快跳过验收/检查；信息不足时停下补读，不要用猜测填空。

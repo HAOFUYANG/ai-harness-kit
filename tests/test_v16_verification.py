@@ -17,7 +17,8 @@ from harnesskit.definitions import workflow_record
 from harnesskit.install import doctor, install
 from harnesskit.storage import HarnessError, atomic, encoded, read_json
 from harnesskit.tasks import (
-    check, config, finish, load_task, new_task, record_evidence, task_context, task_path,
+    approve_plan, check, config, finish, load_task, new_task, record_evidence, task_context,
+    task_path,
 )
 
 QUICK = "starlink-task-quick"
@@ -383,6 +384,9 @@ class GateSelectionAndExecutionTest(VerificationBase):
         self.assertIn("已跳过：build-gate（build_not_run）", delivery)
         self.assertIn("build 不在内置工作流中运行", delivery)
 
+        (self.root / task_path(complex_task["id"], "plan.md")).write_text(
+            "# 计划\n\n- 使用与 quick 相同的非 build gate 验证\n", encoding="utf-8")
+        approve_plan(self.root, complex_task["id"], "测试用户")
         report = check(self.root, complex_task["id"])
         self.assertTrue(report["passed"])
         self.assertEqual([g["name"] for g in report["gates"]], expected)

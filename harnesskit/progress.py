@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .storage import atomic, encoded, read_bytes
-from .tasks import evidence_fingerprint, task_path
+from .tasks import evidence_fingerprint, plan_approval_state, task_path
 
 AUTO_PROGRESS_NAME = "progress.auto.json"
 
@@ -50,6 +50,8 @@ def build_task_progress(root: Path, task: dict) -> dict:
     except (OSError, ValueError, KeyError, TypeError):
         workflow = {}
     policy = workflow.get("context_policy") or {}
+    plan_approval = plan_approval_state(root, task)
+    approval_pending = bool(plan_approval.get("required") and not plan_approval.get("approved"))
     recorded_evidence = task.get("evidence") if isinstance(task.get("evidence"), dict) else {}
     pending_evidence = [key for key in (policy.get("required_evidence") or [])
                         if key not in recorded_evidence]
@@ -60,6 +62,8 @@ def build_task_progress(root: Path, task: dict) -> dict:
         state = "blocked"
     elif not acceptance:
         state = "needs_acceptance"
+    elif approval_pending:
+        state = "needs_plan_approval"
     elif report is None:
         state = "needs_check"
     elif not report.get("passed"):
@@ -81,20 +85,34 @@ def build_task_progress(root: Path, task: dict) -> dict:
             actions.append(f"先补充验收标准：python3 .harness/run.py task accept {task_id} <验收...>")
         if blockers:
             actions.append("先处理阻塞：" + "；".join(str(b) for b in blockers))
-        if report is None:
-            actions.append(f"运行 check：python3 .harness/run.py check {task_id}")
-        elif not report.get("passed"):
-            failed = [str(g.get("name")) for g in report.get("gates", [])
-                      if isinstance(g, dict) and (g.get("exit_code") != 0 or g.get("timed_out"))]
-            actions.append("修复失败的 gate 后重跑 check：" + (", ".join(failed) or "见 last_check"))
-        elif not check_current:
-            actions.append("代码/配置/验收已变，重新运行 check")
-        elif pending_evidence:
-            actions.append("finish 前用 task evidence 记录必需证据：" + ", ".join(pending_evidence))
-        elif status == "checks_passed" and acceptance:
-            actions.append("人工验收后执行 task finish <id> --summary <...>")
-        elif not actions:
-            actions.append(f"继续任务并运行 check：python3 .harness/run.py check {task_id}")
+        if approval_pending:
+            if not plan_approval.get("plan_ready"):
+                actions.append("先编写开发方案 plan.md，并向用户提交方案请求确认；确认前不得开始实现")
+            elif plan_approval.get("stale"):
+                actions.append(
+                    "plan.md 已变化，请重新向用户确认方案，再运行 "
+                    f"task approve-plan {task_id} --confirmed-by <确认人/来源>"
+                )
+            else:
+                actions.append(
+                    "向用户提交 plan.md 方案并等待明确确认；确认后运行 "
+                    f"task approve-plan {task_id} --confirmed-by <确认人/来源>，确认前不得开始实现"
+                )
+        else:
+            if report is None:
+                actions.append(f"运行 check：python3 .harness/run.py check {task_id}")
+            elif not report.get("passed"):
+                failed = [str(g.get("name")) for g in report.get("gates", [])
+                          if isinstance(g, dict) and (g.get("exit_code") != 0 or g.get("timed_out"))]
+                actions.append("修复失败的 gate 后重跑 check：" + (", ".join(failed) or "见 last_check"))
+            elif not check_current:
+                actions.append("代码/配置/验收已变，重新运行 check")
+            elif pending_evidence:
+                actions.append("finish 前用 task evidence 记录必需证据：" + ", ".join(pending_evidence))
+            elif status == "checks_passed" and acceptance:
+                actions.append("人工验收后执行 task finish <id> --summary <...>")
+            elif not actions:
+                actions.append(f"继续任务并运行 check：python3 .harness/run.py check {task_id}")
 
     last_check = None
     if report:
@@ -116,6 +134,8 @@ def build_task_progress(root: Path, task: dict) -> dict:
         summary_bits.append("尚未 check")
     if pending_evidence:
         summary_bits.append("待补证据 " + ", ".join(pending_evidence))
+    if approval_pending:
+        summary_bits.append("方案待用户确认")
 
     return {
         "schema_version": 1,
@@ -126,6 +146,7 @@ def build_task_progress(root: Path, task: dict) -> dict:
         "status": status,
         "owner": task.get("owner"),
         "acceptance": acceptance,
+        "plan_approval": plan_approval,
         "last_check": last_check,
         "check_is_current": check_current,
         "runs": {"total": len(runs), "latest": runs[-1] if runs else None},

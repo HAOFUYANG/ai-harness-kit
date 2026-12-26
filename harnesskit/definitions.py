@@ -235,6 +235,9 @@ def workflow_record(identifier: str, payload: dict, *, origin: str) -> dict:
     command = str(payload.get("command") or f"harness-{identifier}")
     if not _is_id(command):
         raise HarnessError("workflow.command 不合法")
+    plan_approval = payload.get("plan_approval", False)
+    if not isinstance(plan_approval, bool):
+        raise HarnessError("workflow.plan_approval 必须是布尔值")
     record = {
         "title": _text(payload.get("title"), "workflow.title"),
         "command": command,
@@ -247,6 +250,7 @@ def workflow_record(identifier: str, payload: dict, *, origin: str) -> dict:
         "required_artifacts": _string_list(payload.get("required_artifacts", _DEFAULT_ARTIFACTS),
                                             "workflow.required_artifacts"),
         "required_gates": _string_list(payload.get("required_gates", []), "workflow.required_gates"),
+        "plan_approval": plan_approval,
         "context_policy": _normalize_context_policy(payload.get("context_policy")),
         "version": int(payload.get("version", 1)),
         "origin": origin,

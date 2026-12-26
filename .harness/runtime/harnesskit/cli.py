@@ -9,7 +9,7 @@ from . import __version__
 from .install import doctor, install, status
 from .storage import HarnessError, apply, digest, encoded, locked, read_bytes, read_json
 from .tasks import (
-    accept, check, check_plan, checkpoint_task, claim_task, finish,
+    accept, approve_plan, check, check_plan, checkpoint_task, claim_task, finish,
     identifier, load_progress, load_task, loop, new_task, next_task,
     reclassify, record_evidence, task_context,
 )
@@ -92,6 +92,11 @@ def parser():
     evidence.add_argument("key")
     evidence.add_argument("--source", required=True)
     evidence.add_argument("--summary", required=True)
+    plan_approval = subs.add_parser("approve-plan", help="记录用户对开发方案 plan.md 的明确确认")
+    plan_approval.add_argument("id")
+    plan_approval.add_argument("--confirmed-by", dest="confirmed_by", required=True,
+                               help="确认方案的人或来源（非交互运行无法取得确认时不要伪造）")
+    plan_approval.add_argument("--summary", default="")
     reclass = subs.add_parser("reclassify", help="因范围扩大切换到更严格的工作流")
     reclass.add_argument("id")
     reclass.add_argument("kind")
@@ -258,6 +263,8 @@ def execute(args, root):
         return task_context(root, args.id, args.role)
     if args.task_command == "evidence":
         return record_evidence(root, args.id, args.key, args.summary, args.source)
+    if args.task_command == "approve-plan":
+        return approve_plan(root, args.id, args.confirmed_by, args.summary)
     if args.task_command == "reclassify":
         return reclassify(root, args.id, args.kind, args.reason)
     if args.task_command == "claim":

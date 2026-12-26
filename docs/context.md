@@ -44,6 +44,22 @@ README、TRAE 适配说明、各类索引等不再默认进入 `optional_read`�
 - `check.json` 额外记录 `workflow`、每个 gate 的 `stage` / `cwd`（不可用时带 `unavailable: true`
   与 `error`）、以及 `skipped_gates`；`delivery.md` 会写明实际运行与被跳过的验证范围。
 
+## 方案确认（`plan_approval`）
+
+`starlink-task-complex` 内置 `plan_approval: true`（自定义 workflow 可在 JSON 中声明
+`plan_approval: true` 启用同一机制）。`task context` 会返回 `plan_approval` 对象：
+`required`、`plan_ready`、`approved`、`stale`、`confirmed_by`、`summary`、`at`。
+`progress.auto.json` 同样包含该字段，并在未确认时把 `state` 标为 `needs_plan_approval`。
+
+- 实现前先把方案写入 `plan.md`，向用户展示并等待明确确认；**用户未确认前不得开始开发**，
+  非交互运行无法取得确认时停在方案阶段并报告等待确认，不得伪造确认。
+- 用户确认后执行 `python3 .harness/run.py task approve-plan <id> --confirmed-by "<确认人/来源>" [--summary "..."]`，
+  记录 `plan_approval`、`plan_digest` 与 `task.plan_approved` 事件。
+- `plan.md` 仍为空/模板时 `approve-plan` 拒绝；`plan.md` 修改后原确认失效（`stale: true`），
+  必须重新请求确认。未确认、未完成方案或确认失效时，`check` / `loop` 拒绝执行。
+- `starlink-task-quick` 不要求 `plan.md` 或方案确认：需求明确时形成实现方案后可直接自主开发，
+  仅遇到需求不确定、约束冲突、方案取舍或高风险时向用户提问。
+
 ## 不会自动进入上下文的文件
 
 - 未被当前 workflow / role 映射选中的标准文档，以及 `starlink-task-quick` 的标准包正文与索引
@@ -63,13 +79,16 @@ Harness 不创建子任务 / 子 Agent、agent 适配文件、prompts 模板或�
 - **`starlink-task-quick`（`minimal-just-in-time`）**：must_read 只有 `project.md`、`brief.md`
   和角色 prompt（workflow 步骤已内嵌在 brief.md）；`CONTRACT.md`、`profile.json`、`config.json`、`context.md` 在需要时参考；
   企业标准包、全量分析、无关历史和 run 日志默认不读。不要求 `plan.md` 或 required evidence；
+  需求明确时形成实现方案后可直接自主开发，无需等待用户确认（不确定或需要取舍时再向用户提问）。
   如果触达跨模块、公共接口、迁移、安全权限或根因不明的复杂缺陷，先
-  `task reclassify <id> starlink-task-complex`。
+  `task reclassify <id> starlink-task-complex`（切换后需先补方案并取得用户确认）。
 - **`starlink-task-complex`（`survey-then-decide`）**：must_read 含 `CONTRACT.md`、`project.md`、
   `brief.md`、`plan.md`、角色 prompt 以及当前 workflow / 角色的标准 `must_read`（技术栈不匹配时降级为 optional）；
   `context.md`、`progress.json`、handoffs、`profile.json`、`config.json`、标准 `optional_read`
   与相关历史交付需要时参考；run 日志、无关历史/模块、整份规范包和无关角色 prompt 默认不读。
   流程要求 `requirements` / `architecture` / `risks` / `verification` 证据，并由 `review` 步骤完成审查。
+  实现前必须完成 `plan.md` 并取得用户明确确认（`task approve-plan`），未确认前不得开始开发，
+  未确认或方案变更后不能通过 `check` / `loop`。
   custom workflow 仍可通过 `skill_files` 声明附带 skill，内置 workflow 不再附带。
 
 历史任务默认不读；只有存在 `depends_on`、文件/接口/tag 重叠或重复故障时，才 `task list` 后定向读取相关交付与检查证据。

@@ -9,7 +9,7 @@ from unittest.mock import patch
 from harnesskit.install import install
 from harnesskit.storage import atomic, encoded, read_json
 from harnesskit.tasks import (
-    _branch_slug, build_task_index, check, current_branch, load_task, new_task, task_path,
+    _branch_slug, approve_plan, build_task_index, check, current_branch, load_task, new_task, task_path,
 )
 
 
@@ -24,6 +24,9 @@ class ReadableNamingTest(unittest.TestCase):
                          "timeout_seconds": 30}]
         atomic(self.root, ".harness/config.json", encoded(cfg))
         self.task = new_task(self.root, "starlink-task-complex", "新增度量效能模块", acceptance=["ok"])
+        plan = self.root / task_path(self.task["id"], "plan.md")
+        plan.write_text("# 计划\n\n- 拆分度量模块并补齐测试\n", encoding="utf-8")
+        approve_plan(self.root, self.task["id"], "测试用户")
 
     def test_task_id_readable_and_explicit_ids_still_work(self):
         task_id = self.task["id"]

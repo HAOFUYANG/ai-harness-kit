@@ -9,7 +9,7 @@ from harnesskit.definitions import LEGACY_WORKFLOW_ALIASES
 from harnesskit.install import block_digest, install
 from harnesskit.storage import HarnessError, atomic, digest, encoded, read_json
 from harnesskit.tasks import (
-    check, finish, new_task, record_evidence, task_context, task_path,
+    approve_plan, check, finish, new_task, record_evidence, task_context, task_path,
 )
 
 QUICK = "starlink-task-quick"
@@ -227,6 +227,9 @@ class LegacyWorkflowTest(unittest.TestCase):
         context = task_context(self.root, "legacy-sub", "lead")
         self.assertNotIn("subtasks", context)
         self.assertNotIn("review_required", context)
+        (self.root / task_path("legacy-sub", "plan.md")).write_text(
+            "# 计划\n\n- 忽略历史子任务字段，按复杂流程交付\n", encoding="utf-8")
+        approve_plan(self.root, "legacy-sub", "测试用户")
         self.assertTrue(check(self.root, "legacy-sub")["passed"])
         for key in ("requirements", "architecture", "risks", "verification"):
             record_evidence(self.root, "legacy-sub", key, f"{key} ok", "plan.md")

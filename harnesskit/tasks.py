@@ -21,6 +21,8 @@ from .storage import HarnessError, atomic, digest, encoded, manifest, now, read_
 from .definitions import LEGACY_WORKFLOW_ALIASES, load_catalog, role_text_for, resolve_workflow
 from .templates import workflow_text
 
+PLAN_TEMPLATE = "# 执行计划\n\n记录步骤、依赖、文件所有权和阶段验收。\n"
+
 
 def _read_task_documents(root):
     """Return ordered (id, task) pairs using JSON only, without event side-effects."""
@@ -255,6 +257,50 @@ def load_task(root, task_id):
     return task
 
 
+def _require_plan_approval(root, task):
+    state = plan_approval_state(root, task)
+    if not state["required"] or state["approved"]:
+        return
+    task_id = task["id"]
+    if not state["plan_ready"]:
+        raise HarnessError(
+            f"复杂任务 {task_id} 必须先完成 plan.md 并向用户展示方案请求确认；确认前不得开始开发或运行 check"
+        )
+    if state["stale"]:
+        raise HarnessError(
+            f"plan.md 已变化，原用户确认已失效；请重新请求用户确认并运行 "
+            f"python3 .harness/run.py task approve-plan {task_id} --confirmed-by <确认人/来源>"
+        )
+    raise HarnessError(
+        f"复杂任务 {task_id} 必须先获得用户对 plan.md 的明确确认：请向用户展示方案，确认后运行 "
+        f"python3 .harness/run.py task approve-plan {task_id} --confirmed-by <确认人/来源>；确认前不得开始开发或运行 check"
+    )
+
+
+def plan_approval_state(root, task):
+    try:
+        _resolved, workflow, _legacy = resolve_workflow(
+            load_catalog(root), (task.get("workflow") or {}).get("id"))
+    except (HarnessError, OSError, ValueError, KeyError, TypeError):
+        workflow = None
+    required = bool((workflow or {}).get("plan_approval"))
+    data = read_bytes(root, task_path(task["id"], "plan.md"))
+    text = (data or b"").decode("utf-8", errors="replace").strip()
+    plan_ready = bool(text) and text != PLAN_TEMPLATE.strip()
+    approval = task.get("plan_approval") if isinstance(task.get("plan_approval"), dict) else {}
+    digest = "sha256:" + hashlib.sha256(data).hexdigest() if data is not None else None
+    approved = bool(approval.get("approved")) and plan_ready and approval.get("plan_digest") == digest
+    return {
+        "required": required,
+        "plan_ready": plan_ready,
+        "approved": approved,
+        "stale": bool(approval.get("approved")) and not approved,
+        "confirmed_by": approval.get("confirmed_by") if approved else None,
+        "summary": approval.get("summary") if approved else None,
+        "at": approval.get("at") if approved else None,
+    }
+
+
 def task_context(root, task_id, role=None):
     """Return a compact, deterministic context index for one task and role.
 
@@ -361,6 +407,7 @@ def task_context(root, task_id, role=None):
             seen.add(path)
             files.append(info(path))
     derived = build_task_progress(root, task)
+    plan_state = plan_approval_state(root, task)
     evidence = task.get("evidence") if isinstance(task.get("evidence"), dict) else {}
     required_evidence = list(policy.get("required_evidence") or [])
     pending_evidence = [key for key in required_evidence if key not in evidence]
@@ -378,8 +425,10 @@ def task_context(root, task_id, role=None):
                      "strategy": policy.get("strategy"),
                      "search_scope": policy.get("search_scope"),
                      "roles": list(workflow.get("roles") or []),
+                     "plan_approval": bool(workflow.get("plan_approval")),
                      "skill_files": list(workflow.get("skill_files") or [])},
         "context_policy": policy,
+        "plan_approval": plan_state,
         "role": ({"id": role, **({"defaulted": True} if role_defaulted else {})}
                  if role_record else None),
         "steps": steps,
@@ -397,6 +446,35 @@ def task_context(root, task_id, role=None):
         "state": derived.get("state"),
         "next_actions": derived.get("next_actions"),
     }
+
+
+def approve_plan(root, task_id, confirmed_by, summary=""):
+    """Record explicit user confirmation of a task's development plan."""
+    task = load_task(root, task_id)
+    if task["status"] == "done":
+        raise HarnessError("已交付任务不能修改方案确认")
+    if not isinstance(confirmed_by, str) or not confirmed_by.strip():
+        raise HarnessError("approve-plan 需要非空 --confirmed-by <确认人/来源>")
+    summary = summary.strip() if isinstance(summary, str) else ""
+    data = read_bytes(root, task_path(task_id, "plan.md"))
+    if data is None:
+        raise HarnessError("任务没有 plan.md，无法记录方案确认")
+    text = data.decode("utf-8", errors="replace").strip()
+    if not text or text == PLAN_TEMPLATE.strip():
+        raise HarnessError("plan.md 仍为空或模板，请先完成开发方案再请求用户确认")
+    approval = {
+        "approved": True,
+        "confirmed_by": confirmed_by.strip(),
+        "summary": summary,
+        "at": now(),
+        "plan_digest": "sha256:" + hashlib.sha256(data).hexdigest(),
+    }
+    task["plan_approval"] = approval
+    save_task(root, task)
+    append_event(root, "task.plan_approved", task_id=task_id,
+                 confirmed_by=approval["confirmed_by"])
+    return {"task_id": task_id, "plan_approval": plan_approval_state(root, task),
+            "status": task["status"]}
 
 
 def record_evidence(root, task_id, key, summary, source):
@@ -706,8 +784,7 @@ def new_task(root, kind, title, task_id=None, acceptance=None,
              "\n\n## 约束与非目标\n\n按项目现有约定实现，补充影响范围和依赖。\n\n" + workflow_text(kind, workflow))
     atomic(root, task_path(task_id, "brief.md"), brief.encode())
     if "plan.md" in (workflow.get("required_artifacts") or []):
-        atomic(root, task_path(task_id, "plan.md"),
-               "# 执行计划\n\n记录步骤、依赖、文件所有权和阶段验收。\n".encode())
+        atomic(root, task_path(task_id, "plan.md"), PLAN_TEMPLATE.encode())
     atomic(root, task_path(task_id, "context.md"), "# 续接上下文\n\n记录发现、决策、证据、阻塞和下一步。\n".encode())
     save_task(root, task)
     append_event(root, "task.created", task_id=task_id, kind=kind, title=title)
@@ -1037,6 +1114,7 @@ def check(root, task_id, run_id=None):
     task = load_task(root, task_id)
     if task["status"] == "done":
         raise HarnessError("任务已交付；后续改动请新建任务")
+    _require_plan_approval(root, task)
     cfg = config(root)
     selected, skipped, allow_empty = _selected_gates(root, cfg, task)
     run_id = run_id or _new_run_id(root, task)
@@ -1083,6 +1161,7 @@ def loop(root, task_id, worker, rounds=None, timeout=None):
     task = load_task(root, task_id)
     if task["status"] == "done":
         raise HarnessError("任务已交付")
+    _require_plan_approval(root, task)
     cfg = config(root)
     _selected_gates(root, cfg, task, loop_mode=True)
     argv(worker, "worker")

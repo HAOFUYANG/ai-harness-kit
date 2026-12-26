@@ -1,5 +1,15 @@
 # 更新记录
 
+## 1.5.0 — 2026-12-26
+
+### 开发流程：quick 自主开发与 complex 方案确认
+
+- `starlink-task-quick` 明确自主开发策略：需求与约束明确时，形成实现方案后可直接自主开发，无需等待用户确认；只有遇到需求不明确、约束冲突、方案取舍或高风险不确定项时才向用户提问（同步更新 workflow、命令文本与 `CONTRACT.md`）。
+- `starlink-task-complex` 新增 `plan-confirm` 步骤及 `plan_approval` 硬校验：实现前必须完成 `plan.md` 并向用户展示方案，取得明确确认后通过新命令 `task approve-plan <id> --confirmed-by <确认人/来源> [--summary ...]` 记录；未确认、`plan.md` 仍为空/模板或方案变更导致确认失效时，`check` / `loop` 拒绝执行。非交互运行无法取得确认时必须停在方案阶段并报告等待确认，不得伪造确认。
+- `task context` 与 `progress.auto.json` 新增 `plan_approval`（`required/plan_ready/approved/stale/confirmed_by/summary/at`）；未确认时进度状态为 `needs_plan_approval` 并给出下一步提示；记录 `task.plan_approved` 事件。
+- workflow schema 新增可选布尔字段 `plan_approval`（默认 `false`），内置 complex 设为 `true`；custom workflow 可复用同一确认机制。
+- 新增 `tests/test_v18_plan_approval.py` 8 项测试；全量 158 个 Python 测试与 8 个 Node 测试通过。
+
 ## 1.4.1 — 2026-12-26
 
 ### 发布与安装修复

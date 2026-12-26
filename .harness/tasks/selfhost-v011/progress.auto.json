@@ -13,6 +13,15 @@
     "新增回归测试覆盖上述正反情况，完整 unittest 通过",
     "self repo 的 .harness gates（unit-tests / byte-compile / cli-help）全部通过"
   ],
+  "plan_approval": {
+    "required": false,
+    "plan_ready": true,
+    "approved": false,
+    "stale": false,
+    "confirmed_by": null,
+    "summary": null,
+    "at": null
+  },
   "last_check": {
     "id": "6edda842b7e8",
     "at": "2026-12-19T23:32:02.292818+00:00",

@@ -2,7 +2,7 @@
 
 面向 OpenCode 的项目研发工程工具。通过一套轻量 Harness（上下文、规则、角色、工作流、验收门禁）和有界 Loop（执行、验证、反馈、再执行），让新项目和存量项目获得可续接、可审查的交付流程。
 
-当前版本 **1.4.1（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
+当前版本 **1.5.0（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
 
 ## 核心能力
 
@@ -93,7 +93,7 @@ npm uninstall -g starlink-harness
 在业务项目目录中，一键安装 [HAOFUYANG/starlink-harness](https://github.com/HAOFUYANG/starlink-harness) 的固定版本：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.4.1/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.5.0/install.sh | sh
 ```
 
 脚本默认获取固定版本，自动执行 init 或 upgrade，安装项目规则、OpenCode 命令和独立运行时；无需 sudo 或 pip。需要 Python 3.10+ 和 Git。安装源已预设为远程仓库，也可通过 `--repo` 显式选择其他 Git 仓库。
@@ -125,11 +125,16 @@ init 完成后，进入目标项目重新启动 CLI 会话，即可用安装的�
 - **`starlink-task-quick`（快速编码）**：`scope → implement → verify-deliver`，
   只要读「必须读」的少量文件（验收原文、`project.md`、brief 与角色 prompt；workflow 步骤已内嵌在 brief），
   `CONTRACT.md`、标准规范、历史交付都只在需要时参考；不要求 `plan.md` 或 required evidence。
+  需求与约束明确时，形成实现方案后**直接自主开发，无需等待用户确认**；只有需求不明确、约束冲突、
+  多个方案需要取舍或高风险不确定时才向用户提问。
   出现升级条件（跨模块、公共接口/数据迁移、安全权限、根因不明的复杂缺陷等）时执行
-  `task reclassify <id> starlink-task-complex`。
-- **`starlink-task-complex`（复杂编码）**：`requirements → architecture → plan-split → implement → verify → review → deliver`，
+  `task reclassify <id> starlink-task-complex`（切换后需先补方案并取得用户确认）。
+- **`starlink-task-complex`（复杂编码）**：`requirements → architecture → plan-split → plan-confirm → implement → verify → review → deliver`，
   必读 `CONTRACT.md`、`plan.md` 和当前角色的规范必需项；流程要求
   `requirements` / `architecture` / `risks` / `verification` 证据，并由 `review` 步骤完成审查。
+  **必须先完成开发方案 `plan.md`，向用户展示并取得明确确认后才能继续开发**：确认后运行
+  `task approve-plan <id> --confirmed-by "<确认人/来源>"`；未确认、`plan.md` 仍为模板或方案变更后
+  确认失效时，`check` / `loop` 拒绝执行；非交互运行无法取得确认时停在方案阶段并报告等待确认。
 
 两个编码工作流都按三级阅读组织上下文：`must_read` 必须读，`optional_read` / `reference_reads` 需要时参考，
 `deferred_reads` 默认不读。历史任务不默认读取；有 `depends_on`、文件 / 接口重叠或重复故障时，先 `task list`，再读相关任务的 `delivery.md`、`context.md` 和最近通过的 `check`。
@@ -298,7 +303,7 @@ AGENTS.md                         OpenCode 工具入口（受管标记区块）
 
 ## 开发资料与版本历史
 
-- [CHANGELOG.md](CHANGELOG.md)：1.4.1 及全部历史版本的变更摘要
+- [CHANGELOG.md](CHANGELOG.md)：1.5.0 及全部历史版本的变更摘要
 - [开发日志索引](development/README.md)、[开发历史 HISTORY](development/HISTORY.md)、[关键设计决策 DECISIONS](development/DECISIONS.md)、[待办 TODO](development/TODO.md)
 - 发布说明 `development/releases/`、历史归档 `development/archive/`、验证记录 `development/validation/`
 - [Context Pack 文件覆盖](docs/context.md)、[标准包与上下文](docs/standards.md)、[企业级规范包](standards/enterprise-harness/INDEX.md)
@@ -312,4 +317,4 @@ python3 -m unittest discover -s tests -v
 python3 harness.py --help
 ```
 
-当前 1.4.1 共 150 个 Python 自动化测试和 8 个 Node 测试；CI 配置了 Linux、macOS、Windows × Python 3.10/3.12/3.13 的矩阵；本地验证结果不能替代尚未运行的 CI。实现架构和边界见 [工程设计](development/design.md)，适配依据见 [官方资料](development/adapters.md)。
+当前 1.5.0 共 158 个 Python 自动化测试和 8 个 Node 测试；CI 配置了 Linux、macOS、Windows × Python 3.10/3.12/3.13 的矩阵；本地验证结果不能替代尚未运行的 CI。实现架构和边界见 [工程设计](development/design.md)，适配依据见 [官方资料](development/adapters.md)。

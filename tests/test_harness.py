@@ -13,7 +13,9 @@ from harnesskit import SCHEMA_VERSION, __version__
 from harnesskit.cli import main, restore
 from harnesskit.install import doctor, install, status
 from harnesskit.storage import HarnessError, atomic, encoded, locked, read_json
-from harnesskit.tasks import (accept, check, finish, load_task, loop, new_task, record_evidence, task_path)
+from harnesskit.tasks import (
+    accept, approve_plan, check, finish, load_task, loop, new_task, record_evidence, task_path,
+)
 
 
 class ProjectTest(unittest.TestCase):
@@ -245,6 +247,9 @@ class ProjectTest(unittest.TestCase):
         data["subtasks"] = {"01-old": {"id": "01-old", "role": "backend", "status": "ready"}}
         atomic(self.root, task_path("demo", "task.json"), encoded(data))
         self.assertEqual(load_task(self.root, "demo")["subtasks"]["01-old"]["status"], "ready")
+        (self.root / task_path("demo", "plan.md")).write_text(
+            "# 计划\n\n- 保持旧子任务字段可读，按复杂流程交付\n", encoding="utf-8")
+        approve_plan(self.root, "demo", "测试用户")
         self.assertTrue(check(self.root, "demo")["passed"])
         for key in ("requirements", "architecture", "risks", "verification"):
             record_evidence(self.root, "demo", key, f"{key} evidence", "plan.md")

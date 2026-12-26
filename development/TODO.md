@@ -1,6 +1,6 @@
 # TODO / 待办与未实现边界
 
-最后更新：2026-12-26（v1.4.1）。
+最后更新：2026-12-26（v1.5.0）。
 只列需要继续设计或实现的事项；“当前不做的”也明确写出，避免以后重复讨论。
 
 ## P1 — 下一阶段优先设计
@@ -67,6 +67,8 @@
 - 自动删除 archive 中的证据（没有 `prune` 前）。
 
 ## 已完成（别重复做）
+
+- 2026-12-26 quick/complex 开发确认流程（1.5.0）：quick 需求明确时形成方案后可自主开发、无需等待确认，仅在不确定/取舍/高风险时提问；complex 新增 `plan-confirm` 步骤与 `plan_approval` 校验，必须先完成 `plan.md` 并由用户明确确认（`task approve-plan`）后才能开发，未确认/模板方案/方案变更后 `check` 与 `loop` 拒绝执行，非交互运行停在方案阶段；`task context`/`progress.auto.json` 返回 `plan_approval` 与 `needs_plan_approval`；`tests/test_v18_plan_approval.py` 8 项（158 tests）。
 
 - 2026-12-26 第二轮全流程追查修复（1.4.1）：对齐并打 `v1.4.0` 源码 tag、修正文档版本引用与安装链接；`upgrade` 返回 `ok/project_version/from_version/to_version`；profile `input_digest` 只覆盖文件清单与 manifest/config，普通源码编辑不再误报过期；`evidence_fingerprint` 忽略 `project.md` 自动摘要行；`doctor` 在已有通过 check 覆盖当前 gates 时隐藏 `gates-unverified`；安装/发布文档补充 npm 12 `allowScripts`、npm 缓存、staged publish/approve；`tests/test_v17_fixes.py` 7 项覆盖（150 tests）。
 

@@ -15,17 +15,23 @@ $ARGUMENTS
 3. 运行 `python3 .harness/run.py task context <任务ID> --role <角色>`（省略 `--role` 默认 lead），
    只读返回的 `must_read`（CONTRACT、project.md、brief.md、plan.md、context.md、role prompt 与 standards.must_read），按该角色的 `steps` 推进；
    需要时再读 `optional_read` / `reference_reads`，不预读整份规范包或历史 run 日志。
-4. 按 `plan.md` 推进各阶段并持续更新 `context.md`；按步骤列出的角色依次完成实现、验证与审查，
+4. 先只完成 requirements / architecture / plan-split：把开发方案写入 `plan.md`
+   （目标与范围、接口/数据契约、文件所有权、实现步骤、验证方式、风险与回滚）。
+   在开始实现前向用户展示方案并请求明确确认；用户未明确确认前不得进入实现，
+   也不得自行调用 `approve-plan` 或伪造确认；非交互运行无法取得用户确认时停在方案阶段并报告等待确认。
+5. 用户明确确认后运行 `python3 .harness/run.py task approve-plan <任务ID> --confirmed-by "<确认人/来源>"`
+   （可附 `--summary "<确认结论>"`）记录方案确认；若之后修改 `plan.md`，原确认失效，需重新请求用户确认。
+6. 确认有效后按 `plan.md` 推进各阶段并持续更新 `context.md`；按步骤列出的角色依次完成实现、验证与审查，
    同时维护必要测试、错误态、接口/数据契约与调用方；不把问题留给下游角色。
-5. 实现后运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，
+7. 实现后运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，
    前端暂不自动生成单测/E2E；运行前可看 `task context` 的 `verification`）；失败时结合 gate 日志修复并重跑，
    按 `.harness/config.json` 的 loop 预算控制重试，不自动无限重试。
-6. 交付前用 `task evidence` 记录必需证据：
+8. 交付前用 `task evidence` 记录必需证据：
    `task evidence <任务ID> requirements --source "<来源>" --summary "<摘要>"`
    `task evidence <任务ID> architecture --source "<来源>" --summary "<摘要>"`
    `task evidence <任务ID> risks --source "<来源>" --summary "<摘要>"`
    `task evidence <任务ID> verification --source "<来源>" --summary "<摘要>"`
-7. check 通过后向负责人汇报变更、检查和仍存风险；负责人确认业务验收后执行
+9. check 通过后向负责人汇报变更、检查和仍存风险；负责人确认业务验收后执行
    `python3 .harness/run.py task finish <任务ID> --summary "<交付说明>" --confirmed-by "<确认人/来源>"`。
    交互会话由负责人确认后填写负责人标识；非交互运行无法取得人工确认时不要伪造，
    如实填写 `auto:<模型>` 并在 summary 中说明未经人工确认。
@@ -34,6 +40,7 @@ $ARGUMENTS
 - 明确目标、验收、范围边界、未知与风险
 - 编写方案、接口/数据契约、里程碑、迁移与回滚策略
 - 按依赖拆解实现步骤，分配互斥文件范围与阶段验收
+- 向用户提交开发方案与计划，等待用户明确确认
 - 逐阶段实现前端、后端或全栈改动与测试，更新上下文
 - 运行检查与回归，修复失败并记录验证证据
 - 独立审查并关闭阻塞问题

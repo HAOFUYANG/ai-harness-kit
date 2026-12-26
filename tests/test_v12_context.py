@@ -8,7 +8,7 @@ from harnesskit.definitions import load_catalog
 from harnesskit.install import install
 from harnesskit.storage import HarnessError, atomic, encoded, read_json
 from harnesskit.tasks import (
-    check, finish, load_task, loop, new_task, reclassify, record_evidence,
+    approve_plan, check, finish, load_task, loop, new_task, reclassify, record_evidence,
     task_context, task_path,
 )
 from harnesskit.templates import task_command_text, workflow_text
@@ -286,6 +286,9 @@ class ContextPolicyTest(unittest.TestCase):
     def test_complex_finish_requires_recorded_evidence(self):
         task = new_task(self.root, COMPLEX, "重构状态机", task_id="complex",
                         acceptance=["兼容旧数据"])
+        (self.root / task_path("complex", "plan.md")).write_text(
+            "# 计划\n\n- 状态机迁移到新实现并兼容旧数据\n", encoding="utf-8")
+        approve_plan(self.root, "complex", "测试用户")
         self.assertTrue(check(self.root, "complex")["passed"])
         with self.assertRaisesRegex(HarnessError, "requirements"):
             finish(self.root, "complex", "已交付")
