@@ -375,7 +375,7 @@ def build_analysis(root: Path) -> dict[str, Any]:
         f"- `{g['name']}`: `{' '.join(g['argv'])}`（candidate）" for g in gates
     ) or "- 未配置候选 gate"
     gap_lines = "\n".join(f"- [{g['id']}] {g['detail']}" for g in gaps) or "- 暂无"
-    project_md = f"""# 项目上下文（ai-harness-kit 自动摘要）
+    project_md = f"""# 项目上下文（starlink-harness 自动摘要）
 
 > 本文件是可人工维护的一页入口；机器事实在 `profile.json`。
 > 自动快照 `input_digest`：`{profile['input_digest']}`。
@@ -410,7 +410,7 @@ def build_analysis(root: Path) -> dict[str, Any]:
     return {"profile": profile, "project_md": project_md}
 
 
-PROJECT_MD_START = "# 项目上下文（ai-harness-kit 自动摘要）"
+PROJECT_MD_START = "# 项目上下文（starlink-harness 自动摘要）"
 LEGACY_PROJECT_MD_START = "# 项目上下文（AI Harness 自动摘要）"
 PROJECT_MANUAL_HEADING = "## 人工补充区（自动分析不覆盖）"
 

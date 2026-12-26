@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ai-harness-kit · 产品说明与使用指南 · v1.0.1</title>
+<title>starlink-harness · 产品说明与使用指南 · v1.0.1</title>
 <style>
 :root{
   --ink:#11222c;
@@ -312,11 +312,11 @@ footer code{font-size:10.5px}
 <header class="masthead">
   <div class="wrap">
     <div class="masthead-row">
-      <a class="brand" href="#intro"><span class="brand-mark">H</span><span>ai-harness-kit</span></a>
+      <a class="brand" href="#intro"><span class="brand-mark">H</span><span>starlink-harness</span></a>
       <div class="mast-actions"><span class="version">v1.0.1 · 2026-12-20</span><button class="btn-print" type="button" onclick="window.print()">打印 / PDF</button></div>
     </div>
     <p class="hero-kicker">产品说明与使用指南</p>
-    <h1>ai-harness-kit</h1>
+    <h1>starlink-harness</h1>
     <p class="lede">面向 Claude Code、Codex、OpenCode、TRAE 的工程流程工具：用任务、检查、证据与交接管理 AI 开发。</p>
     <p class="hero-meta"><span>Python 3.10+</span><span>标准库 · 无需 API Key</span><span>92 项自动化测试</span><span>10 个角色 · 5 种工作流程</span></p>
   </div>
@@ -339,7 +339,7 @@ footer code{font-size:10.5px}
 <section class="tab-panel" id="panel-intro" role="tabpanel" aria-labelledby="tab-intro" data-print-title="01 / 概览">
   <div class="sec-head">
     <div><p class="eyebrow">PRODUCT OVERVIEW</p><h2>产品概览</h2></div>
-    <p>ai-harness-kit 是装在项目里的工程流程层：任务、上下文、检查、交接与知识都保存为文件，可在不同会话和人员之间连续使用。</p>
+    <p>starlink-harness 是装在项目里的工程流程层：任务、上下文、检查、交接与知识都保存为文件，可在不同会话和人员之间连续使用。</p>
   </div>
   <div class="grid g3">
     <div class="card"><span class="num">01 / TASK</span><h3>任务协议</h3><p>每个需求在 <code>task.json</code> 中记录目标、验收、状态、依赖和子任务；<code>brief.md</code>、<code>plan.md</code>、<code>context.md</code> 保存执行上下文。</p></div>
@@ -376,7 +376,7 @@ footer code{font-size:10.5px}
     <div class="card soft"><span class="pill">update / restore</span><h3>更新与恢复</h3><p>manifest 记录版本与校验值；更新保留任务与笔记，restore 按备份哈希回滚。</p></div>
   </div>
 
-  <div class="note" style="margin-top:24px"><strong>验证记录：</strong><a href="development/validation/v0.11-demo-validation.md">演示项目验证</a> · <a href="development/validation/v0.11-selfhost-validation.md">ai-harness-kit 自举验证</a> · <a href="development/validation/v1.2-demo-validation.md">v1.0.1 三场景验证</a>。当前版本 v1.0.1，92 个自动化测试。
+  <div class="note" style="margin-top:24px"><strong>验证记录：</strong><a href="development/validation/v0.11-demo-validation.md">演示项目验证</a> · <a href="development/validation/v0.11-selfhost-validation.md">starlink-harness 自举验证</a> · <a href="development/validation/v1.2-demo-validation.md">v1.0.1 三场景验证</a>。当前版本 v1.0.1，92 个自动化测试。
   </div>
   <div class="note warn"><strong>当前范围：</strong>不内置自动执行的 skill / MCP；<code>starlink-task</code> 的 workflow skill 只作为 <code>task context</code> 文档读取；workflow step 的 <code>uses</code> 只做声明校验，不会自动执行；尚未设计测试框架与跨机器锁；<code>update</code> 仅支持本地源码位置；日志脱敏是规则匹配，不保证覆盖所有格式。</div>
 </section>
@@ -479,9 +479,9 @@ python3 .harness/run.py logs summary</code></pre>
     <article class="card manual-card">
       <span class="pill green">初始化</span><h3>初始化与安装</h3>
       <p>先运行 <code>--dry-run</code> 查看变更清单，再正式执行安装；已安装的项目使用 <code>upgrade</code>。</p>
-      <pre class="code"><button class="copy" type="button">复制</button><code>python3 ../ai-harness-kit/harness.py \
+      <pre class="code"><button class="copy" type="button">复制</button><code>python3 ../starlink-harness/harness.py \
   --project . init --tools opencode --dry-run
-python3 ../ai-harness-kit/harness.py \
+python3 ../starlink-harness/harness.py \
   --project . init --tools opencode
 python3 .harness/run.py doctor</code></pre>
       <p class="small">demo 已经装好，版本 v1.0.1。</p>
@@ -535,10 +535,10 @@ python3 .harness/run.py logs archive</code></pre>
     <article class="card manual-card">
       <span class="pill orange">更新与恢复</span><h3>更新与恢复</h3>
       <p>升级前先 <code>--dry-run</code>，升级保留任务与笔记；需要回退时按备份编号执行 <code>restore</code>。</p>
-      <pre class="code"><button class="copy" type="button">复制</button><code>/harness-update ../ai-harness-kit
+      <pre class="code"><button class="copy" type="button">复制</button><code>/harness-update ../starlink-harness
 
-python3 .harness/run.py update --dry-run --source ../ai-harness-kit
-python3 .harness/run.py update --source ../ai-harness-kit
+python3 .harness/run.py update --dry-run --source ../starlink-harness
+python3 .harness/run.py update --source ../starlink-harness
 python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
     </article>
   </div>
@@ -571,16 +571,16 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
 <section class="tab-panel" id="panel-structure" role="tabpanel" aria-labelledby="tab-structure" hidden data-print-title="05 / 工程结构">
   <div class="sec-head">
     <div><p class="eyebrow">STRUCTURE</p><h2>工程结构</h2></div>
-    <p><code>ai-harness-kit</code> 是 Harness 源码工程；业务项目里的 <code>.harness</code> 是该项目的运行实例与持久数据。</p>
+    <p><code>starlink-harness</code> 是 Harness 源码工程；业务项目里的 <code>.harness</code> 是该项目的运行实例与持久数据。</p>
   </div>
   <div class="segbtn-row" role="group" aria-label="文件位置切换">
-    <button class="segbtn" type="button" data-struct="source" aria-pressed="true">ai-harness-kit（源码）</button>
+    <button class="segbtn" type="button" data-struct="source" aria-pressed="true">starlink-harness（源码）</button>
     <button class="segbtn" type="button" data-struct="project" aria-pressed="false">项目内 .harness（运行实例）</button>
   </div>
 
   <div class="card tree-card" id="struct-source">
-    <div class="tree-head"><h3>ai-harness-kit /</h3><span>v1.0.1 · 92 个测试</span></div>
-    <div class="tree">ai-harness-kit/
+    <div class="tree-head"><h3>starlink-harness /</h3><span>v1.0.1 · 92 个测试</span></div>
+    <div class="tree">starlink-harness/
 ├─ <span class="d">harness.py</span>                   入口：python3 harness.py --project . &lt;命令&gt;
 ├─ <span class="d">harnesskit/</span>                   Harness 的全部程序（只用 Python 标准库）
 │  ├─ cli.py                        命令行入口
@@ -700,7 +700,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
         <li><h3>v0.9 <span>旧日志有去处</span></h3><p>旧日志集中收纳，关键检查记录保留；v1.0.1 起改为纯文本目录与普通 JSONL，不再压缩。</p></li>
         <li><h3>v0.10 <span>安全升级</span></h3><p>升级前预演、升级后核对任务和笔记未变；出问题可根据备份编号恢复。</p></li>
         <li><h3>v0.11 <span>分好权，能扩展</span></h3><p>默认文件与用户文件分层；自定义角色/工作流合并进索引；步骤可以声明 skill、MCP 等引用。</p></li>
-        <li><h3>v1.0.0 <span>正式版</span></h3><p>整合 v0.4–v0.11 能力，统一产品名 ai-harness-kit，正式版发布。</p></li>
+        <li><h3>v1.0.0 <span>正式版</span></h3><p>整合 v0.4–v0.11 能力，统一产品名 starlink-harness，正式版发布。</p></li>
         <li><h3>v1.0.1 <span>正式细化</span></h3><p>日志纯文本归档；可读 task/run/subtask 命名；workflow context_policy、task context / evidence / reclassify、finish 校验与 loop 日志预算。</p></li>
       </ol>
     </div>
@@ -1594,7 +1594,7 @@ python3 .harness/run.py restore &lt;备份编号&gt;</code></pre>
       {
         "kind": "read",
         "title": "找到“新版本的源码位置”",
-        "desc": "`/harness-update ../ai-harness-kit`，或让 `--source` 指向一个包含 `harness.py` 的本地目录；也可以把位置存进 `.harness/update.json`，以后省得再填。",
+        "desc": "`/harness-update ../starlink-harness`，或让 `--source` 指向一个包含 `harness.py` 的本地目录；也可以把位置存进 `.harness/update.json`，以后省得再填。",
         "outputs": [
           "源位置"
         ]

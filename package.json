@@ -36,11 +36,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HAOFUYANG/ai-harness-kit.git"
+    "url": "git+https://github.com/HAOFUYANG/starlink-harness.git"
   },
-  "homepage": "https://github.com/HAOFUYANG/ai-harness-kit",
+  "homepage": "https://github.com/HAOFUYANG/starlink-harness",
   "bugs": {
-    "url": "https://github.com/HAOFUYANG/ai-harness-kit/issues"
+    "url": "https://github.com/HAOFUYANG/starlink-harness/issues"
   },
   "keywords": [
     "opencode",

@@ -4,17 +4,20 @@
     "by": "ai-harness/analyze",
     "kit_version": "1.0.1"
   },
-  "input_digest": "sha256:c481601ca29d6b7fb189b5ee97b7188f1902b7f1742e9b5e117a22c84341f799",
+  "input_digest": "sha256:c74085e5812d5aad43215f3dcb1c8ae9bbb292f1e8a092ba517b97743042d690",
   "project": {
-    "name": "ai-harness-kit",
-    "version": null,
+    "name": "starlink-harness",
+    "version": "1.0.1",
     "license": "MIT",
     "kind": [
-      "unknown"
+      "application"
     ],
     "git": true
   },
-  "runtime": {},
+  "runtime": {
+    "node": ">=18",
+    "package_manager": "npm"
+  },
   "stacks": [
     {
       "id": "python",
@@ -25,11 +28,23 @@
   ],
   "languages": [
     "Python",
+    "JavaScript",
     "JSON",
+    "TypeScript",
     "HTML",
     "YAML"
   ],
-  "commands": {},
+  "commands": {
+    "install": [
+      "npm",
+      "install"
+    ],
+    "scripts": {
+      "postinstall": "node scripts/postinstall.cjs",
+      "postuninstall": "node scripts/postuninstall.cjs",
+      "test:tui": "node --test tests/test_tui_board.mjs tests/test_opencode_tui_config.mjs tests/test_tui_session_usage.mjs"
+    }
+  },
   "gates": [],
   "gaps": [
     {
@@ -50,8 +65,20 @@
   "facts": [
     {
       "id": "F-001",
-      "text": "项目名称为 ai-harness-kit",
+      "text": "项目名称为 starlink-harness",
       "source": "package.json#name",
+      "confidence": "verified"
+    },
+    {
+      "id": "F-002",
+      "text": "包管理器声明为 npm",
+      "source": "package.json#packageManager",
+      "confidence": "verified"
+    },
+    {
+      "id": "F-003",
+      "text": "Node 约束为 >=18",
+      "source": "package.json#engines.node",
       "confidence": "verified"
     },
     {

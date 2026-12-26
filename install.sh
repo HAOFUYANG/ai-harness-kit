@@ -4,7 +4,7 @@ set -eu
 
 INSTALLER_VERSION=1.0.1
 # Default repository; --repo and HARNESS_REPO can override it.
-DEFAULT_REPO=HAOFUYANG/ai-harness-kit
+DEFAULT_REPO=HAOFUYANG/starlink-harness
 repo=${HARNESS_REPO:-$DEFAULT_REPO}
 project=$PWD
 version=$INSTALLER_VERSION
@@ -19,15 +19,15 @@ python=${HARNESS_PYTHON:-python3}
 
 usage() {
     cat <<'USAGE'
-ai-harness-kit installer
+starlink-harness installer
 
 Usage:
   sh install.sh [options]
-  curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/ai-harness-kit/v1.0.1/install.sh | sh
+  curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.0.1/install.sh | sh
 
 Options:
   --repo REPOSITORY     GitHub OWNER/REPO, HTTPS/SSH Git URL, or local Git path
-                       Default: HAOFUYANG/ai-harness-kit (or HARNESS_REPO)
+                       Default: HAOFUYANG/starlink-harness (or HARNESS_REPO)
   --version X.Y.Z       Fetch tag vX.Y.Z and verify the source version
                        Default: the version of this installer
   --ref REF             Fetch a branch, tag or full commit instead of --version
@@ -45,7 +45,7 @@ USAGE
 }
 
 fail() {
-    printf 'ai-harness-kit installer: %s\n' "$*" >&2
+    printf 'starlink-harness installer: %s\n' "$*" >&2
     exit 2
 }
 
@@ -109,7 +109,7 @@ esac
 # Do not let Git credential prompts consume the remainder of a piped shell script.
 GIT_TERMINAL_PROMPT=0
 export GIT_TERMINAL_PROMPT
-checkout_tmp=$(mktemp -d "${TMPDIR:-/tmp}/ai-harness-kit-install.XXXXXX")
+checkout_tmp=$(mktemp -d "${TMPDIR:-/tmp}/starlink-harness-install.XXXXXX")
 cleanup() { rm -rf -- "$checkout_tmp"; }
 trap cleanup 0
 trap 'exit 129' HUP
@@ -122,7 +122,7 @@ git -C "$source_dir" remote add origin "$repo_url"
 git -C "$source_dir" fetch --quiet --depth=1 -- origin "$ref" </dev/null
 git -C "$source_dir" -c advice.detachedHead=false checkout --quiet --detach FETCH_HEAD
 commit=$(git -C "$source_dir" rev-parse HEAD)
-[ -f "$source_dir/harness.py" ] && [ -d "$source_dir/harnesskit" ] || fail 'selected source is not an ai-harness-kit checkout'
+[ -f "$source_dir/harness.py" ] && [ -d "$source_dir/harnesskit" ] || fail 'selected source is not an starlink-harness checkout'
 actual_version=$("$python" "$source_dir/harness.py" --version)
 "$python" -c 'import re, sys; value = sys.argv[1]; sys.exit(0 if re.fullmatch(r"\d+\.\d+\.\d+", value) and tuple(map(int, value.split("."))) >= (0, 3, 0) else "install.sh requires source kit 0.3.0+; install older kits from their checkout")' "$actual_version"
 if [ "$ref_selected" = false ] && [ "$actual_version" != "$version" ]; then

@@ -7,6 +7,6 @@
 - `harness/AGENTS.md`：上游 harness 入口指引。
 - `harness/skills/enterprise-harness/SKILL.md`：上游 OpenCode/Claude skill 原稿。
 
-这些文件仅作为标准包来源与规则语义的参考，**不是 ai-harness-kit 的项目入口**。
+这些文件仅作为标准包来源与规则语义的参考，**不是 starlink-harness 的项目入口**。
 它们没有接入当前的 workflow，也不应覆盖根目录的 `CLAUDE.md` / `AGENTS.md`。
 原始 hooks / gates 也不在这里自动启用。原参考文档里的相对链接已改为指向当前仓库位置；具体运行前仍需按项目适配。

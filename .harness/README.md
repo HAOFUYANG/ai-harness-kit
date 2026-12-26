@@ -1,4 +1,4 @@
-# ai-harness-kit 项目目录
+# starlink-harness 项目目录
 
 本目录是装在业务仓库里的工程 Harness 壳。现有核心结构保持不变；项目分析、任务索引、
 日志、规范包和 workflow/role 元数据都通过 CLI / 文件提供。当前不安装内置 skill 或 MCP。

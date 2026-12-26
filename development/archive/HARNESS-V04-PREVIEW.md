@@ -1,4 +1,4 @@
-# ai-harness-kit v0.4 本地预览版 — 搭建结果
+# starlink-harness v0.4 本地预览版 — 搭建结果
 
 > **v0.7.0 注：内置 skill 与内置 MCP 已移除；本文相关段落仅作历史记录。**
 
@@ -7,7 +7,7 @@
 
 ## 已完成
 
-1. **改进源码**：[ai-harness-kit](/Users/haofuyang/Desktop/Harness/ai-harness-kit) 本地分支 `feat/harness-kit-v0.4-preview`，版本 `0.4.0`（未提交、未推送）。
+1. **改进源码**：[starlink-harness](/Users/haofuyang/Desktop/Harness/starlink-harness) 本地分支 `feat/harness-kit-v0.4-preview`，版本 `0.4.0`（未提交、未推送）。
 2. **升级 demo**：[vue3-element-admin-master](/Users/haofuyang/Desktop/Harness/vue3-element-admin-master) 的 `.harness` 已从 0.3.1 升级到 0.4.0，77 个文件改动、0 冲突，升级前备份：
    `.harness/backups/20261219T083724-98e0db0a.json`。
 3. **验证**：52 个 Python 测试在原生 arm64 Python 3.11 下全部通过（包含 6 个新 v0.4 测试）；
@@ -35,7 +35,7 @@
 - 任务索引：`.harness/tasks/index.json`
 - 角色/流程元数据：`.harness/roles/index.json`、`.harness/workflows/index.json`
 - 内置 skill/MCP 索引：`.harness/skills/index.json`、`.harness/mcp/index.json`
-- 设计说明与使用：`ai-harness-kit/development/releases/v0.4-preview.md`
+- 设计说明与使用：`starlink-harness/development/releases/v0.4-preview.md`
 
 ## 主要新能力（已实现）
 

@@ -323,7 +323,7 @@ def update_entrypoints(tools):
 
 
 def update_command_text(tool):
-    description = "安全更新当前项目的 ai-harness-kit，保护已存在的任务等存量数据"
+    description = "安全更新当前项目的 starlink-harness，保护已存在的任务等存量数据"
     if tool == "codex":
         header = f"---\nname: harness-update\ndescription: {description}。\n---\n"
         request = "更新源路径来自本次用户消息中随技能提供的描述；如果消息里没有路径，就读取 `.harness/update.json` 的 source，仍没有则询问用户。"
@@ -346,7 +346,7 @@ def update_command_text(tool):
    `python3 .harness/run.py update --dry-run --source "<路径>"`；
    没有提供、但 `.harness/update.json` 或 HARNESS_UPDATE_SOURCE 有源时运行
    `python3 .harness/run.py update --dry-run`。
-   若完全没有更新源，询问用户要 ai-harness-kit 的本地 checkout 路径；不要猜。
+   若完全没有更新源，询问用户要 starlink-harness 的本地 checkout 路径；不要猜。
 3. 读取预检 JSON：若命令失败、`conflicts_replaced` 非空或预检没有通过，立即停止并报告，
    不要自动使用 `--replace-modified`，也不要手动合并受管文件。
 4. 预检通过后，去掉 `--dry-run` 运行同一条 `python3 .harness/run.py update ...` 命令。
@@ -520,7 +520,7 @@ TRAE 不同版本的 Rules / 自定义 Agent 接口可能不同，本工具不�
 
 def entry_block():
     return ("<!-- ai-harness:begin -->\n"
-            f"## ai-harness-kit {__version__}\n\n"
+            f"## starlink-harness {__version__}\n\n"
             "开始工程任务时读取 `.harness/CONTRACT.md`，按当前 workflow 的 `context_policy` "
             "用 `python3 .harness/run.py task context <id> --role <role>` 获取上下文入口；"
             "不要默认加载全部分析或历史日志。\n"

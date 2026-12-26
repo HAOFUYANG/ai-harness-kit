@@ -13,7 +13,7 @@
 
 > **v0.6.0 更新：** gate 日志 / `worker.log` / `prompt.md` / `check.json` / `worker.json`
 > 已在写入时自动脱敏；新增 `logs summary / show / audit / sanitize` 只读/安全命令；
-> doctor 增加 logs 审计；详见 `ai-harness-kit/development/releases/v0.6-logs.md`。
+> doctor 增加 logs 审计；详见 `starlink-harness/development/releases/v0.6-logs.md`。
 
 ## 1. 任务本地证据：`tasks/<id>/runs/<run-id>/`
 
@@ -101,7 +101,7 @@ runs/<run-id>/
 - 仅作审计/时间线，**不是任务状态真相源**（`task.json` 才是）；
 - 写失败不会让主操作失败（`append_event` 吞掉 IO 异常）；
 - v0.9 起 `logs archive` 支持 run 日志归档、events gzip 轮转与 archive 索引；默认阈值见
-  `ai-harness-kit/development/releases/v0.9-log-rotation.md`；
+  `starlink-harness/development/releases/v0.9-log-rotation.md`；
 - 已有 `logs summary / show / audit / sanitize / archive`；还没有 tail/follow 命令。
 
 ## 3. 和任务状态、交接、记忆的关系

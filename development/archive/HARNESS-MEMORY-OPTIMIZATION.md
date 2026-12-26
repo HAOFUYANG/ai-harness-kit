@@ -4,13 +4,13 @@
 
 
 日期：2026-12-19
-对应实现：ai-harness-kit v0.4.0 本地预览版 / vue3-element-admin-master demo
+对应实现：starlink-harness v0.4.0 本地预览版 / vue3-element-admin-master demo
 
 > **2026-12-19 更新：** v0.5.0 已实现本文 P0 的大部分：`memory add/list/search/show/approve/
 > supersede/stale`、`task claim/checkpoint/handoff/progress`（`progress.json` + `handoffs/`）、
 > owner/branch/commit 字段、`harness-memory` skill、MCP 只读 memory/progress 工具与 doctor 统计。
 > 仍待后续：跨机器 lock/claim 冲突、自动候选记忆、语义检索、repo-wiki 引用。
-> 使用说明见 `ai-harness-kit/development/releases/v0.5-memory.md`。
+> 使用说明见 `starlink-harness/development/releases/v0.5-memory.md`。
 
 ## 结论
 

@@ -1,10 +1,10 @@
 # Harness 0.7.0 运行机制审计
 
 > **v0.8.0 更新：** 第 4 项已实现自动任务进度分析（`progress.auto.json` + `task progress`）；
-> 第 8 项日志轮转已在 v0.9.0 实现（`ai-harness-kit/development/releases/v0.9-log-rotation.md`）。
+> 第 8 项日志轮转已在 v0.9.0 实现（`starlink-harness/development/releases/v0.9-log-rotation.md`）。
 
 
-审计对象：`ai-harness-kit`（v0.7.0）与已升级的 `vue3-element-admin-master` demo。  
+审计对象：`starlink-harness`（v0.7.0）与已升级的 `vue3-element-admin-master` demo。
 本次审计不只读文档，也跑了单元测试、CLI、demo 的 `doctor`/`logs` 和 upgrade 幂等检查。
 
 ## 结论

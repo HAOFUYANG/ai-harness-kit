@@ -1,4 +1,4 @@
-# ai-harness-kit 开发资料
+# starlink-harness 开发资料
 
 > 仅供 Harness 维护者使用；不属于用户文档，也不会被安装到业务项目的 `.harness/`。
 

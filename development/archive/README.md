@@ -8,7 +8,7 @@
 - 旧文档中 `logs archive` 的“设计未实现”描述已过期；v0.9 已实现。
 - demo 引导文档针对的是 v0.4/0.5 时的演示流程，现在 demo 已在 v0.10.0。
 
-权威的当前文档在 `ai-harness-kit/development/releases/v0.4-preview.md` … `v0.10-harness-update.md` 和本目录上一级的
+权威的当前文档在 `starlink-harness/development/releases/v0.4-preview.md` … `v0.10-harness-update.md` 和本目录上一级的
 `HISTORY.md` / `DECISIONS.md` / `TODO.md`。
 
 ## 文件索引

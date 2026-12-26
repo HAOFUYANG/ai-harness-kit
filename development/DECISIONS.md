@@ -32,6 +32,7 @@
 | D-025 | **新增 starlink-task 代码研发流程** | 新增 developer 角色与 `starlink-task` 工作流，覆盖前端/后端/全栈；用 `workflow.skill_files` 将 `.harness/skills/starlink-task/SKILL.md` 放入 `must_read`，步骤通过 `uses: skill:starlink-task` 声明 skill 接入。命令名由 workflow.command 指定为 `starlink-task`，不再强制 `harness-` 前缀。 |
 | D-026 | **npm 入口与 OpenCode 全局 `/starlink-init`** | 以 `starlink-harness` npm 包提供 Node 启动器，转调包内 Python Harness；`postinstall` 写入 `~/.config/opencode/commands/starlink-init.md`，全局命令执行 `starlink-harness init --tools opencode`。`postinstall` 不覆盖非本包管理的同名命令；`--ignore-scripts` 时可用 `install-opencode-command` 补装。 |
 | D-027 | **把 Harness 状态侧边栏做进同一 npm 包** | 新增 `./tui` 导出（只读 Harness 任务/证据/上下文面板 + `/harness-status`）；通过 `cli.json plugins` 加载（写入本包绝对安装目录，本地 tarball 可直接加载），`postinstall` 自动启用；不复制 `opencode-sidebar-tui` 的 sqlite、auth、provider budget、auto-todo，也不依赖鼠标；Windows 路径用 node:path；`STARLINK_NO_TUI=1` 可跳过，`uninstall-opencode` 清理 npm 10 不会自动移除的全局配置。 |
+| D-028 | **统一命名为 starlink-harness** | 本地目录、GitHub 仓库、Python 项目名、CLI 主命令与文档统一为 `starlink-harness`；npm 包名沿用同一名称。保留 `ai-harness` CLI 兼容别名。 |
 
 ## 一直重申的边界
 

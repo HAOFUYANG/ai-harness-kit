@@ -5,7 +5,7 @@
 
 ## 迁移
 
-根目录下的开发设计/分析/审计/demo 引导文档已迁入 `ai-harness-kit/development/archive/`，
+根目录下的开发设计/分析/审计/demo 引导文档已迁入 `starlink-harness/development/archive/`，
 原文保留；整合后的可读索引/历史/决策/待办由上一级目录的 `README.md`、`HISTORY.md`、
 `DECISIONS.md`、`TODO.md` 提供。
 
@@ -52,7 +52,7 @@ demo-harness-v04-backup.tar.gz  3c8c874cb3e1c3226682e9c1412b6a0653117d0da3325321
 
 ```text
 /Users/haofuyang/Desktop/Harness/
-├── ai-harness-kit/             # harness 源码工程
+├── starlink-harness/             # harness 源码工程
 ├── vue3-element-admin-master/      # demo 项目
 └── harness-report.html             # 对外介绍用 HTML 报告
 ```

@@ -1,6 +1,6 @@
 # 用户文档
 
-这里只放使用 ai-harness-kit 的说明，不放 Harness 自身的开发记录、历史验证或内部报告。
+这里只放使用 starlink-harness 的说明，不放 Harness 自身的开发记录、历史验证或内部报告。
 
 - [安装与升级](installation.md)
 - [Loop worker 协议](loop.md)

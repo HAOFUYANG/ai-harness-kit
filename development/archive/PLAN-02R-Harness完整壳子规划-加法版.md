@@ -1,4 +1,4 @@
-# 方案 2 修订版：ai-harness-kit 的完整 Harness 壳子规划（加法版）
+# 方案 2 修订版：starlink-harness 的完整 Harness 壳子规划（加法版）
 
 > 承接：[方案 1](PLAN-01-项目感知Harness初始化.md)、[参考分析](PLAN-01-参考优秀实践分析.md)  
 > 日期：2026-12-18  
@@ -59,7 +59,7 @@ AGENTS.md
 
 ## 1. 这个 Harness 的完整壳子是什么
 
-ai-harness-kit 不是一个 agent runtime，而是装在仓库里的 **工程协作壳**：
+starlink-harness 不是一个 agent runtime，而是装在仓库里的 **工程协作壳**：
 
 ```text
 ┌──────────────────────────── 业务仓库 ────────────────────────────┐
@@ -291,7 +291,7 @@ opencode.jsonc 或 .opencode/opencode.jsonc   [新增/合并，mcp.servers]
 
 ### 2.3 “内置” Skill 与 “内置” MCP：由 Harness 自带，不是只登记用户自备
 
-这里明确：**ai-harness-kit 自己发布并安装一套 builtin skill 和 builtin MCP**；用户只需要 `init --tools opencode`，不用再去市场另装。
+这里明确：**starlink-harness 自己发布并安装一套 builtin skill 和 builtin MCP**；用户只需要 `init --tools opencode`，不用再去市场另装。
 
 #### 2.3.1 内置 Skill
 
@@ -343,7 +343,7 @@ harnesskit/
 
 | Skill id | 用途 | 参考来源 |
 |---|---|---|
-| `harness-task-protocol` | 如何用现有 task 命令：new/brief/plan/context/delegate/check/loop/finish；何时可宣称完成 | ai-harness-kit 现有协议 + Superpowers「验证后再完成」 |
+| `harness-task-protocol` | 如何用现有 task 命令：new/brief/plan/context/delegate/check/loop/finish；何时可宣称完成 | starlink-harness 现有协议 + Superpowers「验证后再完成」 |
 | `harness-project-context` | 按 `project.md → profile.json → 相关 analysis` 的顺序读项目；区分 verified/inferred/unknown；不读整库 | Agent OS discover/inject；GSD 的新鲜上下文 |
 | `harness-verification` | 交付前必须跑哪些 gate，证据放哪，禁止用“应该通过”代替结果；参考 `check.json` | Superpowers verification-before-completion；GSD VERIFICATION |
 | `harness-subagent-handoff` | 如何写 `subtask` 的 handoff/result；scope、依赖、最小上下文、可选 review | Superpowers fresh subagent/reviewer；BMAD/ECC role + handoff |

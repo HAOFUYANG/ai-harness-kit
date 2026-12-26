@@ -20,7 +20,7 @@
 | v0.9.0 | 日志归档轮转 `logs archive`、events 轮转、retention 配置 | 74 | HARNESS-LOGGING-DESIGN、v0.9 设计 |
 | v0.10.0 | `/harness-update`、`run.py update`、protected snapshot | 79 | 用户提出的更新机制问题 |
 | v0.11.0 | 文件归属层（core/default/custom）、自定义角色/工作流、step 引用 | 84 | 更新机制会影响后续角色/workflow 扩展 |
-| v1.0.0 | 首个正式版；整理名称 ai-harness-kit、文档与验证记录 | 84 | 用户发布 v1.0.0 |
+| v1.0.0 | 首个正式版；整理名称 starlink-harness、文档与验证记录 | 84 | 用户发布 v1.0.0 |
 | v1.0.1 | 日志归档改为纯文本，不生成 zip/gzip/tar 文件 | 84 | 行内规范禁止压缩文件上传 GitLab |
 | v1.1.0 | 可读 task / run / subtask 名称；保留旧 ID 兼容 | 87 | 用户反馈任务目录名不友好 |
 | v1.2.0 | workflow 级 context_policy、task context/evidence/reclassify、finish 校验、loop 反馈预算 | 91 | 用户要求 quick/bugfix/complex 执行机制真正区分 |
@@ -174,8 +174,8 @@
 
 ## 11. v1.0.0：正式版
 
-- 版本 1.0.0 发布；工程、产品与 CLI 名为 `ai-harness-kit`（`ai-harness` 保留兼容别名）。
-- 文档改版为“ai-harness-kit · 产品说明与使用指南”；删去“好在哪”对比 tab，压缩页头，保留概览/能力/执行机制/操作手册/工程结构/版本记录。
+- 版本 1.0.0 发布；工程、产品与 CLI 名为 `starlink-harness`（`ai-harness` 保留兼容别名）。
+- 文档改版为“starlink-harness · 产品说明与使用指南”；删去“好在哪”对比 tab，压缩页头，保留概览/能力/执行机制/操作手册/工程结构/版本记录。
 - 更新版本号、CHANGELOG、README 与 docs；重命名引用与路径，保留历史验证日志里的旧路径证据。
 - 全量 84 tests 通过；demo 与 self-host `.harness` 均升级到 1.0.0，status.drift=[]。
 

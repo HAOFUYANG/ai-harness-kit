@@ -4,6 +4,7 @@
 
 本版整合 v1.0.0 之后的全部改动（开发阶段曾用 1.1.0 / 1.2.0 编号）：
 
+- 工程目录、GitHub 仓库、Python 项目名与 CLI 主命令统一为 `starlink-harness`；`ai-harness` 保留为兼容别名。
 - 新增 npm 全局包 `starlink-harness`：`npm install -g starlink-harness` 的 `postinstall` 写入 OpenCode 全局命令 `/starlink-init`；Node 启动器调用内置 Python 运行时，可为当前项目安装 `.harness` 与 OpenCode 入口。
 - 同一 `starlink-harness` npm 包新增只读 Harness TUI 状态侧边栏和 `/harness-status`：展示未完成任务、check 是否过期、待补 evidence、review、子任务和 session context 用量；只读 `.harness` 与宿主 API，不读 sqlite/auth、不运行 git/shell。全局安装把包的绝对安装目录写入 OpenCode `cli.json`（本地 tarball 可直接加载），卸载前用 `starlink-harness uninstall-opencode` 清理全局命令与 TUI 配置。
 - workflow 新增 `context_policy`：`quick` 用 minimal-just-in-time，`bugfix` 用 evidence-first，`complex` 用 survey-then-decide。
@@ -32,7 +33,7 @@
 - 首个正式版：整合从 v0.4 到 v0.11 的项目分析、任务协议、角色与工作流、质量门禁、受限循环、项目记忆、交接、日志脱敏/归档、安全更新与恢复。
 - 包含文件归属分层（core / default / custom）、`.harness/custom/` 自定义角色与工作流、结构化 step `uses` 引用（仅声明，不自动执行）。
 - 兼容 v0.11.0 的文件格式与命令语义；84 个自动化测试通过；自举验证用 Harness 自身完成了升级、bugfix、gates 与交付。
-- 包名 `ai-harness-kit` 与 CLI `ai-harness` 保持不变；工程名与源码目录为 `ai-harness-kit`。
+- 包名 `starlink-harness` 与 CLI `ai-harness` 保持不变；工程名与源码目录为 `starlink-harness`。
 
 ## 0.11.0 — 2026-12-20（本地预览）
 

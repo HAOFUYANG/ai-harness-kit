@@ -21,7 +21,7 @@
 - 每条检查包含：编号、P0/P1/P2、检查项、检查方法、合格标准、证据材料。
 - 唯一 Markdown 参考文档：`design-rules/ui-structure-reference.md`。
 
-## 接入 ai-harness-kit 的方式
+## 接入 starlink-harness 的方式
 
 - workflow / role 到文档的映射在 `harnesskit/standards_catalog.json`（随 runtime 安装），
   不在标准目录内。
@@ -43,4 +43,4 @@
   和来源 JSON 已移到源码仓库 `development/standards-reference/`，不随标准包安装。
 - 原上游要求的 `ocr scan`、codebase-memory MCP 等外部步骤不在本包里提供实现；
   接入前需先确认工具可用、如何留证和失败时如何处理。
-- 不把上游 `CLAUDE.md` 覆盖到 ai-harness-kit 根目录，也不把它当成当前项目入口。
+- 不把上游 `CLAUDE.md` 覆盖到 starlink-harness 根目录，也不把它当成当前项目入口。

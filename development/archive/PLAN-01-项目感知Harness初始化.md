@@ -1,8 +1,8 @@
 # 方案 1：项目感知的 Harness 初始化（Project-Aware Init）
 
-> 对象：ai-harness-kit / `ai-harness-kit` v0.3.1  
-> 目标项目：`vue3-element-admin-master`（Vue 3 企业级中后台前端）  
-> 方案性质：设计稿，先定边界、产物、数据模型和验收；暂未改代码。  
+> 对象：starlink-harness / `starlink-harness` v0.3.1
+> 目标项目：`vue3-element-admin-master`（Vue 3 企业级中后台前端）
+> 方案性质：设计稿，先定边界、产物、数据模型和验收；暂未改代码。
 > 核心主张：`init` 之后的 Harness 应包含**从当前仓库实际探测出来的项目事实、规范、质量门禁和协作边界**，而不是一份所有项目都一样的模板。
 
 ---
@@ -23,7 +23,7 @@
 - `quick` 工作流的建议角色还是通用的 `lead, backend, qa`；
 - 没有任何 `tasks/`、验收标准、项目风险或测试现状。
 
-这不是安装失败：ai-harness-kit 当前设计就是把“项目上下文、质量门禁”留给项目自己填。  
+这不是安装失败：starlink-harness 当前设计就是把“项目上下文、质量门禁”留给项目自己填。
 本方案要把这一步变成 **init 时自动分析并生成初稿**。
 
 ---
@@ -468,7 +468,7 @@ python3 harness.py --project <dir> init --tools opencode [--no-analyze] [--dry-r
 
 ---
 
-## 14. 和现有 `ai-harness-kit` 的兼容性
+## 14. 和现有 `starlink-harness` 的兼容性
 
 - 保持现有命令入口：`init` / `upgrade` / `status` / `doctor` / `task` / `check` / `loop` 不变；
 - 现有 9 角色与 4 工作流保持通用，不写死 Vue；通过 `project.md` / `analysis/` / `ownership` 向角色提供项目语境；

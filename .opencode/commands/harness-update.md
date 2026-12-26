@@ -1,5 +1,5 @@
 ---
-description: 安全更新当前项目的 ai-harness-kit，保护已存在的任务等存量数据
+description: 安全更新当前项目的 starlink-harness，保护已存在的任务等存量数据
 ---
 
 # Harness 更新入口
@@ -17,7 +17,7 @@ $ARGUMENTS
    `python3 .harness/run.py update --dry-run --source "<路径>"`；
    没有提供、但 `.harness/update.json` 或 HARNESS_UPDATE_SOURCE 有源时运行
    `python3 .harness/run.py update --dry-run`。
-   若完全没有更新源，询问用户要 ai-harness-kit 的本地 checkout 路径；不要猜。
+   若完全没有更新源，询问用户要 starlink-harness 的本地 checkout 路径；不要猜。
 3. 读取预检 JSON：若命令失败、`conflicts_replaced` 非空或预检没有通过，立即停止并报告，
    不要自动使用 `--replace-modified`，也不要手动合并受管文件。
 4. 预检通过后，去掉 `--dry-run` 运行同一条 `python3 .harness/run.py update ...` 命令。

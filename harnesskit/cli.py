@@ -17,7 +17,7 @@ from .templates import TOOLS
 
 
 def parser():
-    result = argparse.ArgumentParser(prog="ai-harness-kit", description="多工具工程 Harness、任务与有界 Loop")
+    result = argparse.ArgumentParser(prog="starlink-harness", description="多工具工程 Harness、任务与有界 Loop")
     result.add_argument("--version", action="version", version=__version__)
     result.add_argument("--project", default=".", help="目标项目目录，默认为当前目录")
     commands = result.add_subparsers(dest="command", required=True)
@@ -36,7 +36,7 @@ def parser():
                          help="重新扫描并更新 profile.json / project.md（默认即刷新；保留参数用于显式表达）")
     analyze.add_argument("--dry-run", action="store_true", help="只显示将写入的文件，不修改项目")
     update = commands.add_parser("update", help="用外部 harness 源码更新本项目，保护 task 等存量数据")
-    update.add_argument("--source", help="新的 ai-harness-kit checkout 路径")
+    update.add_argument("--source", help="新的 starlink-harness checkout 路径")
     update.add_argument("--dry-run", action="store_true", help="只预检，不修改项目")
     logs = commands.add_parser("logs", help="查看任务运行日志、审计并脱敏")
     logs_subs = logs.add_subparsers(dest="logs_command", required=True)
@@ -295,8 +295,8 @@ def main(argv=None):
             return 1
         return 0
     except (HarnessError, OSError, UnicodeError, ValueError, KeyError, TypeError) as exc:
-        print(f"ai-harness-kit: {exc}", file=sys.stderr)
+        print(f"starlink-harness: {exc}", file=sys.stderr)
         return 2
     except KeyboardInterrupt:
-        print("ai-harness-kit: 已中断；已完成的轮次及日志保留，可重新运行", file=sys.stderr)
+        print("starlink-harness: 已中断；已完成的轮次及日志保留，可重新运行", file=sys.stderr)
         return 130
