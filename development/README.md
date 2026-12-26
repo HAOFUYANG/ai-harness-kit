@@ -2,7 +2,7 @@
 
 > 仅供 Harness 维护者使用；不属于用户文档，也不会被安装到业务项目的 `.harness/`。
 
-更新时间：2026-12-26（v1.6.0 正式版）。
+更新时间：2026-12-26（v1.7.0 正式版）。
 这里记录**为什么这样设计、做过什么、接下来做什么**，不是逐字聊天记录。
 版本化的用户变更摘要仍在仓库根目录的 [CHANGELOG](../CHANGELOG.md)。
 
@@ -12,7 +12,7 @@
 2. [DECISIONS.md](DECISIONS.md) — 不随实现改变的约束/设计原则。
 3. [TODO.md](TODO.md) — 未实现项、设计缺口、下一步优先级。
 4. [archive/README.md](archive/README.md) — 历史 PLAN / ANALYSIS / 审计 / 设计原稿索引（原文保留）。
-5. 当前版本发布说明见 [CHANGELOG](../CHANGELOG.md) 的 1.6.0 章节；历史发布说明在 `releases/`。
+5. 当前版本发布说明见 [CHANGELOG](../CHANGELOG.md) 的 1.7.0 章节；历史发布说明在 `releases/`。
 6. HTML 产品报告：[harness-report.html](../harness-report.html)（位于工程根目录）。
 
 ## 维护约定
@@ -25,11 +25,11 @@
 
 ## 当前快照
 
-- 版本：`1.6.0`
-- 测试：161 个 Python + 8 个 Node（原生 arm64 Python 3.11）通过
+- 版本：`1.7.0`
+- 测试：165 个 Python + 8 个 Node（原生 arm64 Python 3.11）通过
 - 内置 skill / MCP：v0.7.0 起不安装
-- 当前 demo：`nestjs-ai-socket-gateway`（Node 后端），其 `.harness` 已在 1.4.0 上完成 npm 链路验证；1.6.0 增加标准包定制化清理与 quick/complex 模式标注。此前场景记录见 [validation/](validation/)。
+- 当前 demo：`nestjs-ai-socket-gateway`（Node 后端），其 `.harness` 已在 1.4.0 上完成 npm 链路验证；1.7.0 修复执行分析发现的确认标识、重复 gate、question 工具、文档级技术栈降级与 update 路径持久化问题。此前场景记录见 [validation/](validation/)。
 - 日志能力：自动脱敏、`logs summary/show/audit/sanitize/archive`、events 轮转
 - 更新能力：`/harness-update` + `python3 .harness/run.py update [--source PATH] [--dry-run]`
-- 最新发布：`v1.6.0` 正式版，见 [CHANGELOG](../CHANGELOG.md)
+- 最新发布：`v1.7.0` 正式版，见 [CHANGELOG](../CHANGELOG.md)
 - 自定义能力：`.harness/custom/{roles,workflows}/*.json`，step `uses` 可声明 skill / mcp / doc 等引用（仅声明）

@@ -123,7 +123,8 @@ class PlanApprovalTest(unittest.TestCase):
         self.assertIn("无需等待用户确认", quick_command)
         self.assertIn("task approve-plan", complex_command)
         self.assertIn("用户未明确确认前不得进入实现", complex_command)
-        self.assertIn("非交互运行无法取得用户确认时停在方案阶段", complex_command)
+        self.assertIn("非交互运行禁止调用 question", complex_command)
+        self.assertIn("无法取得确认时停在方案阶段", complex_command)
 
     def test_complex_progress_state_reports_plan_approval(self):
         task = new_task(self.root, COMPLEX, "复杂改动", "complex-progress", acceptance=["ok"])

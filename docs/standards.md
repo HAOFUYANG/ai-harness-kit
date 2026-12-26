@@ -47,11 +47,14 @@ Java/Spring 编码规范。
   其余角色专题规范进入 `optional_read`，只在需要时参考。
 - **`research`**：只把标准包入口 `README.md` 作为必读参考。
 
-内置 `enterprise-harness` 声明了 `stack: {languages: ["java"], frameworks: ["spring boot"]}`。
-`task context` 会读取 `.harness/profile.json` 的语言/技术栈；当项目 profile 明确是其它技术栈（例如 TypeScript +
-Jest）时，该标准包原本的 `must_read` 文档降级到 `standards.optional_read`（带 `downgraded: true`），
-`standards.packs[].stack_mismatch` 给出项目与标准包声明的差异说明；profile 缺失或为空时保持原路由不变。
-被降级的文档仍可通过 `optional_read` 按需查阅，只借鉴检查方法，不照搬实现约束。
+内置 `enterprise-harness` 按文档声明技术栈：通用的设计总纲、需求迭代、PRD、领域设计、数据设计、
+系统质量文档始终按 workflow/role 路由；`java-coding-standard.md` 声明
+`stack: {languages: ["java"], frameworks: ["spring boot"]}`。`task context` 会读取
+`.harness/profile.json` 的语言/技术栈；当项目 profile 明确是其它技术栈（例如 TypeScript + Jest）时，
+只把不匹配的文档降级到 `standards.optional_read`（带 `downgraded: true`），并在该文档项给出
+`stack_mismatch`（`languages` / `frameworks` / `project`）说明；通用文档仍保留在 `must_read`。
+profile 缺失或为空时保持原路由不变。被降级的文档仍可通过 `optional_read` 按需查阅，只借鉴检查方法，
+不照搬实现约束。
 
 ## 项目自己的标准包
 
@@ -103,6 +106,6 @@ catalog 是用户文件，不在 `standards/` 目录里。custom workflow 的 `c
 
 ## 适用性
 
-企业规范保留通用设计、需求、数据、系统质量与 Java/Spring 编码规范；实现条目当前偏 Java/Spring/MySQL，
-其它技术栈只借鉴检查方法，不照搬具体实现约束。规范是受管文件，升级会更新，不要直接手改；
+企业规范保留通用设计、需求、数据、系统质量与 Java/Spring 编码规范；通用文档始终参与路由，
+Java/Spring 专项文档在技术栈不匹配时按文档降级。规范是受管文件，升级会更新，不要直接手改；
 团队自己的补充写进 `.harness/project.md` 人工补充区。

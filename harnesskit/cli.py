@@ -40,6 +40,8 @@ def parser():
     update = commands.add_parser("update", help="用外部 harness 源码更新本项目，保护 task 等存量数据")
     update.add_argument("--source", help="新的 starlink-harness checkout 路径")
     update.add_argument("--dry-run", action="store_true", help="只预检，不修改项目")
+    update.add_argument("--save-source", action="store_true",
+                        help="将本地更新源路径写入 .harness/update.json（默认不保存，避免本机绝对路径进入仓库）")
     logs = commands.add_parser("logs", help="查看任务运行日志、审计并脱敏")
     logs_subs = logs.add_subparsers(dest="logs_command", required=True)
     logs_summary = logs_subs.add_parser("summary", help="一览任务最近检查、交接与事件")
@@ -212,7 +214,7 @@ def execute(args, root):
         return run_analyze(root, dry_run=args.dry_run)
     if args.command == "update":
         from .update import update_harness
-        return update_harness(root, args.source, dry_run=args.dry_run)
+        return update_harness(root, args.source, dry_run=args.dry_run, save_source=args.save_source)
     if args.command == "scan":
         results = []
         for path in args.paths:

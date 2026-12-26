@@ -1,5 +1,18 @@
 # 更新记录
 
+## 1.7.0 — 2026-12-26
+
+### 执行问题修复
+
+- 命令文本、workflow 与 `CONTRACT.md` 明确区分“方案确认”（`plan_approval.confirmed_by`）与“业务验收确认”（`finish --confirmed-by`），非交互运行最终交付一律填写 `auto:<模型>`。
+- 明确实现后直接运行 `check` 并以其 run 为唯一交付证据，不要先手动重复运行同一组 gate；`check` 的失败日志用于定位修复。
+- 非交互运行禁止调用 `question` 等交互提问工具；quick 需要提问、complex 需要确认时直接把问题/方案作为回复输出并结束本轮。
+- 标准包技术栈降级改为文档级：通用设计/需求/数据/质量规范始终保留在 `must_read`，仅 `java-coding-standard.md` 这类声明 `stack` 的文档在项目技术栈不匹配时降级到 `optional_read`（带 `downgraded: true` 与 `stack_mismatch`）；修正 `stack_mismatch.project` 混入 `package_manager` 等 runtime 键值的问题。
+- `update --source` 默认不把本地绝对路径写入 `.harness/update.json` 与 `last_update.source`；新增 `--save-source` 显式选择持久化以便复用。
+- `task context` 的 `steps[]` 新增 `number`（workflow 原始序号）与 `display`（`N. [mode] title`），按角色过滤后仍保留原始编号。
+- quick 命令提示：需求改变对外响应字段或接口时，将是否同步 README/协议示例写入验收标准或交付说明；文档补充 npm 版本跳过 1.4.1/1.5.0 的说明。
+- 新增 `tests/test_v20_fixes.py` 3 项与更新 `tests/test_update.py` 测试；全量 **165 Python tests OK**，TUI **8 pass**。
+
 ## 1.6.0 — 2026-12-26
 
 ### 标准包清理与模式标注

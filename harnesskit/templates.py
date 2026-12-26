@@ -20,13 +20,13 @@ WORKFLOWS = {
         "roles": ["lead", "developer", "qa"],
         "steps": [
             {"id": "scope", "title": "对齐目标、验收与范围，定位目标代码、直接调用方和相关测试",
-             "description": "核对目标、验收与非目标；信息不足、存在取舍或约束冲突时向用户提问；信息足够时形成实现方案后可直接自主开发，无需等待用户确认。只在有 depends_on、文件/接口重叠或重复故障时再查相关历史任务。",
+             "description": "核对目标、验收与非目标；信息不足、存在取舍或约束冲突时向用户提问；非交互运行不要调用 question 工具，直接把问题作为回复输出并结束本轮。信息足够时形成实现方案后可直接自主开发，无需等待用户确认。只在有 depends_on、文件/接口重叠或重复故障时再查相关历史任务。",
              "roles": ["lead", "developer"]},
             {"id": "implement", "title": "完成最小完整改动并补充必要测试",
              "description": "按项目既有约定实现最小完整改动，同时维护必要测试与调用方；不做范围外重构。",
              "roles": ["lead", "developer"]},
             {"id": "verify-deliver", "title": "运行检查、修复失败、复核差异并交付",
-             "description": "运行项目真实配置的检查，失败则修复重跑；复核差异并记录残余风险，由负责人确认验收。",
+             "description": "直接运行 check 由 Harness 统一执行项目 gate 并保存证据，不要先手动重复运行同一组 gate；失败时看 gate 日志修复重跑；复核差异并记录残余风险，由负责人确认业务验收。",
              "roles": ["lead", "developer", "qa"]},
         ],
         "deliverables": ["最小完整改动与必要测试", "验证记录", "交付说明"],
@@ -56,13 +56,13 @@ WORKFLOWS = {
              "description": "在 plan.md 中写明实现顺序、依赖、文件所有权和每阶段验收；不要跳过计划直接实现。",
              "roles": ["lead"]},
             {"id": "plan-confirm", "title": "向用户提交开发方案与计划，等待用户明确确认",
-             "description": "进入实现前向用户展示 plan.md 的目标、范围、接口/数据契约、步骤、文件所有权、风险与回滚并请求明确确认；用户确认前不得开始开发，也不得自行记录确认；非交互运行无法取得确认时停在方案阶段并报告等待确认。确认后用 task approve-plan 记录，方案变更需重新确认。",
+             "description": "进入实现前向用户展示 plan.md 的目标、范围、接口/数据契约、步骤、文件所有权、风险与回滚并请求明确确认；用户确认前不得开始开发，也不得自行记录确认。非交互运行禁止调用 question 工具，直接把方案与确认请求作为回复输出并结束本轮；无法取得确认时停在方案阶段并报告等待确认。确认后用 task approve-plan 记录，方案变更需重新确认。",
              "roles": ["lead", "product"]},
             {"id": "implement", "title": "逐阶段实现前端、后端或全栈改动与测试，更新上下文",
              "description": "仅在 plan.md 已获用户确认（task approve-plan 有效）后按 plan.md 实现，接口、数据、组件、调用方与必要测试（含错误态）一起维护，持续更新 context.md。",
              "roles": ["frontend", "backend", "developer", "lead"]},
             {"id": "verify", "title": "运行检查与回归，修复失败并记录验证证据",
-             "description": "记录实际命令与结果；失败回到实现修复，不得跳过检查后宣称通过。",
+             "description": "直接运行 check 由 Harness 统一执行项目 gate 并保存证据，不要先手动重复运行同一组 gate；记录实际命令与结果，失败回到实现修复，不得跳过检查后宣称通过。",
              "roles": ["developer", "qa", "lead"]},
             {"id": "review", "title": "独立审查并关闭阻塞问题",
              "description": "检查正确性、回归、安全与验收证据，把审查结论写入 context.md 或交付说明并关闭阻塞问题。",
@@ -131,9 +131,11 @@ CONTRACT = """# 工程协作契约
 
 ## 执行与上下文
 - 快速任务：信息足够、需求明确时形成实现方案后可直接自主开发，无需等待用户确认；遇到需求或约束
-  不确定、多个可行方案取舍、高风险或升级条件时先向用户提问/记录假设，不要猜测。
+  不确定、多个可行方案取舍、高风险或升级条件时先向用户提问/记录假设，不要猜测。非交互运行禁止调用
+  question 等交互提问工具，需要提问时直接把问题作为回复输出并结束本轮。
 - 复杂任务：先维护 `plan.md`，逐阶段更新 `context.md`；在开始实现前向用户展示开发方案并请求明确
-  确认，用户未确认前不得进入实现，也不得伪造确认（非交互运行无法取得确认时应停在方案阶段并报告）。
+  确认，用户未确认前不得进入实现，也不得伪造确认。非交互运行禁止调用 question 等交互提问工具，
+  无法取得确认时应直接把方案与确认请求作为回复输出，停在方案阶段并报告等待确认。
   确认后运行 `python3 .harness/run.py task approve-plan <id> --confirmed-by <确认人/来源>`；若
   `plan.md` 后续变化，原确认失效，需重新请求确认。未确认的复杂任务不能通过 `check`。
 - 每个任务位于 `.harness/tasks/<id>/`；读取 brief.md、task.json 和历史证据后继续。
@@ -163,6 +165,9 @@ CONTRACT = """# 工程协作契约
 - `task finish` 前必须由负责人确认业务验收，并把确认人或来源写入 `--confirmed-by`。交互会话中
   由负责人明确确认后填写；非交互 / 自动化运行无法获得人工确认时不要伪造确认，如实填写
   `auto:<模型>` 等标识并在 `--summary` 中说明这是自动化验收、未经人工确认。
+- 方案确认与业务验收确认是两个独立门禁：`task approve-plan --confirmed-by` 只表示同意开发方案
+  （`plan_approval.confirmed_by`），`task finish --confirmed-by` 表示业务验收确认，二者不得互相替代；
+  非交互运行的最后交付仍按上一条填写 `auto:<模型>`。
 - 任务中断或换人时用 `task checkpoint <id> --summary ... --next ...` 写结构化进度；
   `task handoff <id> --by <你> --to <接手人> ...` 会追加 `handoffs/H-*.md` 并设置 owner。
 - `progress.auto.json` 自动写入 state/next_actions；人工补充的 checkpoint 与它分开保存。
@@ -177,6 +182,7 @@ CONTRACT = """# 工程协作契约
 
 ## 质量与交付
 - 验证命令由项目识别结果（`.harness/profile.json`，Java/Python/Node/前端按项目真实配置探测）生成并写入 `.harness/config.json`，可按项目实际调整；`build` 不在内置工作流中运行，前端项目暂不自动生成单测/E2E 门禁，只做静态检查。`task context` 的 `verification` 列出本次会运行与被跳过的 gate。
+- 实现完成后直接运行 `check`，由 `check` 统一执行项目 gate 并保存唯一交付证据；不要先手动重复运行同一组 gate（需要快速定位时可读 `check` 的失败 gate 日志）。
 - 不得为通过 check 擅自增删改 `.harness/config.json` 的 gates、测试或验收标准；命令不可用或配置有误时停下报告，而不是绕过验证。
 - 只执行受信任的项目命令；配置不是沙箱。不得自动放宽工具权限或绕过审批。
 - 每轮有时限、总轮数上限和停滞检查；失败保留证据，阻塞时明确所需输入。
@@ -275,7 +281,8 @@ def workflow_text(key, workflow=None):
             policy_lines += (
                 "- 方案确认：实现前必须完成 `plan.md` 并获得用户明确确认；确认后运行 "
                 "`python3 .harness/run.py task approve-plan <id> --confirmed-by <确认人/来源>`；"
-                "未确认或方案变更后不得开始实现/通过 check（非交互运行无法确认时停在方案阶段并报告）。\n"
+                "未确认或方案变更后不得开始实现/通过 check（非交互运行禁止调用 question 工具，"
+                "直接把方案与确认请求作为回复输出并结束本轮）。\n"
             )
     skill_line = ""
     if workflow.get("skill_files"):
@@ -344,7 +351,8 @@ def update_command_text(tool):
    两种路径都在写前备份、保护本地修改并检查受保护存量数据；返回中
    `protected_unchanged` 必须为 true。报告 from_version/kit_version、to_version、backup_id、
    changed/removed 数量。若为 false，立即停止，按 `rollback_hint`/backup_id 处理，
-   不要继续改写 task。
+   不要继续改写 task。`update --source` 默认不把本机绝对路径写入 `.harness/update.json`；
+   仅在用户明确要求以后复用本地 checkout 时才附加 `--save-source`。
 5. 更新完成后运行 `python3 .harness/run.py status` 与 `doctor`；提醒用户重新打开会话，
    让新的命令/角色生效。不要声称未实际执行的验证。
 
@@ -374,7 +382,8 @@ def task_command_text(kind, tool):
             f"`.harness/workflows/{kind}.md`。先确认这是代码开发任务，不把它做成调研或纯方案。",
             f"{numbered(2)}概括目标、可观察验收、非目标与受影响的前端 / 后端 / 全栈范围；信息足够就直接执行：\n"
             f"   `python3 .harness/run.py task new {kind} <标题> --accept <验收标准>`。\n"
-            "   从返回 JSON 读取实际任务 ID；用户要求继续已有任务时先 `task show <任务ID>`。",
+            f"   从返回 JSON 读取实际任务 ID；用户要求继续已有任务时先 `task show <任务ID>`。\n"
+            f"   若需求改变对外响应字段或接口，请把是否需要同步 README/协议示例写入验收标准；未写明时按最小改动处理并在交付说明中注明。",
         ]
         if is_quick:
             must_hint = "brief.md、project.md、role prompt（workflow 步骤已在 brief.md 内嵌，不预读 CONTRACT、标准包或历史日志）"
@@ -389,10 +398,11 @@ def task_command_text(kind, tool):
         if is_quick:
             details.append(
                 f"{numbered(4)}需求与约束明确时，形成实现方案后直接自主开发，无需等待用户确认；只有遇到需求不明确、\n"
-                "   约束冲突、多个方案需要取舍、高风险或不确定项时才向用户提问或记录假设。\n"
+                "   约束冲突、多个方案需要取舍、高风险或不确定项时才向用户提问或记录假设；非交互运行禁止调用\n"
+                "   question 等交互提问工具，需要提问时直接把问题作为回复输出并结束本轮。\n"
                 "   只做目标文件、直接调用方和相关测试范围内的最小完整改动与必要测试；\n"
-                "   然后运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，\n"
-                "   前端暂不自动生成单测/E2E；运行前可看 `task context` 的 `verification`），\n"
+                "   完成后直接运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，\n"
+                "   前端暂不自动生成单测/E2E；运行前可看 `task context` 的 `verification`）；不要先手动重复运行同一组 gate，\n"
                 "   失败时看 gate 日志修复并重跑，按 `.harness/config.json` 的 loop 预算控制重试，不自动无限重试。"
             )
             details.append(
@@ -405,7 +415,8 @@ def task_command_text(kind, tool):
                 f"{numbered(4)}先只完成 requirements / architecture / plan-split：把开发方案写入 `plan.md`\n"
                 "   （目标与范围、接口/数据契约、文件所有权、实现步骤、验证方式、风险与回滚）。\n"
                 "   在开始实现前向用户展示方案并请求明确确认；用户未明确确认前不得进入实现，\n"
-                "   也不得自行调用 `approve-plan` 或伪造确认；非交互运行无法取得用户确认时停在方案阶段并报告等待确认。"
+                "   也不得自行调用 `approve-plan` 或伪造确认；非交互运行禁止调用 question 等交互提问工具，\n"
+                "   直接把方案与确认请求作为回复输出并结束本轮，无法取得确认时停在方案阶段并报告等待确认。"
             )
             details.append(
                 f"{numbered(5)}用户明确确认后运行 `python3 .harness/run.py task approve-plan <任务ID> --confirmed-by \"<确认人/来源>\"`\n"
@@ -416,9 +427,9 @@ def task_command_text(kind, tool):
                 "   同时维护必要测试、错误态、接口/数据契约与调用方；不把问题留给下游角色。"
             )
             details.append(
-                f"{numbered(7)}实现后运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，\n"
-                "   前端暂不自动生成单测/E2E；运行前可看 `task context` 的 `verification`）；失败时结合 gate 日志修复并重跑，\n"
-                "   按 `.harness/config.json` 的 loop 预算控制重试，不自动无限重试。"
+                f"{numbered(7)}实现后直接运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，\n"
+                "   前端暂不自动生成单测/E2E；运行前可看 `task context` 的 `verification`）；不要先手动重复运行同一组 gate，\n"
+                "   失败时结合 gate 日志修复并重跑，按 `.harness/config.json` 的 loop 预算控制重试，不自动无限重试。"
             )
             if evidence:
                 lines = "\n".join(
@@ -431,7 +442,9 @@ def task_command_text(kind, tool):
             f"{numbered(closing_index)}check 通过后向负责人汇报变更、检查和仍存风险；负责人确认业务验收后执行\n"
             "   `python3 .harness/run.py task finish <任务ID> --summary \"<交付说明>\" --confirmed-by \"<确认人/来源>\"`。\n"
             "   交互会话由负责人确认后填写负责人标识；非交互运行无法取得人工确认时不要伪造，\n"
-            "   如实填写 `auto:<模型>` 并在 summary 中说明未经人工确认。"
+            "   如实填写 `auto:<模型>` 并在 summary 中说明未经人工确认。\n"
+            "   注意：方案确认（`plan_approval.confirmed_by`）不等于业务验收确认，二者不得互相替代；\n"
+            "   即使方案已获确认，非交互运行的最终交付仍必须填写 `auto:<模型>`。"
         )
         return header + f"""
 # {workflow['title']}任务入口
@@ -500,7 +513,9 @@ def entry_block():
             "`.opencode/commands/<name>.md`，把其余文字当作 `$ARGUMENTS` 并严格按其流程执行。\n"
             "验证范围看 `task context` 的 `verification`；gate 由项目识别与 `.harness/config.json` 决定，`build` 不自动运行。\n"
             "quick 在需求明确时形成方案后可直接自主开发（不确定再向用户提问）；complex 必须先完成 `plan.md`，"
-            "向用户展示方案并取得明确确认（`task approve-plan`）后才能开始开发，未确认任务不能通过 check。\n"
+            "向用户展示方案并取得明确确认（`task approve-plan`）后才能开始开发，未确认任务不能通过 check；"
+            "非交互运行禁止调用 question 等交互提问工具；实现后直接运行 `check`，不要重复手动执行同一组 gate；"
+            "方案确认不等于业务验收确认，非交互运行的 `finish --confirmed-by` 一律填写 `auto:<模型>`。\n"
             "任务入口：`python3 .harness/run.py --help`；版本检查：`python3 .harness/run.py status`。\n"
             "需要时再查 `.harness/workflows/<id>.md` 与 `.harness/roles/<role>.md`；遵循项目原有具体规则。\n"
             "<!-- ai-harness:end -->")

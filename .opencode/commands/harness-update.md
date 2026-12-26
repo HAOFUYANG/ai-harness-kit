@@ -28,7 +28,8 @@ $ARGUMENTS
    两种路径都在写前备份、保护本地修改并检查受保护存量数据；返回中
    `protected_unchanged` 必须为 true。报告 from_version/kit_version、to_version、backup_id、
    changed/removed 数量。若为 false，立即停止，按 `rollback_hint`/backup_id 处理，
-   不要继续改写 task。
+   不要继续改写 task。`update --source` 默认不把本机绝对路径写入 `.harness/update.json`；
+   仅在用户明确要求以后复用本地 checkout 时才附加 `--save-source`。
 5. 更新完成后运行 `python3 .harness/run.py status` 与 `doctor`；提醒用户重新打开会话，
    让新的命令/角色生效。不要声称未实际执行的验证。
 

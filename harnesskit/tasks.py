@@ -342,8 +342,10 @@ def task_context(root, task_id, role=None):
         # Steps without declared roles stay visible to every role.
         if step_roles and role is not None and role not in step_roles:
             continue
-        item = {"id": step.get("id") or f"step-{index}", "title": step.get("title", ""),
-                "roles": step_roles, "mode": mode}
+        title = step.get("title", "")
+        item = {"id": step.get("id") or f"step-{index}", "number": index,
+                "title": title, "roles": step_roles, "mode": mode,
+                "display": f"{index}. [{mode}] {title}"}
         if step.get("description"):
             item["description"] = step["description"]
         if step.get("uses"):

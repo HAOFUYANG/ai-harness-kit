@@ -10,11 +10,11 @@
    - 参与角色：architect, lead, devops
 3. [complex] 按依赖拆解实现步骤，分配互斥文件范围与阶段验收 — 在 plan.md 中写明实现顺序、依赖、文件所有权和每阶段验收；不要跳过计划直接实现。
    - 参与角色：lead
-4. [complex] 向用户提交开发方案与计划，等待用户明确确认 — 进入实现前向用户展示 plan.md 的目标、范围、接口/数据契约、步骤、文件所有权、风险与回滚并请求明确确认；用户确认前不得开始开发，也不得自行记录确认；非交互运行无法取得确认时停在方案阶段并报告等待确认。确认后用 task approve-plan 记录，方案变更需重新确认。
+4. [complex] 向用户提交开发方案与计划，等待用户明确确认 — 进入实现前向用户展示 plan.md 的目标、范围、接口/数据契约、步骤、文件所有权、风险与回滚并请求明确确认；用户确认前不得开始开发，也不得自行记录确认。非交互运行禁止调用 question 工具，直接把方案与确认请求作为回复输出并结束本轮；无法取得确认时停在方案阶段并报告等待确认。确认后用 task approve-plan 记录，方案变更需重新确认。
    - 参与角色：lead, product
 5. [complex] 逐阶段实现前端、后端或全栈改动与测试，更新上下文 — 仅在 plan.md 已获用户确认（task approve-plan 有效）后按 plan.md 实现，接口、数据、组件、调用方与必要测试（含错误态）一起维护，持续更新 context.md。
    - 参与角色：frontend, backend, developer, lead
-6. [complex] 运行检查与回归，修复失败并记录验证证据 — 记录实际命令与结果；失败回到实现修复，不得跳过检查后宣称通过。
+6. [complex] 运行检查与回归，修复失败并记录验证证据 — 直接运行 check 由 Harness 统一执行项目 gate 并保存证据，不要先手动重复运行同一组 gate；记录实际命令与结果，失败回到实现修复，不得跳过检查后宣称通过。
    - 参与角色：developer, qa, lead
 7. [complex] 独立审查并关闭阻塞问题 — 检查正确性、回归、安全与验收证据，把审查结论写入 context.md 或交付说明并关闭阻塞问题。
    - 参与角色：reviewer
@@ -34,4 +34,4 @@
 - 升级为 starlink-task-complex 的情况：不适用
 - 标准包：enterprise-harness；`task context` 会按当前 workflow / role 返回 `standards.must_read`（必读）与 `standards.optional_read`（需要时参考）。
 - 验证：运行项目识别到的全部非 build gate；build 不参与自动验证，前端暂不自动生成单测/E2E 门禁；`task context` 的 `verification` 列出本次将运行/跳过的 gate。
-- 方案确认：实现前必须完成 `plan.md` 并获得用户明确确认；确认后运行 `python3 .harness/run.py task approve-plan <id> --confirmed-by <确认人/来源>`；未确认或方案变更后不得开始实现/通过 check（非交互运行无法确认时停在方案阶段并报告）。
+- 方案确认：实现前必须完成 `plan.md` 并获得用户明确确认；确认后运行 `python3 .harness/run.py task approve-plan <id> --confirmed-by <确认人/来源>`；未确认或方案变更后不得开始实现/通过 check（非交互运行禁止调用 question 工具，直接把方案与确认请求作为回复输出并结束本轮）。

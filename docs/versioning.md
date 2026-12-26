@@ -19,7 +19,8 @@ SemVer：修复兼容问题升 patch，新增兼容能力升 minor，破坏行�
 4. 创建对应 `vX.Y.Z` tag，按团队渠道分发该 tag 的源码、install.sh 或 `npm publish` 包。
 5. 在业务项目用新发布的安装器执行 upgrade；提交业务项目 manifest 和 runtime 的改动，使工程能力版本随业务代码一起可追溯。
 
-源码仓库为 [HAOFUYANG/starlink-harness](https://github.com/HAOFUYANG/starlink-harness)，通过 Git tag、install.sh 与 npm 包 `starlink-harness` 分发，尚未上传 PyPI。当前版本是 1.6.0，初始版本为 0.1.0。
+源码仓库为 [HAOFUYANG/starlink-harness](https://github.com/HAOFUYANG/starlink-harness)，通过 Git tag、install.sh 与 npm 包 `starlink-harness` 分发，尚未上传 PyPI。当前版本是 1.7.0，初始版本为 0.1.0。
+npm 版本可能跳过未完成 staged 审核的版本：1.4.1 与 1.5.0 未单独发布 npm，其修复已包含在 1.6.0 及后续版本中；npm 安装请使用 `@latest` 或已发布版本。
 
 ## 升级与回滚边界
 

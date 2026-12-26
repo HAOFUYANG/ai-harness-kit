@@ -112,22 +112,32 @@ class HarnessFixTest(unittest.TestCase):
             "runtime": {"node": ">=20.12", "package_manager": "npm"},
         }))
 
-    def test_standards_must_read_downgraded_when_project_stack_mismatches(self):
+    def test_generic_standards_remain_for_non_java_project(self):
         self._write_profile(["TypeScript", "JSON", "HTML"])
         task = new_task(self.root, COMPLEX, "任务列表", acceptance=["ok"])
-        context = task_context(self.root, task["id"], "architect")
-        self.assertEqual(context["standards"]["must_read"], [])
-        names = {item["path"].split("/")[-1] for item in context["standards"]["optional_read"]}
-        self.assertIn("domain-design-standard.md", names)
+        architect = task_context(self.root, task["id"], "architect")
+        names = {item["path"].split("/")[-1] for item in architect["standards"]["must_read"]}
         self.assertIn("general-principles-standard.md", names)
-        downgraded = [item for item in context["standards"]["optional_read"] if item.get("downgraded")]
-        self.assertTrue(any(item["path"].endswith("domain-design-standard.md") for item in downgraded))
-        mismatch = context["standards"]["packs"][0]["stack_mismatch"]
-        self.assertEqual(mismatch["pack_languages"], ["java"])
+        self.assertIn("domain-design-standard.md", names)
+        self.assertNotIn("stack_mismatch", architect["standards"]["packs"][0])
+
+        backend = task_context(self.root, task["id"], "backend")
+        backend_must = {item["path"].split("/")[-1] for item in backend["standards"]["must_read"]}
+        self.assertIn("general-principles-standard.md", backend_must)
+        self.assertIn("data-design-standard.md", backend_must)
+        java_doc = next(item for item in backend["standards"]["optional_read"]
+                        if item["path"].endswith("java-coding-standard.md"))
+        mismatch = java_doc["stack_mismatch"]
+        self.assertEqual(mismatch["languages"], ["java"])
+        self.assertEqual(mismatch["frameworks"], ["spring boot"])
         self.assertIn("TypeScript", mismatch["project"])
-        self.assertFalse(any("/standards/" in item["path"] for item in context["must_read"]))
-        self.assertIn(".harness/standards/enterprise-harness/design-rules/domain-design-standard.md",
-                      context["optional_read"])
+        self.assertNotIn("package_manager", mismatch["project"])
+        quality = next(item for item in backend["standards"]["optional_read"]
+                       if item["path"].endswith("system-quality-standard.md"))
+        self.assertNotIn("stack_mismatch", quality)
+        self.assertFalse(any("/standards/" in item["path"]
+                             for item in backend["standards"]["optional_read"]
+                             if item.get("downgraded")))
 
     def test_standards_must_read_kept_for_matching_java_stack(self):
         self._write_profile(["Java"])
@@ -137,6 +147,10 @@ class HarnessFixTest(unittest.TestCase):
         names = {item["path"].split("/")[-1] for item in context["standards"]["must_read"]}
         self.assertIn("domain-design-standard.md", names)
         self.assertIn("general-principles-standard.md", names)
+        backend = task_context(self.root, task["id"], "backend")
+        java_doc = next(item for item in backend["standards"]["optional_read"]
+                        if item["path"].endswith("java-coding-standard.md"))
+        self.assertNotIn("stack_mismatch", java_doc)
 
     # --- runtime hygiene / entry texts -----------------------------------
     def test_gitignore_and_run_py_prevent_bytecode_in_project(self):

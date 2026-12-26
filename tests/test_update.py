@@ -48,7 +48,7 @@ class UpdateCommandTest(unittest.TestCase):
         self.assertEqual(config["schema_version"], 1)
         self.assertIsNone(config["source"])
 
-    def test_dry_run_apply_preserves_data_and_remembers_source(self):
+    def test_dry_run_apply_preserves_data_and_saves_source_when_requested(self):
         before = protected_snapshot(self.root)
         task_before = (self.root / task_path("update-test", "task.json")).read_bytes()
         code, preview = self.run_main("update", "--dry-run", "--source", str(SOURCE))
@@ -59,7 +59,7 @@ class UpdateCommandTest(unittest.TestCase):
         self.assertEqual(preview["to_version"], __version__)
         self.assertFalse(read_json(self.root, UPDATE_CONFIG)["source"])
 
-        code, result = self.run_main("update", "--source", str(SOURCE))
+        code, result = self.run_main("update", "--source", str(SOURCE), "--save-source")
         self.assertEqual(code, 0)
         self.assertTrue(result["ok"])
         self.assertTrue(result["protected_unchanged"])
@@ -68,11 +68,27 @@ class UpdateCommandTest(unittest.TestCase):
         config = read_json(self.root, UPDATE_CONFIG)
         self.assertEqual(config["source"], str(SOURCE.resolve()))
         self.assertEqual(config["last_update"]["to_version"], __version__)
+        self.assertEqual(config["last_update"]["source"], str(SOURCE.resolve()))
 
-        # A source saved by a successful update is reused by /harness-update.
+        # A source saved by an explicit --save-source update is reused by /harness-update.
         code, again = self.run_main("update", "--dry-run")
         self.assertEqual(code, 0)
         self.assertEqual(again["source"], str(SOURCE.resolve()))
+
+    def test_update_does_not_persist_local_source_by_default(self):
+        code, result = self.run_main("update", "--source", str(SOURCE))
+        self.assertEqual(code, 0)
+        self.assertTrue(result["ok"])
+        config = read_json(self.root, UPDATE_CONFIG)
+        self.assertIsNone(config["source"])
+        self.assertIsNone(config["last_update"]["source"])
+        raw = (self.root / UPDATE_CONFIG).read_text(encoding="utf-8")
+        self.assertNotIn(str(SOURCE.resolve()), raw)
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = main(["--project", str(self.root), "update", "--dry-run"])
+        self.assertEqual(code, 2)
+        self.assertIn("没有更新源", err.getvalue())
 
     def test_direct_upgrade_guards_protected_data_and_keeps_user_config(self):
         (self.root / "package.json").write_text(json.dumps({

@@ -65,6 +65,8 @@ starlink-harness status
 项目内的 `/harness-update` 在没有 `.harness/update.json` 源时也会优先使用本机全局
 `starlink-harness upgrade --tools opencode`；如果使用 Git checkout 更新，仍可传
 `--source /path/to/starlink-harness`。两种路径都会检查保护快照并返回 `protected_unchanged`。
+`update --source` 默认不把本机绝对路径写入 `.harness/update.json`，避免机器相关路径随业务仓库提交；
+如需以后复用本地 checkout 源，可显式附加 `--save-source`。
 
 如果 npm 使用了 `--ignore-scripts`、npm 12+ 默认拦截 `postinstall`（出现
 `install-scripts ... blocked` 警告），或全局命令未写入，可手动补装：
@@ -150,22 +152,22 @@ npm uninstall -g starlink-harness
 
 ```bash
 cd /path/to/business-project
-curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.6.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.7.0/install.sh | sh
 ```
 
-这条命令默认安装当前脚本对应的固定版本 v1.6.0。目标项目未初始化时执行 init，已初始化时执行 upgrade；不需要保留源码 checkout，不需要 sudo、pip 或修改 PATH。
+这条命令默认安装当前脚本对应的固定版本 v1.7.0。目标项目未初始化时执行 init，已初始化时执行 upgrade；不需要保留源码 checkout，不需要 sudo、pip 或修改 PATH。
 
 install.sh 已预设 `DEFAULT_REPO=HAOFUYANG/starlink-harness`，无需用户重复提供仓库地址。需要选择工具或目标项目时可附加参数：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.6.0/install.sh \
+curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.7.0/install.sh \
   | sh -s -- --project /path/to/project --tools opencode
 ```
 
 也可以先下载审阅，再运行：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.6.0/install.sh -o /tmp/ai-harness-install.sh
+curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.7.0/install.sh -o /tmp/ai-harness-install.sh
 sh /tmp/ai-harness-install.sh --repo HAOFUYANG/starlink-harness --project /path/to/project --dry-run
 sh /tmp/ai-harness-install.sh --repo HAOFUYANG/starlink-harness --project /path/to/project --tools opencode
 ```

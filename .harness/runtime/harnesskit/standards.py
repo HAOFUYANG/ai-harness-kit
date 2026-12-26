@@ -91,7 +91,10 @@ def _doc_meta(context_map: dict, path: str) -> dict:
     known = context_map.get("documents") or {}
     value = known.get(path) if isinstance(known, dict) else None
     if isinstance(value, dict):
-        return {"title": str(value.get("title") or path), "when": str(value.get("when") or "")}
+        result = {"title": str(value.get("title") or path), "when": str(value.get("when") or "")}
+        if isinstance(value.get("stack"), dict):
+            result["stack"] = value["stack"]
+        return result
     if isinstance(value, str):
         return {"title": value, "when": ""}
     return {"title": path, "when": ""}
@@ -132,8 +135,11 @@ def _project_stack(root: Path) -> dict | None:
                     labels.append(stack[key].strip())
     runtime = profile.get("runtime")
     if isinstance(runtime, dict):
-        labels.extend(str(key) for key in runtime)
-        labels.extend(str(value) for value in runtime.values() if isinstance(value, str))
+        for key, value in runtime.items():
+            if key in {"node", "python", "java", "go", "ruby", "php", "deno", "bun"}:
+                labels.append(str(key))
+            elif key == "package_manager" and isinstance(value, str) and value.strip():
+                labels.append(value.strip())
     if not labels:
         return None
     tokens: set[str] = set()
@@ -142,11 +148,11 @@ def _project_stack(root: Path) -> dict | None:
     return {"tokens": tokens, "text": " ".join(labels).lower(), "labels": sorted(set(labels))}
 
 
-def _stack_mismatch(meta: dict, project: dict | None) -> dict | None:
-    """Return mismatch details when a pack declares a stack the project lacks.
+def _stack_mismatch(meta: dict, project: dict | None, *, scope: str = "pack") -> dict | None:
+    """Return mismatch details when a pack or document declares a stack the project lacks.
 
     Unknown/empty project profiles never downgrade anything: without positive
-    evidence of a different stack the pack routing stays as authored.
+    evidence of a different stack the routing stays as authored.
     """
     stack = meta.get("stack") if isinstance(meta, dict) else None
     if not isinstance(stack, dict) or not project:
@@ -161,17 +167,19 @@ def _stack_mismatch(meta: dict, project: dict | None) -> dict | None:
         return None
     if any(framework in project["text"] for framework in frameworks):
         return None
+    target = "标准包" if scope == "pack" else "规范文档"
     return {
-        "pack_languages": languages,
-        "pack_frameworks": frameworks,
+        "languages": languages,
+        "frameworks": frameworks,
         "project": project["labels"],
-        "note": "项目技术栈与标准包声明不匹配：原本的必读文档已降级为 optional_read，"
+        "note": f"项目技术栈与{target}声明不匹配：相关必读文档已降级为 optional_read，"
                 "只借鉴检查方法，不照搬实现约束。",
     }
 
 
 def _doc_entries(root: Path, context_map: dict, base_relative: str, profile: dict,
-                 names: tuple[str, ...], pack_id: str) -> tuple[list[dict], list[dict]]:
+                 names: tuple[str, ...], pack_id: str,
+                 project_stack: dict | None = None) -> tuple[list[dict], list[dict]]:
     must, optional = [], []
     for name, target in zip(names, (must, optional)):
         values = profile.get(name) if isinstance(profile, dict) else None
@@ -186,14 +194,18 @@ def _doc_entries(root: Path, context_map: dict, base_relative: str, profile: dic
             path = f"{base_relative}/{relative}"
             data = read_bytes(root, path)
             meta = _doc_meta(context_map, relative)
-            target.append({
+            item = {
                 "pack": pack_id,
                 "path": path,
                 "title": meta["title"],
                 "when": meta["when"],
                 "exists": data is not None,
                 "chars": len(data.decode("utf-8", errors="replace")) if data is not None else 0,
-            })
+            }
+            mismatch = _stack_mismatch(meta, project_stack, scope="document")
+            if mismatch:
+                item["stack_mismatch"] = mismatch
+            target.append(item)
     return must, optional
 
 
@@ -268,12 +280,14 @@ def standard_context(root: Path, pack_ids: list[str], workflow_id: str,
                 continue
             must, optional = _doc_entries(root, meta, base_relative,
                                           profiles.get(key) or {}, ("must_read", "optional"),
-                                          pack_id)
-            if mismatch:
-                for item in must:
-                    optional.append(dict(item, downgraded=True))
-                must = []
+                                          pack_id, project_stack=project_stack)
+            effective_must = []
             for item in must:
+                if mismatch or item.get("stack_mismatch"):
+                    optional.append(dict(item, downgraded=True))
+                else:
+                    effective_must.append(item)
+            for item in effective_must:
                 current = seen.setdefault(item["path"], dict(item, required=True))
                 current["required"] = True
             for item in optional:

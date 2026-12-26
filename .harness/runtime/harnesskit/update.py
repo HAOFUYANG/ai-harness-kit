@@ -163,7 +163,8 @@ def _run_source_upgrade(source: Path, root: Path, *, dry_run: bool) -> dict:
     return output
 
 
-def update_harness(root: Path, source: str | None = None, *, dry_run: bool = False) -> dict:
+def update_harness(root: Path, source: str | None = None, *, dry_run: bool = False,
+                   save_source: bool = False) -> dict:
     """Preflight then apply a harness update from a newer source checkout."""
     root = Path(root).resolve()
     current = manifest(root)
@@ -204,13 +205,17 @@ def update_harness(root: Path, source: str | None = None, *, dry_run: bool = Fal
         return result
 
     config = load_update_config(root)
-    config["source"] = str(source_path)
-    config["last_update"] = {
+    last_update = {
         "at": now(), "from_version": current["kit_version"],
         "to_version": applied.get("kit_version"),
         "backup_id": applied.get("backup_id"),
-        "source": str(source_path),
     }
+    if save_source:
+        config["source"] = str(source_path)
+        last_update["source"] = str(source_path)
+    else:
+        last_update["source"] = None
+    config["last_update"] = last_update
     save_update_config(root, config)
     result["update_config"] = UPDATE_CONFIG
     return result

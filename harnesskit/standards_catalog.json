@@ -5,11 +5,7 @@
       "id": "enterprise-harness",
       "title": "企业级 Harness 规范",
       "entry": "design-rules/README.md",
-      "scope_note": "保留通用需求、设计、数据、质量与 Java/Spring 编码规范；已清理与特定组织或内部技术基线强绑定的文档。技术栈不匹配时只借鉴检查方法，不照搬实现约束。",
-      "stack": {
-        "languages": ["java"],
-        "frameworks": ["spring boot"]
-      },
+      "scope_note": "保留通用需求、设计、数据、质量与 Java/Spring 编码规范；已清理与特定组织或内部技术基线强绑定的文档。通用文档始终按 workflow/role 注入；Java/Spring 专项文档在技术栈不匹配时降级为 optional_read，只借鉴检查方法。",
       "documents": {
         "design-rules/README.md": {
           "title": "规范索引",
@@ -41,7 +37,11 @@
         },
         "design-rules/java-coding-standard.md": {
           "title": "Java / Spring Boot 编码规范",
-          "when": "检查 Java/Spring 编码基础、配置、事务与业务实现。"
+          "when": "检查 Java/Spring 编码基础、配置、事务与业务实现。",
+          "stack": {
+            "languages": ["java"],
+            "frameworks": ["spring boot"]
+          }
         }
       },
       "workflows": {
