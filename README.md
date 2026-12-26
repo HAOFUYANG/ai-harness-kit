@@ -20,6 +20,27 @@ npm 的 `postinstall` 会在 `~/.config/opencode/commands/starlink-init.md` 写�
 如果没写入，运行 `starlink-harness install-opencode-command`。
 初始化后的任务入口由 `.opencode/commands/` 和 `.opencode/agents/` 提供。
 
+`postinstall` 还会把本包的安装目录加入 OpenCode 的全局 TUI 插件配置（因此本地
+tarball 安装也能加载），重启后在
+Harness 项目显示只读的 `HARNESS` 状态侧边栏：当前任务、workflow、check 是否过期、
+待补证据、review、子任务和 session 上下文用量。也可以只用键盘输入 `/harness-status`
+查看相同状态。它不读 OpenCode 的 sqlite / auth 文件，不调用 git / 网络 / shell，
+只读取当前目录的 `.harness/` 和宿主已有 API。
+
+不需要 TUI 时：
+
+```bash
+STARLINK_NO_TUI=1 npm install -g starlink-harness
+starlink-harness uninstall-opencode-tui
+```
+
+卸载前先清理全局命令和 TUI 配置，再卸载包：
+
+```bash
+starlink-harness uninstall-opencode
+npm uninstall -g starlink-harness
+```
+
 更完整的参数、目录定位、卸载和已初始化项目的升级方式见
 [docs/installation.md](docs/installation.md)。
 

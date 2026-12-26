@@ -49,13 +49,60 @@ Node 只负责启动器；Harness 运行时仍是 npm 包内置的 Python 标准
 `STARLINK_PYTHON` 或 `HARNESS_PYTHON` 指定 Python 解释器。初始化后重新加载/重启 OpenCode；
 OpenCode 懒加载命令，首次如果不显示 `/starlink-init`，稍等或重开一次。
 
-卸载：
+## 自带 OpenCode 状态侧边栏
+
+同一 npm 包的 `./tui` 导出是一个可选的 OpenCode V2 TUI 插件。全局安装时
+`postinstall` 会把本包的绝对安装目录加到 `~/.config/opencode/cli.json` 的 `plugins`
+（而不是要求先从 npm registry 解析包名，所以本地 tarball 也可用）；
+重新加载 OpenCode 后，在有 `.harness/` 的项目侧边栏会出现 `HARNESS` 区块：
+
+- 当前未完成任务的 workflow、状态、roles
+- check 是否通过 / 已过期
+- 待补 evidence、独立 review、子任务收集进度
+- 当前 OpenCode session 的 context tokens 和费用（如果宿主提供）
+
+纯键盘入口是 `/harness-status`；它显示与侧边栏相同的任务摘要。
+插件只读 `.harness/tasks` / `workflow` / `profile` 和宿主已有 session API；
+不读 sqlite、`auth.json`，不发网络请求，不运行 git / shell。Windows 路径统一用
+`node:path` 处理，不依赖鼠标操作。
+
+如果侧边栏没有出现，可用诊断文件确认插件是否加载：
 
 ```bash
+STARLINK_TUI_DEBUG_FILE=/tmp/starlink-tui.log opencode
+```
+
+文件出现 `setup` 行表示 TUI 插件已加载；`refresh directory=... available=...` 会显示它
+正在读取哪个目录。没有 `setup` 行时，通常是 `cli.json` 未生效或当前 OpenCode 版本不支持 TUI 插件。
+
+如果 npm 使用 `--ignore-scripts`：
+
+```bash
+starlink-harness install-opencode-tui
+```
+
+不需要侧边栏时：
+
+```bash
+starlink-harness uninstall-opencode-tui
+# 或在安装时跳过
+STARLINK_NO_TUI=1 npm install -g starlink-harness
+```
+
+卸载前先清理本包写入的 OpenCode 命令和 TUI 插件项（当前 npm 10 的全局
+`npm uninstall` 不会执行包内的卸载生命周期脚本，所以这一步不能省）：
+
+```bash
+starlink-harness uninstall-opencode
 npm uninstall -g starlink-harness
 ```
 
-`postuninstall` 只会删除带 `starlink-harness:managed` 标记的全局 `starlink-init.md`。
+`uninstall-opencode` 会删除带 `starlink-harness:managed` 标记的全局 `starlink-init.md`，
+并从 OpenCode `cli.json` 的 plugins 中移除本包的安装路径；不会动其他插件。
+也可以分开执行 `uninstall-opencode-command` 和 `uninstall-opencode-tui`。
+
+> 说明：TUI 仅是 OpenCode V2 适配层；Claude Code、Codex、TRAE 仍使用各自的命令/规则入口，
+> 不受这个插件影响。Windows 上可按需通过 `STARLINK_NO_TUI=1` 或上述停用命令回退到纯 CLI。
 
 ## Git 仓库与一键安装
 

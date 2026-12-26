@@ -1,14 +1,16 @@
 {
   "name": "starlink-harness",
   "version": "1.0.1",
-  "description": "Starlink Harness for OpenCode: initialize a local, evidence-first AI engineering workflow in any project with /starlink-init.",
+  "description": "Starlink Harness for OpenCode: initialize a local, evidence-first engineering workflow with /starlink-init and inspect Harness task, gate, evidence and context state in the sidebar.",
   "license": "MIT",
+  "type": "module",
   "bin": {
-    "starlink-harness": "bin/starlink-harness.js"
+    "starlink-harness": "bin/starlink-harness.cjs"
   },
   "scripts": {
     "postinstall": "node scripts/postinstall.cjs",
-    "postuninstall": "node scripts/postuninstall.cjs"
+    "postuninstall": "node scripts/postuninstall.cjs",
+    "test:tui": "node --test tests/test_tui_board.mjs tests/test_opencode_tui_config.mjs tests/test_tui_session_usage.mjs"
   },
   "files": [
     "bin/",
@@ -22,7 +24,11 @@
     "docs/",
     "pyproject.toml",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "tui/",
+    "tests/test_tui_board.mjs",
+    "tests/test_opencode_tui_config.mjs",
+    "tests/test_tui_session_usage.mjs"
   ],
   "engines": {
     "node": ">=18",
@@ -43,5 +49,8 @@
     "coding-agent",
     "workflow",
     "evidence"
-  ]
+  ],
+  "exports": {
+    "./tui": "./tui/index.tsx"
+  }
 }

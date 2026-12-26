@@ -8,6 +8,8 @@ const {
   commandPath,
   installOpencodeCommand,
   removeOpencodeCommand,
+  installOpencodeTuiPlugin,
+  removeOpencodeTuiPlugin,
 } = require('../lib/opencode-command.cjs');
 
 const PACKAGE_ROOT = path.resolve(__dirname, '..');
@@ -22,6 +24,9 @@ function usage() {
   starlink-harness <harness.py 子命令> ...         透传给 Harness Python CLI
   starlink-harness install-opencode-command        安装全局 OpenCode /starlink-init
   starlink-harness uninstall-opencode-command      移除本包管理的全局命令
+  starlink-harness install-opencode-tui            启用本包的 OpenCode Harness 状态侧边栏
+  starlink-harness uninstall-opencode-tui          停用本包的 OpenCode 状态侧边栏
+  starlink-harness uninstall-opencode              清理本包写入的 OpenCode 命令和 TUI 配置
   starlink-harness opencode-command-path           显示将写入的全局命令路径
 
 安装：
@@ -88,6 +93,62 @@ function runUninstallCommand(args) {
     process.stderr.write(`starlink-harness: ${error.message}\n`);
     return 1;
   }
+}
+
+function runInstallTui(args) {
+  if (args.includes('--help') || args.includes('-h')) {
+    process.stdout.write('starlink-harness install-opencode-tui\n');
+    return 0;
+  }
+  if (args.length > 0) fail(`未知参数：${args[0]}`);
+  try {
+    const result = installOpencodeTuiPlugin();
+    const state = result.alreadyInstalled ? '已启用' : '已写入';
+    process.stdout.write(`${state} OpenCode TUI 插件：${result.path}\n`);
+    if (result.changed) process.stdout.write('重新加载或重启 OpenCode 后，侧边栏会出现 HARNESS 状态。\n');
+    return 0;
+  } catch (error) {
+    process.stderr.write(`starlink-harness: ${error.message}\n`);
+    return 1;
+  }
+}
+
+function runUninstallTui(args) {
+  if (args.includes('--help') || args.includes('-h')) {
+    process.stdout.write('starlink-harness uninstall-opencode-tui\n');
+    return 0;
+  }
+  if (args.length > 0) fail(`未知参数：${args[0]}`);
+  try {
+    const result = removeOpencodeTuiPlugin();
+    process.stdout.write(result.changed ? '已从 OpenCode TUI 配置移除 starlink-harness。\n' : 'OpenCode TUI 配置中没有 starlink-harness。\n');
+    return 0;
+  } catch (error) {
+    process.stderr.write(`starlink-harness: ${error.message}\n`);
+    return 1;
+  }
+}
+
+function runUninstallOpenCode(args) {
+  if (args.includes('--help') || args.includes('-h')) {
+    process.stdout.write('starlink-harness uninstall-opencode\n');
+    return 0;
+  }
+  if (args.length > 0) fail(`未知参数：${args[0]}`);
+  let ok = true;
+  try {
+    const commandRemoved = removeOpencodeCommand({ silent: true });
+    const tuiRemoved = removeOpencodeTuiPlugin();
+    if (commandRemoved || tuiRemoved.changed) {
+      process.stdout.write('已清理本包写入的 OpenCode 命令和 TUI 配置。\n');
+    } else {
+      process.stdout.write('没有找到本包写入的 OpenCode 配置。\n');
+    }
+  } catch (error) {
+    ok = false;
+    process.stderr.write(`starlink-harness: ${error.message}\n`);
+  }
+  return ok ? 0 : 1;
 }
 
 function pythonCandidates() {
@@ -157,6 +218,18 @@ if (first === 'install-opencode-command') {
 
 if (first === 'uninstall-opencode-command') {
   process.exit(runUninstallCommand(args.slice(1)));
+}
+
+if (first === 'install-opencode-tui') {
+  process.exit(runInstallTui(args.slice(1)));
+}
+
+if (first === 'uninstall-opencode-tui') {
+  process.exit(runUninstallTui(args.slice(1)));
+}
+
+if (first === 'uninstall-opencode') {
+  process.exit(runUninstallOpenCode(args.slice(1)));
 }
 
 if (first === 'opencode-command-path') {
