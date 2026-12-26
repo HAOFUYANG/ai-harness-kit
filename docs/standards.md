@@ -29,23 +29,25 @@ python3 .harness/run.py task context <任务编号> --role backend
 - `standards.optional_read`：可选参考文档（需要时再读，不自动展开正文）
 - `standards.missing`：缺失的包或文档
 
-读取规范时写清文档路径和规则 ID，例如 `API-001`。规范只提供检查依据；
+读取规范时写清文档路径和规则 ID，例如 `DOMAIN-001`。规范只提供检查依据；
 检查是否通过仍以 `.harness/tasks/<id>/runs/` 的真实命令证据和 `check.json` 为准。
 原 hooks、gates、HTML 视觉参考和上游 skill/CLAUDE/AGENTS 已移到源码仓库
 `development/standards-reference/`，不随标准包安装，也不会自动执行。
+1.6.0 已清理 `enterprise-harness` 中与特定组织或内部技术基线强绑定的文档（aPaaS 技术栈、内部工程初始化、
+组织内通讯 API、AntD/UI 页面基线和 JUnit/Mockito 基线等），只保留通用设计、需求、数据、质量与
+Java/Spring 编码规范。
 
 只有声明了 `context_policy.standard_packs` 的 workflow 才会自动注入规范：
 
 - **`starlink-task-quick`**：`standard_packs` 为空，不自动注入任何标准文档；需要时按
   `reference_reads` 查看 `.harness/standards/enterprise-harness/design-rules/README.md` 索引后再定向读取。
 - **`starlink-task-complex`**：注入 `enterprise-harness`。workflow 级必读只有设计总纲
-  （`general-principles-standard.md`），其余规范按角色路由：`product` 读需求与 PRD，`architect` 读领域/架构/技术栈，
-  `lead` 读需求迭代，`frontend` 读 UI 设计，`backend` 读接口与数据设计，`qa` 读单元测试与系统质量，
-  `reviewer` 读系统质量与单元测试，`devops` 读项目初始化与技术栈，`developer` 读设计总纲；
+  （`general-principles-standard.md`），其余规范按角色路由：`product` 读需求与 PRD，`architect` 读领域设计，
+  `lead` 读需求迭代，`backend` 读数据设计，`qa`/`reviewer` 读系统质量，`developer` 读设计总纲；
   其余角色专题规范进入 `optional_read`，只在需要时参考。
 - **`research`**：只把标准包入口 `README.md` 作为必读参考。
 
-内置 `enterprise-harness` 声明了 `stack: {languages: ["java"], frameworks: ["spring boot", "vue", "ant design vue"]}`。
+内置 `enterprise-harness` 声明了 `stack: {languages: ["java"], frameworks: ["spring boot"]}`。
 `task context` 会读取 `.harness/profile.json` 的语言/技术栈；当项目 profile 明确是其它技术栈（例如 TypeScript +
 Jest）时，该标准包原本的 `must_read` 文档降级到 `standards.optional_read`（带 `downgraded: true`），
 `standards.packs[].stack_mismatch` 给出项目与标准包声明的差异说明；profile 缺失或为空时保持原路由不变。
@@ -101,6 +103,6 @@ catalog 是用户文件，不在 `standards/` 目录里。custom workflow 的 `c
 
 ## 适用性
 
-企业规范默认面向 Java 17 / Spring Boot / MySQL / aPaaS，前端为 Vue 3 + Ant Design Vue。
-技术栈不匹配时只借鉴检查方法，不照搬具体实现约束。规范是受管文件，升级会更新，不要直接手改；
+企业规范保留通用设计、需求、数据、系统质量与 Java/Spring 编码规范；实现条目当前偏 Java/Spring/MySQL，
+其它技术栈只借鉴检查方法，不照搬具体实现约束。规范是受管文件，升级会更新，不要直接手改；
 团队自己的补充写进 `.harness/project.md` 人工补充区。

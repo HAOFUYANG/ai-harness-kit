@@ -5,10 +5,10 @@
       "id": "enterprise-harness",
       "title": "企业级 Harness 规范",
       "entry": "design-rules/README.md",
-      "scope_note": "默认面向 Java 17 / Spring Boot / MySQL / aPaaS，前端为 Vue 3 + Ant Design Vue。技术栈不匹配时只借鉴检查方法，不照搬实现约束。",
+      "scope_note": "保留通用需求、设计、数据、质量与 Java/Spring 编码规范；已清理与特定组织或内部技术基线强绑定的文档。技术栈不匹配时只借鉴检查方法，不照搬实现约束。",
       "stack": {
         "languages": ["java"],
-        "frameworks": ["spring boot", "vue", "ant design vue"]
+        "frameworks": ["spring boot"]
       },
       "documents": {
         "design-rules/README.md": {
@@ -17,63 +17,31 @@
         },
         "design-rules/general-principles-standard.md": {
           "title": "设计总纲",
-          "when": "开始任务前确认原则、边界、章节依赖和“不涉及”判断。"
-        },
-        "design-rules/prd-standard.md": {
-          "title": "PRD 编写规范",
-          "when": "定义需求、业务流程、验收标准和追溯矩阵。"
+          "when": "开始设计或实现前确认原则、章节依赖、设计错误和“不涉及”判断。"
         },
         "design-rules/requirement-iteration-standard.md": {
           "title": "需求迭代说明书",
           "when": "需求新增、变更、取消时登记项目级需求档案。"
         },
-        "design-rules/conceptual-design-standard.md": {
-          "title": "概要设计规范",
-          "when": "编写企业标准概要设计模板、需求边界和应用架构。"
+        "design-rules/prd-standard.md": {
+          "title": "PRD 编写规范",
+          "when": "定义需求、业务流程、验收标准和追溯矩阵。"
         },
         "design-rules/domain-design-standard.md": {
           "title": "领域设计规范",
           "when": "建模实体、值对象、聚合与用例。"
         },
-        "design-rules/architecture-standard.md": {
-          "title": "系统架构设计规范",
-          "when": "设计逻辑/部署架构、技术栈和工程分层。"
-        },
-        "design-rules/tech-stack-standard.md": {
-          "title": "技术栈规范",
-          "when": "核对 Java 17、模块结构、ORM、Feign 与 Redis 基线。"
-        },
-        "design-rules/api-design-standard.md": {
-          "title": "API 设计规范",
-          "when": "设计或检查 URI、DTO、发布/订阅 API 与 Controller。"
-        },
         "design-rules/data-design-standard.md": {
           "title": "数据设计规范",
-          "when": "设计 E-R、DDL、类图、时序图；检查 MySQL/ORM 实现。"
+          "when": "设计 E-R、DDL、类图、时序图、状态图、数据流图；检查 MySQL/ORM 实现。"
         },
         "design-rules/system-quality-standard.md": {
           "title": "系统质量设计规范",
           "when": "检查安全、缓存、可观测性、权限、外部调用和性能。"
         },
-        "design-rules/ui-design-standard.md": {
-          "title": "UI 设计与前端实现规范",
-          "when": "设计或检查页面骨架、Tokens、Split、AntD 与交互底线。"
-        },
-        "design-rules/ui-structure-reference.md": {
-          "title": "页面结构细则",
-          "when": "对齐 page-header / Split M 等页面结构基线。"
-        },
-        "design-rules/unit-test-standard.md": {
-          "title": "单元测试规范",
-          "when": "编写 JUnit5 + Mockito 单测，检查测试准入与覆盖率。"
-        },
-        "design-rules/project-init-standard.md": {
-          "title": "项目初始化规范",
-          "when": "初始化新工程、模块/包结构、配置和 Git。"
-        },
         "design-rules/java-coding-standard.md": {
           "title": "Java / Spring Boot 编码规范",
-          "when": "检查编码基础、Spring 配置、事务与业务实现。"
+          "when": "检查 Java/Spring 编码基础、配置、事务与业务实现。"
         }
       },
       "workflows": {
@@ -85,17 +53,9 @@
             "design-rules/README.md",
             "design-rules/requirement-iteration-standard.md",
             "design-rules/prd-standard.md",
-            "design-rules/conceptual-design-standard.md",
             "design-rules/domain-design-standard.md",
-            "design-rules/architecture-standard.md",
-            "design-rules/tech-stack-standard.md",
-            "design-rules/api-design-standard.md",
             "design-rules/data-design-standard.md",
             "design-rules/system-quality-standard.md",
-            "design-rules/ui-design-standard.md",
-            "design-rules/ui-structure-reference.md",
-            "design-rules/unit-test-standard.md",
-            "design-rules/project-init-standard.md",
             "design-rules/java-coding-standard.md"
           ]
         },
@@ -111,7 +71,9 @@
           "must_read": [
             "design-rules/requirement-iteration-standard.md"
           ],
-          "optional": []
+          "optional": [
+            "design-rules/prd-standard.md"
+          ]
         },
         "product": {
           "must_read": [
@@ -128,26 +90,23 @@
         },
         "architect": {
           "must_read": [
-            "design-rules/domain-design-standard.md",
-            "design-rules/architecture-standard.md",
-            "design-rules/tech-stack-standard.md"
+            "design-rules/domain-design-standard.md"
           ],
           "optional": [
-            "design-rules/conceptual-design-standard.md",
+            "design-rules/data-design-standard.md",
             "design-rules/system-quality-standard.md"
           ]
         },
         "frontend": {
-          "must_read": [
-            "design-rules/ui-design-standard.md"
-          ],
+          "must_read": [],
           "optional": [
-            "design-rules/ui-structure-reference.md"
+            "design-rules/domain-design-standard.md",
+            "design-rules/data-design-standard.md",
+            "design-rules/system-quality-standard.md"
           ]
         },
         "backend": {
           "must_read": [
-            "design-rules/api-design-standard.md",
             "design-rules/data-design-standard.md"
           ],
           "optional": [
@@ -157,29 +116,28 @@
         },
         "qa": {
           "must_read": [
-            "design-rules/unit-test-standard.md",
             "design-rules/system-quality-standard.md"
           ],
-          "optional": []
+          "optional": [
+            "design-rules/data-design-standard.md",
+            "design-rules/java-coding-standard.md"
+          ]
         },
         "reviewer": {
           "must_read": [
-            "design-rules/system-quality-standard.md",
-            "design-rules/unit-test-standard.md"
+            "design-rules/system-quality-standard.md"
           ],
           "optional": [
-            "design-rules/api-design-standard.md",
             "design-rules/data-design-standard.md",
-            "design-rules/ui-design-standard.md",
             "design-rules/java-coding-standard.md"
           ]
         },
         "devops": {
-          "must_read": [
-            "design-rules/project-init-standard.md",
-            "design-rules/tech-stack-standard.md"
-          ],
-          "optional": []
+          "must_read": [],
+          "optional": [
+            "design-rules/data-design-standard.md",
+            "design-rules/system-quality-standard.md"
+          ]
         },
         "developer": {
           "must_read": [
@@ -187,11 +145,7 @@
           ],
           "optional": [
             "design-rules/java-coding-standard.md",
-            "design-rules/api-design-standard.md",
             "design-rules/data-design-standard.md",
-            "design-rules/ui-design-standard.md",
-            "design-rules/ui-structure-reference.md",
-            "design-rules/unit-test-standard.md",
             "design-rules/system-quality-standard.md"
           ]
         }

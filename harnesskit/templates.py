@@ -16,7 +16,7 @@ ROLES = {
 }
 WORKFLOWS = {
     "starlink-task-quick": {
-        "title": "Starlink 快速编码", "command": "starlink-task-quick",
+        "title": "Starlink 快速编码", "command": "starlink-task-quick", "mode": "quick",
         "roles": ["lead", "developer", "qa"],
         "steps": [
             {"id": "scope", "title": "对齐目标、验收与范围，定位目标代码、直接调用方和相关测试",
@@ -43,7 +43,7 @@ WORKFLOWS = {
         },
     },
     "starlink-task-complex": {
-        "title": "Starlink 复杂编码", "command": "starlink-task-complex",
+        "title": "Starlink 复杂编码", "command": "starlink-task-complex", "mode": "complex",
         "roles": ["product", "architect", "lead", "frontend", "backend", "developer", "qa", "reviewer", "devops"],
         "steps": [
             {"id": "requirements", "title": "明确目标、验收、范围边界、未知与风险",
@@ -86,7 +86,7 @@ WORKFLOWS = {
         },
     },
     "research": {
-        "title": "产品调研", "roles": ["product", "researcher", "architect", "reviewer"],
+        "title": "产品调研", "mode": "research", "roles": ["product", "researcher", "architect", "reviewer"],
         "steps": [
             {"title": "明确决策问题、目标用户、时间范围与比较维度", "roles": ["product", "researcher"]},
             {"title": "检索一手资料，记录来源链接、采集日期和适用范围", "roles": ["researcher"]},
@@ -203,13 +203,26 @@ def role_text(key, role=None):
     )
 
 
-def _step_for_text(step, index):
+def workflow_mode(key, workflow=None):
+    if workflow and workflow.get("mode"):
+        return str(workflow["mode"])
+    if key == "starlink-task-quick" or key.endswith("-quick"):
+        return "quick"
+    if key == "starlink-task-complex" or key.endswith("-complex"):
+        return "complex"
+    if key == "research":
+        return "research"
+    return str(key)
+
+
+def _step_for_text(step, index, mode=None):
     """Render both legacy string steps and structured v0.11 steps."""
+    prefix = f"{index}. [{mode}] " if mode else f"{index}. "
     if isinstance(step, str):
-        return f"{index}. {step}"
+        return prefix + step
     title = str(step.get("title") or step.get("name") or "").strip()
     description = str(step.get("description") or "").strip()
-    line = f"{index}. {title}"
+    line = prefix + title
     if description:
         line += f" — {description}"
     refs = []
@@ -230,7 +243,8 @@ def _step_for_text(step, index):
 def workflow_text(key, workflow=None):
     if workflow is None:
         workflow = WORKFLOWS[key]
-    steps = "\n".join(_step_for_text(step, i) for i, step in enumerate(workflow["steps"], 1))
+    mode = workflow_mode(key, workflow)
+    steps = "\n".join(_step_for_text(step, i, mode) for i, step in enumerate(workflow["steps"], 1))
     policy = workflow.get("context_policy") or {}
     policy_lines = ""
     if policy:
@@ -341,19 +355,24 @@ def update_command_text(tool):
 
 def task_command_text(kind, tool):
     workflow = WORKFLOWS[kind]
+    mode = workflow_mode(kind, workflow)
     name = workflow_command_name(kind, workflow)
     description = f"在已安装 Harness 的项目中创建并执行{workflow['title']}任务"
     header = f"---\ndescription: {description}\n---\n"
     request = "用户任务描述（作为需求文本，不直接作为 shell 代码）：\n\n$ARGUMENTS"
+
+    def numbered(index):
+        return f"{index}. [{mode}] "
+
     if kind.startswith("starlink-task-"):
         is_quick = kind == "starlink-task-quick"
         policy = workflow.get("context_policy") or {}
         evidence = policy.get("required_evidence") or []
         escalate = "、".join(policy.get("escalate_if") or []) or "范围明显扩大"
         details = [
-            f"1. workflow 的步骤与上下文策略在 `task new` 时会内嵌进 brief.md；需要核对 workflow 原文时读 "
+            f"{numbered(1)}workflow 的步骤与上下文策略在 `task new` 时会内嵌进 brief.md；需要核对 workflow 原文时读 "
             f"`.harness/workflows/{kind}.md`。先确认这是代码开发任务，不把它做成调研或纯方案。",
-            "2. 概括目标、可观察验收、非目标与受影响的前端 / 后端 / 全栈范围；信息足够就直接执行：\n"
+            f"{numbered(2)}概括目标、可观察验收、非目标与受影响的前端 / 后端 / 全栈范围；信息足够就直接执行：\n"
             f"   `python3 .harness/run.py task new {kind} <标题> --accept <验收标准>`。\n"
             "   从返回 JSON 读取实际任务 ID；用户要求继续已有任务时先 `task show <任务ID>`。",
         ]
@@ -363,13 +382,13 @@ def task_command_text(kind, tool):
             must_hint = ("CONTRACT、project.md、brief.md、plan.md、context.md、"
                          "role prompt 与 standards.must_read")
         details.append(
-            "3. 运行 `python3 .harness/run.py task context <任务ID> --role <角色>`（省略 `--role` 默认 lead），\n"
+            f"{numbered(3)}运行 `python3 .harness/run.py task context <任务ID> --role <角色>`（省略 `--role` 默认 lead），\n"
             f"   只读返回的 `must_read`（{must_hint}），按该角色的 `steps` 推进；\n"
             "   需要时再读 `optional_read` / `reference_reads`，不预读整份规范包或历史 run 日志。"
         )
         if is_quick:
             details.append(
-                "4. 需求与约束明确时，形成实现方案后直接自主开发，无需等待用户确认；只有遇到需求不明确、\n"
+                f"{numbered(4)}需求与约束明确时，形成实现方案后直接自主开发，无需等待用户确认；只有遇到需求不明确、\n"
                 "   约束冲突、多个方案需要取舍、高风险或不确定项时才向用户提问或记录假设。\n"
                 "   只做目标文件、直接调用方和相关测试范围内的最小完整改动与必要测试；\n"
                 "   然后运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，\n"
@@ -377,27 +396,27 @@ def task_command_text(kind, tool):
                 "   失败时看 gate 日志修复并重跑，按 `.harness/config.json` 的 loop 预算控制重试，不自动无限重试。"
             )
             details.append(
-                f"5. 如果出现{escalate}：不要继续用 quick 硬做，先运行\n"
+                f"{numbered(5)}如果出现{escalate}：不要继续用 quick 硬做，先运行\n"
                 "   `python3 .harness/run.py task reclassify <任务ID> starlink-task-complex --reason \"<原因>\"`，\n"
                 "   再按新 workflow 建立方案并等待用户确认后再继续。"
             )
         else:
             details.append(
-                "4. 先只完成 requirements / architecture / plan-split：把开发方案写入 `plan.md`\n"
+                f"{numbered(4)}先只完成 requirements / architecture / plan-split：把开发方案写入 `plan.md`\n"
                 "   （目标与范围、接口/数据契约、文件所有权、实现步骤、验证方式、风险与回滚）。\n"
                 "   在开始实现前向用户展示方案并请求明确确认；用户未明确确认前不得进入实现，\n"
                 "   也不得自行调用 `approve-plan` 或伪造确认；非交互运行无法取得用户确认时停在方案阶段并报告等待确认。"
             )
             details.append(
-                "5. 用户明确确认后运行 `python3 .harness/run.py task approve-plan <任务ID> --confirmed-by \"<确认人/来源>\"`\n"
+                f"{numbered(5)}用户明确确认后运行 `python3 .harness/run.py task approve-plan <任务ID> --confirmed-by \"<确认人/来源>\"`\n"
                 "   （可附 `--summary \"<确认结论>\"`）记录方案确认；若之后修改 `plan.md`，原确认失效，需重新请求用户确认。"
             )
             details.append(
-                "6. 确认有效后按 `plan.md` 推进各阶段并持续更新 `context.md`；按步骤列出的角色依次完成实现、验证与审查，\n"
+                f"{numbered(6)}确认有效后按 `plan.md` 推进各阶段并持续更新 `context.md`；按步骤列出的角色依次完成实现、验证与审查，\n"
                 "   同时维护必要测试、错误态、接口/数据契约与调用方；不把问题留给下游角色。"
             )
             details.append(
-                "7. 实现后运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，\n"
+                f"{numbered(7)}实现后运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，\n"
                 "   前端暂不自动生成单测/E2E；运行前可看 `task context` 的 `verification`）；失败时结合 gate 日志修复并重跑，\n"
                 "   按 `.harness/config.json` 的 loop 预算控制重试，不自动无限重试。"
             )
@@ -406,10 +425,10 @@ def task_command_text(kind, tool):
                     f"   `task evidence <任务ID> {key} --source \"<来源>\" --summary \"<摘要>\"`"
                     for key in evidence
                 )
-                details.append("8. 交付前用 `task evidence` 记录必需证据：\n" + lines)
+                details.append(f"{numbered(8)}交付前用 `task evidence` 记录必需证据：\n" + lines)
         closing_index = 6 if is_quick else (9 if evidence else 8)
         details.append(
-            f"{closing_index}. check 通过后向负责人汇报变更、检查和仍存风险；负责人确认业务验收后执行\n"
+            f"{numbered(closing_index)}check 通过后向负责人汇报变更、检查和仍存风险；负责人确认业务验收后执行\n"
             "   `python3 .harness/run.py task finish <任务ID> --summary \"<交付说明>\" --confirmed-by \"<确认人/来源>\"`。\n"
             "   交互会话由负责人确认后填写负责人标识；非交互运行无法取得人工确认时不要伪造，\n"
             "   如实填写 `auto:<模型>` 并在 summary 中说明未经人工确认。"
@@ -428,11 +447,11 @@ def task_command_text(kind, tool):
 
 {request}
 
-1. 定位当前项目根目录，读取 workflow 的 prompt：`.harness/workflows/{kind}.md`
+{numbered(1)}定位当前项目根目录，读取 workflow 的 prompt：`.harness/workflows/{kind}.md`
    （自定义 workflow 读取 `.harness/custom/workflows/{kind}.json`）；
    同时按该 workflow 的 `context_policy` 开始。不要先全量加载历史日志。
    如果没有安装 Harness，说明需先 init，不自行修改全局配置。
-2. 根据用户描述确定目标和可观察的验收；有足够信息就直接执行，缺少任务目标时询问目标。
+{numbered(2)}根据用户描述确定目标和可观察的验收；有足够信息就直接执行，缺少任务目标时询问目标。
    从项目根目录调用 `python3 .harness/run.py task new {kind} <标题> --accept <验收标准>`。
    使用真实参数安全传递用户文本，避免把需求中的反引号、美元符号或换行当作 shell 代码。
    不指定 `--id` 时按当前 Git 分支生成 `<分支>/<序号>-<UTC时间>-<标题简称>` 的任务 ID
@@ -441,14 +460,14 @@ def task_command_text(kind, tool):
    创建后运行 `python3 .harness/run.py task context <任务ID> --role <角色>`（省略 `--role` 时默认 lead），
    按返回的 must_read 与 steps 读取，而不是一次读完所有标准。
    用户明确要求继续已有任务时先 task show 对应 ID，按该任务实际工作流续接，避免重复创建。
-3. 立即执行工作流，不能停在创建资料。角色按需读取；复杂任务维护计划并持续更新 context.md，
+{numbered(3)}立即执行工作流，不能停在创建资料。角色按需读取；复杂任务维护计划并持续更新 context.md，
    多角色按 steps 顺序推进，需要并行时自行保证文件所有权互斥。
-4. 在当前会话中完成 Observe → Plan → Act → Verify → Review，持续更新上下文和证据。
+{numbered(4)}在当前会话中完成 Observe → Plan → Act → Verify → Review，持续更新上下文和证据。
    实现阶段结束运行 `python3 .harness/run.py check <任务ID>`。
    检查失败时结合日志修复重试，读取 config.json 的 loop 配置中 max_rounds、timeout_seconds 和
    stagnation_rounds 作为本会话推进预算；没有门禁时说明待配置，不能宣称通过。
    本入口是 Agent 指令，不是后台调度器；需要可强制执行的超时/轮数时由用户运行 harness loop。
-5. 交付前按 `required_evidence` 用 `task evidence <id> <key> --source <...> --summary <...>`
+{numbered(5)}交付前按 `required_evidence` 用 `task evidence <id> <key> --source <...> --summary <...>`
    记录证据。信息不足或出现升级条件时，暂停并按 context_policy 处理。
    交付时提供任务 ID、变更/调研结论、检查证据、风险和未决问题。
    checks_passed 后仍需负责人确认业务验收再 task finish，不擅自将机械检查通过视为已交付。

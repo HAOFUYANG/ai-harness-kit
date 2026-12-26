@@ -4,13 +4,13 @@
 
 建议角色：product, researcher, architect, reviewer
 
-1. 明确决策问题、目标用户、时间范围与比较维度
+1. [research] 明确决策问题、目标用户、时间范围与比较维度
    - 参与角色：product, researcher
-2. 检索一手资料，记录来源链接、采集日期和适用范围
+2. [research] 检索一手资料，记录来源链接、采集日期和适用范围
    - 参与角色：researcher
-3. 区分事实、推断与未知，比较成本、收益和风险
+3. [research] 区分事实、推断与未知，比较成本、收益和风险
    - 参与角色：researcher, architect
-4. 提供建议、替代方案、验证实验和决策条件
+4. [research] 提供建议、替代方案、验证实验和决策条件
    - 参与角色：product, architect, reviewer
 
 交付物：来源清单与证据；对比矩阵；建议与待验证假设。

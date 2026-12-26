@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "kit_version": "1.5.0",
+  "kit_version": "1.6.0",
   "installed_at": "2026-10-18T00:20:54.915852+00:00",
-  "updated_at": "2026-12-26T11:01:33.460002+00:00",
+  "updated_at": "2026-12-26T11:09:14.590523+00:00",
   "tools": [
     "opencode"
   ],
@@ -14,17 +14,17 @@
     },
     ".opencode/commands/starlink-task-quick.md": {
       "kind": "file",
-      "sha256": "23f53b6b754ddda1ca5331206a846cf8a80cb6ac0ef6f22461a3aca3f1d7c18b",
+      "sha256": "b34fb54eed08eb7160877742b899f6208a17e9d8c730c126a37a7acd0e2aeb48",
       "tier": "default"
     },
     ".opencode/commands/starlink-task-complex.md": {
       "kind": "file",
-      "sha256": "6da80bb95b49d59aa4ffec1ddab392ae5f4e4c5c574c853c90cc1bce9e581145",
+      "sha256": "77f34b6616af2620a7a3b54995a76b1f1f022a8ebc99fac3fbec7b9483e06fc0",
       "tier": "default"
     },
     ".opencode/commands/harness-research.md": {
       "kind": "file",
-      "sha256": "610fdc2e291f19374cd34cc904584176d7d18f8306d6d6d2a52b3e1ddbc82618",
+      "sha256": "f77fc626f3cc4214c8557b852270bbccbdb713ecfe3466047da2f314c7107d87",
       "tier": "default"
     },
     ".opencode/commands/harness-update.md": {
@@ -84,47 +84,32 @@
     },
     ".harness/workflows/starlink-task-quick.md": {
       "kind": "file",
-      "sha256": "cb5978f3199d290cf6dcccf9d68cd77b0f3e1f3e3a3ebc189d5dc6ba0ccefe25",
+      "sha256": "5862a3bd645092dfa374fa02784356098749289223aa9b9d624e772d54eab546",
       "tier": "default"
     },
     ".harness/workflows/starlink-task-complex.md": {
       "kind": "file",
-      "sha256": "11e155654f6ba0aba82a0f3e0653c737a61499405ec01ffe781b03bc9dfe8a27",
+      "sha256": "32b1745b267ecb9b8a8efb1110c7d6fcdcb56216acffd3872394dec3d26f33d3",
       "tier": "default"
     },
     ".harness/workflows/research.md": {
       "kind": "file",
-      "sha256": "a6854d3d0e7105fb317c4c2030cd1deaae48befc97d96a62cbaa2a12e200e0ca",
+      "sha256": "8d01eb72236b2ffcb47f60d5b5555c8866bd260f57b8ec14137d815b09256a75",
       "tier": "default"
     },
     ".harness/standards/enterprise-harness/INDEX.md": {
       "kind": "file",
-      "sha256": "8bb70639c2f295eba2ddca610b63b14a60b6601934d8c05dee0a2a9edbd7de34",
+      "sha256": "ff532bd374e21f8fa0fb9b16cb21f79dea5a244fbd99b1898f4b847d065cb5b4",
       "tier": "default"
     },
     ".harness/standards/enterprise-harness/PROVENANCE.md": {
       "kind": "file",
-      "sha256": "c4bd5171e85779573dff7d3a290f44e38453171d67b05da85dc6946fcde4d010",
+      "sha256": "1e66fdc022d0f67e4969bbd08dc8fb24adf250aca61652875d9cb9e28e0c2960",
       "tier": "default"
     },
     ".harness/standards/enterprise-harness/design-rules/README.md": {
       "kind": "file",
-      "sha256": "50325db34e871b7548175efaebdaa43c0cdb50fed7379d079b48fb257dc76cbe",
-      "tier": "default"
-    },
-    ".harness/standards/enterprise-harness/design-rules/api-design-standard.md": {
-      "kind": "file",
-      "sha256": "c394d5ed8990dc6ee6fb38d2352b3d014d67b3a1d14486366a4cfcaf2d5d5109",
-      "tier": "default"
-    },
-    ".harness/standards/enterprise-harness/design-rules/architecture-standard.md": {
-      "kind": "file",
-      "sha256": "fd962c339e82c844b05ee2b6ad8a2b88680523cb0ceb3772c283fb8a8186c5d3",
-      "tier": "default"
-    },
-    ".harness/standards/enterprise-harness/design-rules/conceptual-design-standard.md": {
-      "kind": "file",
-      "sha256": "64e80e7010256bbccc5885d8c1b99ffec6d8fd30d494d25b9bd1180a0f16cd94",
+      "sha256": "8c7cdd55df0b38a495aa0427f5486cb227ab8c1deb1a2945b68dc1ab3c432bc7",
       "tier": "default"
     },
     ".harness/standards/enterprise-harness/design-rules/data-design-standard.md": {
@@ -139,7 +124,7 @@
     },
     ".harness/standards/enterprise-harness/design-rules/general-principles-standard.md": {
       "kind": "file",
-      "sha256": "9fff129c59504267245013223164a44ccf550de7ccc5fde87d79a42206889a91",
+      "sha256": "cf00350460046a28560566bc7f0aad381ff45e1eb0e0ba082de57de369aed3c6",
       "tier": "default"
     },
     ".harness/standards/enterprise-harness/design-rules/java-coding-standard.md": {
@@ -152,11 +137,6 @@
       "sha256": "6086bf93c29d7c89c00aeb474df2c2df011596f736e4cf5213522fe88532a44e",
       "tier": "default"
     },
-    ".harness/standards/enterprise-harness/design-rules/project-init-standard.md": {
-      "kind": "file",
-      "sha256": "b613a53ada42e372bf969c398ced8b1e4ac7ef0965571aef7fdc248e55f097bc",
-      "tier": "default"
-    },
     ".harness/standards/enterprise-harness/design-rules/requirement-iteration-standard.md": {
       "kind": "file",
       "sha256": "49dc0d0ac9b12223e1d201bd1bb000aa1beaee8142124864263eb5b54292e37f",
@@ -167,29 +147,9 @@
       "sha256": "d661d00872bcd37582561617f10648cf4506857b6ddd17c7e9dca0712c3a181f",
       "tier": "default"
     },
-    ".harness/standards/enterprise-harness/design-rules/tech-stack-standard.md": {
-      "kind": "file",
-      "sha256": "9e0e58eb97a82fe835ed4026e064bba23488a11d6868a78fe9932309b1ddfc8e",
-      "tier": "default"
-    },
-    ".harness/standards/enterprise-harness/design-rules/ui-design-standard.md": {
-      "kind": "file",
-      "sha256": "367dfeaf76de743309967656e27f8396f5ed3d4581d8ed05e269181222cd0b37",
-      "tier": "default"
-    },
-    ".harness/standards/enterprise-harness/design-rules/ui-structure-reference.md": {
-      "kind": "file",
-      "sha256": "5e37ec197e89287123c71737069bf5fad4fe93fe3a8335ed3c66222bc363aa85",
-      "tier": "default"
-    },
-    ".harness/standards/enterprise-harness/design-rules/unit-test-standard.md": {
-      "kind": "file",
-      "sha256": "d110b85b6aac0edcb4f45396c73f0e5be532ab0baaf3f64e6f532d74009b5f09",
-      "tier": "default"
-    },
     ".harness/runtime/harnesskit/__init__.py": {
       "kind": "file",
-      "sha256": "514275b36db767ab5104750b606ae7d374209b86783d32ab76d10f8d1b946257",
+      "sha256": "bee546aa304f4f1e2024230b7afc00c22a1beb9d336c0632d0e50ecb6856ad33",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/__main__.py": {
@@ -209,7 +169,7 @@
     },
     ".harness/runtime/harnesskit/definitions.py": {
       "kind": "file",
-      "sha256": "28acddea8febb580ef92b8d115149c4f2edc6da03f6e05eebe22aeaae2846017",
+      "sha256": "a1add925699f39c246d26f6611134b63d87efb95b3a4d9496ba9c5b75323ab64",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/events.py": {
@@ -254,12 +214,12 @@
     },
     ".harness/runtime/harnesskit/tasks.py": {
       "kind": "file",
-      "sha256": "bd301a38170397cb2a9cf604c948cfbc942f146d2756302cc42e7a99e112d4f5",
+      "sha256": "e79515cddefe32711f2bf317e9e145f569791d21abc84ed307b6175a23669b56",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/templates.py": {
       "kind": "file",
-      "sha256": "bbb9c89c25763de2adf5ae44cb0adb554465eee8fc7abbcd7a95957de745acc5",
+      "sha256": "b17d3a4e8917a58058ea4982ad73599783388f4d2c43c3871ab29bad9370ec75",
       "tier": "core"
     },
     ".harness/runtime/harnesskit/update.py": {
@@ -269,7 +229,7 @@
     },
     ".harness/runtime/harnesskit/standards_catalog.json": {
       "kind": "file",
-      "sha256": "7a6cb626e00655af51196014ad203ee1d8ac82cbdda63d4fc30797492a081b5e",
+      "sha256": "526e71a84a2af6801f5f1f7349b5839da12cb58dc5cf0bd088ad7c69afbf44f4",
       "tier": "core"
     },
     ".harness/run.py": {
@@ -279,7 +239,7 @@
     },
     "AGENTS.md": {
       "kind": "block",
-      "sha256": "2772b95d0c9f81d37c191ecd367ebe07599e113928a38e84438a242b18a9b2ed",
+      "sha256": "7004bd90098d3163070d1ea53bb83875da2a4c8acf0c3248eabb2ea861f015c1",
       "tier": "default"
     }
   },

@@ -2,7 +2,7 @@
 
 面向 OpenCode 的项目研发工程工具。通过一套轻量 Harness（上下文、规则、角色、工作流、验收门禁）和有界 Loop（执行、验证、反馈、再执行），让新项目和存量项目获得可续接、可审查的交付流程。
 
-当前版本 **1.5.0（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
+当前版本 **1.6.0（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
 
 ## 核心能力
 
@@ -93,7 +93,7 @@ npm uninstall -g starlink-harness
 在业务项目目录中，一键安装 [HAOFUYANG/starlink-harness](https://github.com/HAOFUYANG/starlink-harness) 的固定版本：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.5.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.6.0/install.sh | sh
 ```
 
 脚本默认获取固定版本，自动执行 init 或 upgrade，安装项目规则、OpenCode 命令和独立运行时；无需 sudo 或 pip。需要 Python 3.10+ 和 Git。安装源已预设为远程仓库，也可通过 `--repo` 显式选择其他 Git 仓库。
@@ -303,7 +303,7 @@ AGENTS.md                         OpenCode 工具入口（受管标记区块）
 
 ## 开发资料与版本历史
 
-- [CHANGELOG.md](CHANGELOG.md)：1.5.0 及全部历史版本的变更摘要
+- [CHANGELOG.md](CHANGELOG.md)：1.6.0 及全部历史版本的变更摘要
 - [开发日志索引](development/README.md)、[开发历史 HISTORY](development/HISTORY.md)、[关键设计决策 DECISIONS](development/DECISIONS.md)、[待办 TODO](development/TODO.md)
 - 发布说明 `development/releases/`、历史归档 `development/archive/`、验证记录 `development/validation/`
 - [Context Pack 文件覆盖](docs/context.md)、[标准包与上下文](docs/standards.md)、[企业级规范包](standards/enterprise-harness/INDEX.md)
@@ -317,4 +317,4 @@ python3 -m unittest discover -s tests -v
 python3 harness.py --help
 ```
 
-当前 1.5.0 共 158 个 Python 自动化测试和 8 个 Node 测试；CI 配置了 Linux、macOS、Windows × Python 3.10/3.12/3.13 的矩阵；本地验证结果不能替代尚未运行的 CI。实现架构和边界见 [工程设计](development/design.md)，适配依据见 [官方资料](development/adapters.md)。
+当前 1.6.0 共 161 个 Python 自动化测试和 8 个 Node 测试；CI 配置了 Linux、macOS、Windows × Python 3.10/3.12/3.13 的矩阵；本地验证结果不能替代尚未运行的 CI。实现架构和边界见 [工程设计](development/design.md)，适配依据见 [官方资料](development/adapters.md)。

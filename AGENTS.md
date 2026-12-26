@@ -12,7 +12,7 @@
 
 
 <!-- ai-harness:begin -->
-## starlink-harness 1.5.0
+## starlink-harness 1.6.0
 
 按当前 workflow 的 `context_policy` 用 `python3 .harness/run.py task context <id> --role <role>` 获取上下文入口：`must_read` 必读，`optional_read` / `reference_reads` 需要时参考，`deferred_reads` 默认不读；不要默认加载全部分析或历史日志。
 消息以 `/starlink-task-quick`、`/starlink-task-complex`、`/harness-research`、`/harness-update`、`/starlink-init` 开头时（如 `opencode run` 未展开的斜杠命令），先读取对应命令文件 `.opencode/commands/<name>.md`，把其余文字当作 `$ARGUMENTS` 并严格按其流程执行。

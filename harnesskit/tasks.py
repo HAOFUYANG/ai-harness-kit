@@ -19,7 +19,7 @@ from .events import append_event
 from .redact import redact_file, redact_text, redact_value
 from .storage import HarnessError, atomic, digest, encoded, manifest, now, read_bytes, read_json, safe
 from .definitions import LEGACY_WORKFLOW_ALIASES, load_catalog, role_text_for, resolve_workflow
-from .templates import workflow_text
+from .templates import workflow_mode, workflow_text
 
 PLAN_TEMPLATE = "# 执行计划\n\n记录步骤、依赖、文件所有权和阶段验收。\n"
 
@@ -335,6 +335,7 @@ def task_context(root, task_id, role=None):
             )
 
     all_steps = workflow.get("steps") or []
+    mode = workflow.get("mode") or workflow_mode(workflow_id, workflow)
     steps = []
     for index, step in enumerate(all_steps, 1):
         step_roles = list(step.get("roles") or [])
@@ -342,7 +343,7 @@ def task_context(root, task_id, role=None):
         if step_roles and role is not None and role not in step_roles:
             continue
         item = {"id": step.get("id") or f"step-{index}", "title": step.get("title", ""),
-                "roles": step_roles}
+                "roles": step_roles, "mode": mode}
         if step.get("description"):
             item["description"] = step["description"]
         if step.get("uses"):
@@ -421,6 +422,7 @@ def task_context(root, task_id, role=None):
         "task": {"id": task["id"], "title": task["title"], "status": task["status"],
                  "acceptance": list(task.get("acceptance") or [])},
         "workflow": {"id": workflow_id, "title": workflow.get("title"),
+                     "mode": mode,
                      **({"legacy_from": legacy_from} if legacy_from else {}),
                      "strategy": policy.get("strategy"),
                      "search_scope": policy.get("search_scope"),

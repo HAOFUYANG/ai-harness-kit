@@ -105,11 +105,10 @@ class ContextPolicyTest(unittest.TestCase):
         standard_names = {item["path"].split("/")[-1] for item in context["standards"]["must_read"]}
         self.assertEqual(standard_names, {
             "general-principles-standard.md", "domain-design-standard.md",
-            "architecture-standard.md", "tech-stack-standard.md",
         })
         optional_standards = {item["path"].split("/")[-1]
                               for item in context["standards"]["optional_read"]}
-        self.assertIn("api-design-standard.md", optional_standards)
+        self.assertIn("data-design-standard.md", optional_standards)
         self.assertIn("README.md", optional_standards)
         optional = context["optional_read"]
         self.assertIn(".harness/profile.json", optional)
@@ -128,18 +127,19 @@ class ContextPolicyTest(unittest.TestCase):
         optional = {item["path"].split("/")[-1]
                     for item in backend["standards"]["optional_read"]}
         self.assertEqual(must, {"general-principles-standard.md",
-                                "api-design-standard.md", "data-design-standard.md"})
+                                "data-design-standard.md"})
         self.assertNotIn("java-coding-standard.md", must)
         self.assertIn("java-coding-standard.md", optional)
+        self.assertIn("system-quality-standard.md", optional)
 
         frontend = task_context(self.root, task["id"], "frontend")
         frontend_must = {item["path"].split("/")[-1]
                          for item in frontend["standards"]["must_read"]}
-        self.assertEqual(frontend_must,
-                         {"general-principles-standard.md", "ui-design-standard.md"})
+        self.assertEqual(frontend_must, {"general-principles-standard.md"})
         frontend_optional = {item["path"].split("/")[-1]
                              for item in frontend["standards"]["optional_read"]}
-        self.assertIn("ui-structure-reference.md", frontend_optional)
+        self.assertIn("data-design-standard.md", frontend_optional)
+        self.assertIn("system-quality-standard.md", frontend_optional)
 
         developer = task_context(self.root, task["id"], "developer")
         dev_must = {item["path"].split("/")[-1] for item in developer["standards"]["must_read"]}
@@ -147,7 +147,8 @@ class ContextPolicyTest(unittest.TestCase):
         dev_optional = {item["path"].split("/")[-1]
                         for item in developer["standards"]["optional_read"]}
         self.assertIn("java-coding-standard.md", dev_optional)
-        self.assertIn("unit-test-standard.md", dev_optional)
+        self.assertIn("data-design-standard.md", dev_optional)
+        self.assertIn("system-quality-standard.md", dev_optional)
 
     def test_steps_are_bound_to_roles_and_filtered(self):
         workflows = load_catalog(self.root)["workflows"]
@@ -238,7 +239,7 @@ class ContextPolicyTest(unittest.TestCase):
         enterprise_must = {item["path"].split("/")[-1]
                            for item in payment_context["standards"]["must_read"]
                            if item["pack"] == "enterprise-harness"}
-        self.assertIn("api-design-standard.md", enterprise_must)
+        self.assertIn("data-design-standard.md", enterprise_must)
 
         # Unknown standard packs are a workflow-definition issue, not a silent typo.
         atomic(self.root, ".harness/custom/workflows/broken-std.json", encoded({

@@ -238,9 +238,16 @@ def workflow_record(identifier: str, payload: dict, *, origin: str) -> dict:
     plan_approval = payload.get("plan_approval", False)
     if not isinstance(plan_approval, bool):
         raise HarnessError("workflow.plan_approval 必须是布尔值")
+    default_mode = ("quick" if identifier.endswith("-quick") else
+                    "complex" if identifier.endswith("-complex") else
+                    "research" if identifier == "research" else identifier)
+    mode = payload.get("mode", default_mode)
+    if not isinstance(mode, str) or not mode.strip():
+        raise HarnessError("workflow.mode 必须是非空字符串")
     record = {
         "title": _text(payload.get("title"), "workflow.title"),
         "command": command,
+        "mode": mode.strip(),
         "prompt": f".harness/workflows/{identifier}.md" if origin == "builtin"
         else f"{CUSTOM_WORKFLOWS}/{identifier}.json",
         "roles": _string_list(payload.get("roles", []), "workflow.roles"),

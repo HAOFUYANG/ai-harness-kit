@@ -1,5 +1,14 @@
 # 更新记录
 
+## 1.6.0 — 2026-12-26
+
+### 标准包清理与模式标注
+
+- 清理内置 `enterprise-harness` 规范包中 8 份过度定制化文档：`conceptual-design-standard.md`、`architecture-standard.md`、`tech-stack-standard.md`、`api-design-standard.md`、`ui-design-standard.md`、`ui-structure-reference.md`、`unit-test-standard.md`、`project-init-standard.md`；保留通用需求、设计、数据、质量与 Java/Spring 编码规范，并同步更新索引、来源记录、`standards_catalog.json` 与 `docs/standards.md`。
+- 通用化 `general-principles-standard.md`，移除对企业概设模板、批次与已删除文档的依赖。
+- workflow 新增 `mode` 字段（quick / complex / research）；`workflow_text`、brief.md、`.opencode/commands/*.md` 与 `task context` 的步骤序号后统一标注 `[quick]` / `[complex]` / `[research]`，任务上下文 `workflow` 与每个 `step` 均返回 `mode`。
+- 新增 `tests/test_v19_standards_mode.py` 3 项测试；全量 161 个 Python 测试与 8 个 Node 测试通过。
+
 ## 1.5.0 — 2026-12-26
 
 ### 开发流程：quick 自主开发与 complex 方案确认

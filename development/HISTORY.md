@@ -1,7 +1,7 @@
 # 开发历史
 
 这份文档按“问题 → 决策 → 改动 → 验证”记录迭代，而不是重复 CHANGELOG 的条目。
-当前发布 **v1.5.0**（2026-12-26），158 个 Python + 8 个 Node 测试通过；1.4.0 增加多生态验证识别与门禁选择、build 不参与自动验证及 OpenCode 实测修复，1.4.1 修复发布一致性、升级输出字段、doctor profile 误报与指纹快照问题，1.5.0 明确 quick 自主开发与 complex 方案确认（`plan-confirm` / `task approve-plan` / `plan_approval` 校验）。
+当前发布 **v1.6.0**（2026-12-26），161 个 Python + 8 个 Node 测试通过；1.4.0 增加多生态验证识别与门禁选择、build 不参与自动验证及 OpenCode 实测修复，1.4.1 修复发布一致性、升级输出字段、doctor profile 误报与指纹快照问题，1.5.0 明确 quick 自主开发与 complex 方案确认（`plan-confirm` / `task approve-plan` / `plan_approval` 校验），1.6.0 清理过度定制化的企业规范文档并在任务与命令步骤序号后标注 quick/complex 模式。
 
 任务按分支归档（2026-12-26）：自动任务 ID 改为 `<分支>/<序号>-<UTC时间>-<简称>`，同一分支序号递增；无 Git / detached HEAD 回退 `default`，显式 `--id` 与旧顶层目录兼容；索引、日志、进度与 TUI 支持嵌套任务目录；103 tests。
 清理冗余文件（2026-12-26）：删除 prompts 模板目录、说明性 README、roles/index.json 与内置 complex skill（并入 workflow），workflows/index.json 瘦身为 TUI 摘要；升级按哈希清理旧文件保留自定义文件；101 tests。
@@ -38,6 +38,7 @@
 | v1.3.0 | 仅 OpenCode、workflow 合并与三级阅读、移除子任务/子代理、分支任务命名、冗余清理、npm 升级保护 | 105 Python + 8 Node | 1.3.0 发布整理 |
 | v1.4.0 | 多生态验证识别（Node/Java/Python）、stage/cwd/produces、build 跳过、前端仅静态检查、OpenCode 实测修复 | 143 Python + 8 Node | 1.4.0 发布与全流程验证 |
 | v1.4.1 | 1.4.0 发布一致性与文档修复、upgrade 版本字段、doctor/profile digest 收窄、project.md 快照指纹、gates-unverified 过滤 | 150 Python + 8 Node | 第二轮问题追查修复 |
+| v1.6.0 | 清理 8 份过度定制化的企业规范文档；workflow/命令/task context 步骤序号标注 quick/complex/research 模式 | 161 Python + 8 Node | 用户要求清理企业内部定制规范并标注当前模式 |
 | v1.5.0 | quick 自主开发（不确定再问）；complex 强制先方案后开发，`plan-confirm` + `task approve-plan` + `plan_approval` 校验与进度状态 | 158 Python + 8 Node | 用户要求区分 quick/complex 确认流程 |
 
 ## 1. 起点（v0.1–v0.3）

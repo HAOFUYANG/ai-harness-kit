@@ -118,15 +118,15 @@ class HarnessFixTest(unittest.TestCase):
         context = task_context(self.root, task["id"], "architect")
         self.assertEqual(context["standards"]["must_read"], [])
         names = {item["path"].split("/")[-1] for item in context["standards"]["optional_read"]}
-        self.assertIn("architecture-standard.md", names)
+        self.assertIn("domain-design-standard.md", names)
         self.assertIn("general-principles-standard.md", names)
         downgraded = [item for item in context["standards"]["optional_read"] if item.get("downgraded")]
-        self.assertTrue(any(item["path"].endswith("architecture-standard.md") for item in downgraded))
+        self.assertTrue(any(item["path"].endswith("domain-design-standard.md") for item in downgraded))
         mismatch = context["standards"]["packs"][0]["stack_mismatch"]
         self.assertEqual(mismatch["pack_languages"], ["java"])
         self.assertIn("TypeScript", mismatch["project"])
         self.assertFalse(any("/standards/" in item["path"] for item in context["must_read"]))
-        self.assertIn(".harness/standards/enterprise-harness/design-rules/architecture-standard.md",
+        self.assertIn(".harness/standards/enterprise-harness/design-rules/domain-design-standard.md",
                       context["optional_read"])
 
     def test_standards_must_read_kept_for_matching_java_stack(self):
@@ -135,8 +135,8 @@ class HarnessFixTest(unittest.TestCase):
         context = task_context(self.root, task["id"], "architect")
         self.assertNotIn("stack_mismatch", context["standards"]["packs"][0])
         names = {item["path"].split("/")[-1] for item in context["standards"]["must_read"]}
-        self.assertIn("architecture-standard.md", names)
-        self.assertIn("tech-stack-standard.md", names)
+        self.assertIn("domain-design-standard.md", names)
+        self.assertIn("general-principles-standard.md", names)
 
     # --- runtime hygiene / entry texts -----------------------------------
     def test_gitignore_and_run_py_prevent_bytecode_in_project(self):
