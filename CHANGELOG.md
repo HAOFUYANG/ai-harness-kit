@@ -1,8 +1,8 @@
 # 更新记录
 
-## 1.1.0 — 2026-12-26（当前正式版）
+## 1.3.0 — 2026-12-26（当前正式版）
 
-本版包含破坏性调整：工具支持收缩为仅 OpenCode，移除子任务 / 子 Agent 机制与旧编码 workflow ID；
+版本号 1.1.0 / 1.2.0 已被历史开发标签占用，本版使用 1.3.0。本版包含破坏性调整：工具支持收缩为仅 OpenCode，移除子任务 / 子 Agent 机制与旧编码 workflow ID；
 升级会先备份，安全清理未修改且停用的旧受管文件，并保留任务、配置、自定义定义、人工备注和项目自有文件。
 
 - 编码工作流合并重设计：移除 `quick` / `complex` / `bugfix` / `starlink-task` 新任务入口，只保留 `starlink-task-quick`（scope → implement → verify-deliver，最小按需，不要求 plan / 证据 / 独立 review，可 `task reclassify` 升级）、`starlink-task-complex`（7 步绑定角色，要求 `requirements` / `architecture` / `risks` / `verification` 证据与独立审查）和 `research`；旧任务通过 `workflow.legacy_from` 兼容读取与 finish。

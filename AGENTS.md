@@ -12,7 +12,7 @@
 
 
 <!-- ai-harness:begin -->
-## starlink-harness 1.1.0
+## starlink-harness 1.3.0
 
 按当前 workflow 的 `context_policy` 用 `python3 .harness/run.py task context <id> --role <role>` 获取上下文入口：`must_read` 必读，`optional_read` / `reference_reads` 需要时参考，`deferred_reads` 默认不读；不要默认加载全部分析或历史日志。
 任务入口：`python3 .harness/run.py --help`；版本检查：`python3 .harness/run.py status`。
