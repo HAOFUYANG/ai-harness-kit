@@ -2,12 +2,12 @@
   "schema_version": 1,
   "generated": {
     "by": "ai-harness/analyze",
-    "kit_version": "1.4.0"
+    "kit_version": "1.4.1"
   },
-  "input_digest": "sha256:c0eba99a660cdfe0e0ed09f29995afc7a176cd053116a0e63f93d14b30ebf401",
+  "input_digest": "sha256:07a9189ecc16ad7e9f4375f6606f92953b07af7faf4b4d0faa9cd96c957ec85e",
   "project": {
     "name": "starlink-harness",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "license": "MIT",
     "kind": [
       "application"

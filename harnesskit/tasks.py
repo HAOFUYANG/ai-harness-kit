@@ -951,10 +951,21 @@ def source_fingerprint(root):
     return hashed.hexdigest()
 
 
+def _project_md_for_fingerprint(root):
+    raw = read_bytes(root, ".harness/project.md") or b""
+    text = raw.decode("utf-8", errors="replace")
+    lines = [line for line in text.splitlines(keepends=True)
+             if not line.startswith("> 自动快照 `input_digest`：")]
+    return "".join(lines).encode("utf-8")
+
+
 def evidence_fingerprint(root, task):
     hashed = hashlib.sha256(source_fingerprint(root).encode())
     for name in (".harness/config.json", ".harness/project.md", task_path(task["id"], "brief.md")):
-        hashed.update(read_bytes(root, name) or b"")
+        if name == ".harness/project.md":
+            hashed.update(_project_md_for_fingerprint(root))
+        else:
+            hashed.update(read_bytes(root, name) or b"")
     # Include authored task artifacts, but exclude state and execution logs.
     folder = root / task_path(task["id"], "brief.md")
     for parent, dirs, files in os.walk(folder.parent, followlinks=False):

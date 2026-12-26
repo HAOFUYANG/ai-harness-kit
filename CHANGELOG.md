@@ -1,5 +1,20 @@
 # 更新记录
 
+## 1.4.1 — 2026-12-26
+
+### 发布与安装修复
+
+- 补齐 1.4.0 的源码提交与 `v1.4.0` tag，并同步文档中的版本引用与 GitHub 安装链接；1.4.0 发布时源码仍停留在 1.3.0 且缺少 tag，导致 `v1.4.0` 安装地址不可用。
+- `starlink-harness upgrade` / `/harness-update` 输出新增 `ok`、`project_version`、`from_version`、`to_version`，与 `update` 输出和 `/harness-update` 指引一致。
+- 安装与发布文档补充 npm 12 默认拦截 `postinstall`（需 `--allow-scripts=starlink-harness` 或手动执行 `install-opencode-command` / `install-opencode-tui`）以及 npm 缓存导致 `@latest` 短暂解析旧版本的说明；发布步骤补充 staged publish / approve 流程。
+
+### 诊断与指纹修复
+
+- `profile` 的 `input_digest` 收窄为“文件清单 + manifest/config 内容”，普通源码编辑不再使 profile 判定过期，`doctor` 不再在每次开发改动后误报“profile 可能已过期”。
+- `evidence_fingerprint` 忽略 `.harness/project.md` 中自动生成的 `input_digest` 快照行（人工补充区仍计入），`analyze --refresh` 不会让已通过 check 的 `finish` 失效。
+- `doctor` 在任务 `runs/*/check.json` 中已有覆盖当前 gates 的通过记录时隐藏 `gates-unverified` 静态 gap；未运行过 check 的项目仍会提示。
+- 新增 `tests/test_v17_fixes.py`；全量 150 个 Python 测试与 8 个 Node 测试通过。
+
 ## 1.4.0 — 2026-12-26
 
 ### OpenCode 实测修复

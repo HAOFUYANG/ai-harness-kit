@@ -1,7 +1,7 @@
 # 开发历史
 
 这份文档按“问题 → 决策 → 改动 → 验证”记录迭代，而不是重复 CHANGELOG 的条目。
-当前发布 **v1.3.0**（2026-12-26），105 个 Python + 8 个 Node 测试通过；1.0.1 之后的 workflow 合并、移除子任务/子代理、仅 OpenCode、分支任务命名、冗余清理与 npm 升级加固统一归入 1.3.0。历史文档中 v1.1.0 / v1.2.0 开发阶段编号的内容已并入 1.0.1，与本次 1.1.0 正式版区分。
+当前发布 **v1.4.1**（2026-12-26），150 个 Python + 8 个 Node 测试通过；1.4.0 增加多生态验证识别与门禁选择、build 不参与自动验证及 OpenCode 实测修复，1.4.1 修复发布一致性、升级输出字段、doctor profile 误报与指纹快照问题。
 
 任务按分支归档（2026-12-26）：自动任务 ID 改为 `<分支>/<序号>-<UTC时间>-<简称>`，同一分支序号递增；无 Git / detached HEAD 回退 `default`，显式 `--id` 与旧顶层目录兼容；索引、日志、进度与 TUI 支持嵌套任务目录；103 tests。
 清理冗余文件（2026-12-26）：删除 prompts 模板目录、说明性 README、roles/index.json 与内置 complex skill（并入 workflow），workflows/index.json 瘦身为 TUI 摘要；升级按哈希清理旧文件保留自定义文件；101 tests。
@@ -36,6 +36,8 @@
 | v1.0.1 后续 | 移除子任务/子代理机制，仅保留 OpenCode 适配 | 101 | 用户明确不需要 subAgent/subTask，并要求只保留 OpenCode 配置 |
 | v1.0.1 后续 | 任务按当前 Git 分支归档（分支/序号-时间-简称）并清理冗余文档索引 | 103 | 用户要求任务跟随分支目录、清理冗余文件 |
 | v1.3.0 | 仅 OpenCode、workflow 合并与三级阅读、移除子任务/子代理、分支任务命名、冗余清理、npm 升级保护 | 105 Python + 8 Node | 1.3.0 发布整理 |
+| v1.4.0 | 多生态验证识别（Node/Java/Python）、stage/cwd/produces、build 跳过、前端仅静态检查、OpenCode 实测修复 | 143 Python + 8 Node | 1.4.0 发布与全流程验证 |
+| v1.4.1 | 1.4.0 发布一致性与文档修复、upgrade 版本字段、doctor/profile digest 收窄、project.md 快照指纹、gates-unverified 过滤 | 150 Python + 8 Node | 第二轮问题追查修复 |
 
 ## 1. 起点（v0.1–v0.3）
 

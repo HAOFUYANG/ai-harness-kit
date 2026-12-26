@@ -66,11 +66,20 @@ starlink-harness status
 `starlink-harness upgrade --tools opencode`；如果使用 Git checkout 更新，仍可传
 `--source /path/to/starlink-harness`。两种路径都会检查保护快照并返回 `protected_unchanged`。
 
-如果 npm 使用了 `--ignore-scripts` 或全局命令未写入，可手动补装：
+如果 npm 使用了 `--ignore-scripts`、npm 12+ 默认拦截 `postinstall`（出现
+`install-scripts ... blocked` 警告），或全局命令未写入，可手动补装：
 
 ```bash
 starlink-harness install-opencode-command
+# 需要 TUI 状态侧边栏时
+starlink-harness install-opencode-tui
 ```
+
+npm 12+ 也可以在重装时显式允许脚本：`npm install -g starlink-harness --allow-scripts=starlink-harness`。
+
+如果 `npm install -g starlink-harness@latest` 后 `starlink-harness --version` 仍是旧版本，
+通常是 npm 缓存了旧 packument；运行 `npm install -g starlink-harness@latest --prefer-online`
+或清理 npm 缓存后重新安装并复核版本。
 
 Node 只负责启动器；Harness 运行时仍是 npm 包内置的 Python 标准库代码。可用
 `STARLINK_PYTHON` 或 `HARNESS_PYTHON` 指定 Python 解释器。初始化后重新加载/重启 OpenCode；
@@ -141,22 +150,22 @@ npm uninstall -g starlink-harness
 
 ```bash
 cd /path/to/business-project
-curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.3.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.4.1/install.sh | sh
 ```
 
-这条命令默认安装当前脚本对应的固定版本 v1.3.0。目标项目未初始化时执行 init，已初始化时执行 upgrade；不需要保留源码 checkout，不需要 sudo、pip 或修改 PATH。
+这条命令默认安装当前脚本对应的固定版本 v1.4.1。目标项目未初始化时执行 init，已初始化时执行 upgrade；不需要保留源码 checkout，不需要 sudo、pip 或修改 PATH。
 
 install.sh 已预设 `DEFAULT_REPO=HAOFUYANG/starlink-harness`，无需用户重复提供仓库地址。需要选择工具或目标项目时可附加参数：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.3.0/install.sh \
+curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.4.1/install.sh \
   | sh -s -- --project /path/to/project --tools opencode
 ```
 
 也可以先下载审阅，再运行：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.3.0/install.sh -o /tmp/ai-harness-install.sh
+curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.4.1/install.sh -o /tmp/ai-harness-install.sh
 sh /tmp/ai-harness-install.sh --repo HAOFUYANG/starlink-harness --project /path/to/project --dry-run
 sh /tmp/ai-harness-install.sh --repo HAOFUYANG/starlink-harness --project /path/to/project --tools opencode
 ```
@@ -231,8 +240,12 @@ source 随 manifest 一起备份和恢复。直接从本地 checkout 使用 Pyth
 3. 在临时环境安装旧版 npm 包 → 初始化临时项目并写入自定义配置/任务 → 安装新包 →
    执行 `starlink-harness upgrade --dry-run` 与正式 upgrade，核对 `protected_unchanged=true`
    和 `status` 无 drift。
-4. 发布：`npm publish`（需要 registry 权限）；确认 `npm view starlink-harness version` 为目标版本。
-5. 通知用户执行 `npm install -g starlink-harness@latest`，再在项目目录运行
+4. 发布：先提交并打对应 `vX.Y.Z` tag（避免源码与 npm 包版本不一致），再执行
+   `npx -y npm@latest stage publish` 并按 registry 要求完成 `stage approve`（可能需要浏览器 2FA）；
+   确认 `npm view starlink-harness version` 为目标版本。普通 `npm publish` 在要求 staged publish
+   的 token 下会返回 `E_STAGE_REQUIRED`；发布后如 `@latest` 仍解析到旧版本，使用 `--prefer-online` 或清缓存复核。
+5. 通知用户执行 `npm install -g starlink-harness@latest`（npm 12+ 如遇 postinstall 拦截需加
+   `--allow-scripts=starlink-harness` 或手动补装 OpenCode 命令/TUI），再在项目目录运行
    `starlink-harness upgrade --tools opencode`。已有项目的 `.harness` 不会因 npm 安装自动变化。
 
 ## 维护者发布步骤（Git / install.sh）

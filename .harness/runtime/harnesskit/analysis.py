@@ -35,6 +35,33 @@ _IGNORED_DIRS = {
 }
 _IGNORED_ROOT_FILES = {"AGENTS.md", "opencode.jsonc", ".DS_Store"}
 _IGNORED_NAMES = {".DS_Store"}
+_DIGEST_CONTENT_NAMES = {
+    "package.json", "package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml",
+    "pnpm-workspace.yaml", "yarn.lock", "bun.lock", "bun.lockb",
+    "pyproject.toml", "setup.py", "setup.cfg", "Pipfile", "Pipfile.lock",
+    "uv.lock", "poetry.lock", "tox.ini", "noxfile.py", "ruff.toml", ".ruff.toml",
+    "mypy.ini", ".mypy.ini", "pyrightconfig.json", "pytest.ini", "conftest.py",
+    "pom.xml", "build.gradle", "build.gradle.kts", "gradle.properties",
+    "settings.gradle", "settings.gradle.kts", "gradlew", "gradlew.bat",
+    "mvnw", "mvnw.cmd", "go.mod", "Cargo.toml",
+    "LICENSE", "LICENSE.md", "LICENSE.txt",
+    "tsconfig.json", "eslint.config.ts", "eslint.config.js", "eslint.config.mjs",
+    ".prettierrc", ".prettierrc.json", ".prettierrc.yaml", ".prettierrc.yml",
+    ".editorconfig", "stylelint.config.cjs", "stylelint.config.js",
+    "vite.config.ts", "vite.config.js", "uno.config.ts", "tailwind.config.ts",
+}
+
+
+def _digest_content(relative: str, name: str) -> bool:
+    if name in _DIGEST_CONTENT_NAMES:
+        return True
+    if name.startswith("tsconfig.") and name.endswith(".json"):
+        return True
+    if name.startswith("requirements") and name.endswith(".txt"):
+        return True
+    if relative.startswith("requirements/") and name.endswith(".txt"):
+        return True
+    return relative == "tests/conftest.py"
 
 _TECH = {
     "vue": "Vue", "react": "React", "react-dom": "React", "next": "Next.js", "nuxt": "Nuxt",
@@ -699,7 +726,11 @@ def _file_names(root: Path, candidates: tuple[str, ...]) -> list[str]:
 
 
 def _input_digest(root: Path) -> str:
-    """Hash a bounded snapshot of project inputs (not generated harness files)."""
+    """Hash analysis inputs: file inventory plus manifest/config contents.
+
+    Arbitrary source contents do not affect the detected profile; hashing them
+    made every development edit look like a stale profile.
+    """
     if not root.is_dir():
         return "sha256:missing-root"
     hasher = hashlib.sha256()
@@ -717,9 +748,12 @@ def _input_digest(root: Path) -> str:
             seen += 1
             if seen > 5000:
                 continue
+            hasher.update(b"path\0" + rel.encode("utf-8") + b"\0")
+            if not _digest_content(rel, name):
+                continue
             try:
                 stat = path.stat()
-                hasher.update(rel.encode("utf-8") + b"\0" + str(stat.st_size).encode() + b"\0")
+                hasher.update(str(stat.st_size).encode() + b"\0")
                 if stat.st_size <= 2 * 1024 * 1024 and total < 64 * 1024 * 1024:
                     total += stat.st_size
                     if path.is_symlink():
@@ -737,6 +771,7 @@ def _input_digest(root: Path) -> str:
                 hasher.update(b"<unreadable>")
     if seen > 5000:
         hasher.update(b"<truncated>")
+    hasher.update(b"git\0" + (b"1" if (root / ".git").exists() else b"0"))
     return "sha256:" + hasher.hexdigest()
 
 

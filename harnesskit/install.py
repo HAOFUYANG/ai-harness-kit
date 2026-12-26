@@ -593,7 +593,11 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
         new["updated_at"] = now()
         changes[".harness/manifest.json"] = encoded(new)
     catalog = load_catalog(root)
-    result = {"kit_version": __version__, "tools": tools, "source": source, "dry_run": dry_run,
+    result = {"ok": True,
+              "kit_version": __version__, "project_version": __version__,
+              "from_version": old.get("kit_version") if old_bytes else None,
+              "to_version": __version__,
+              "tools": tools, "source": source, "dry_run": dry_run,
               "changed": sorted(changes), "removed": removed,
               "conflicts_replaced": conflicts,
               "core_files_restored": sorted(core_replaced),
@@ -653,6 +657,29 @@ def status(root):
     return {"kit_version": __version__, "project_version": installed["kit_version"],
             "schema_version": installed["schema_version"], "tools": installed["tools"],
             "source": installed.get("source"), "drift": drift}
+
+
+def _passed_check_covers(root, gate_names):
+    names = {str(name) for name in gate_names if name}
+    task_root = root / ".harness/tasks"
+    if not names or not task_root.is_dir():
+        return False
+    try:
+        for path in sorted(task_root.rglob("check.json")):
+            if path.parent.parent.name != "runs":
+                continue
+            try:
+                report = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError, UnicodeError):
+                continue
+            if not isinstance(report, dict) or not report.get("passed"):
+                continue
+            gates = {item.get("name") for item in report.get("gates") or [] if isinstance(item, dict)}
+            if names <= gates:
+                return True
+    except (HarnessError, OSError, ValueError):
+        return False
+    return False
 
 
 def doctor(root):
@@ -731,6 +758,11 @@ def doctor(root):
             result["profile"]["project_summary_stale"] = True
             warnings.append("project.md 摘要不是最新分析；可运行 analyze --refresh")
         result["gaps"] = profile.get("gaps", [])
+        if _passed_check_covers(root, [gate["name"] for gate in cfg["gates"]]):
+            result["gaps"] = [
+                gap for gap in result["gaps"]
+                if not (isinstance(gap, dict) and gap.get("kind") == "gates-unverified")
+            ]
         result["risks"] = profile.get("risks", [])
         for gap in profile.get("gaps", []):
             if isinstance(gap, dict) and gap.get("severity") in {"warning", "error"}:
