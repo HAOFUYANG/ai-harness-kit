@@ -2,7 +2,7 @@
 # Project-local installer; also works via: curl .../install.sh | sh -s -- ...
 set -eu
 
-INSTALLER_VERSION=1.3.0
+INSTALLER_VERSION=1.4.0
 # Default repository; --repo and HARNESS_REPO can override it.
 DEFAULT_REPO=HAOFUYANG/starlink-harness
 repo=${HARNESS_REPO:-$DEFAULT_REPO}
@@ -23,7 +23,7 @@ starlink-harness installer
 
 Usage:
   sh install.sh [options]
-  curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.3.0/install.sh | sh
+  curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.4.0/install.sh | sh
 
 Options:
   --repo REPOSITORY     GitHub OWNER/REPO, HTTPS/SSH Git URL, or local Git path

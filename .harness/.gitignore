@@ -1,3 +1,5 @@
 # Local-only harness state (snapshots may contain raw file contents).
 backups/
 .lock/
+__pycache__/
+*.pyc

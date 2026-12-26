@@ -24,10 +24,11 @@
 ## 上下文策略（三级阅读）
 
 - 策略：survey-then-decide；检索范围：broad-then-targeted
-- 一定要读：`.harness/CONTRACT.md` 通用工程契约；需求边界与验收原文；`plan.md` 的步骤、接口/数据契约、依赖与文件所有权、风险与回滚；`standards.must_read` 中当前角色必须遵循的标准；当前角色参与的 `steps` 与 role prompt
+- 一定要读：`.harness/CONTRACT.md` 通用工程契约；需求边界与验收原文；`plan.md` 的步骤、接口/数据契约、依赖与文件所有权、风险与回滚；`standards.must_read` 中当前角色必须遵循的标准；当前角色参与的 `steps` 与 role prompt（workflow 步骤已内嵌在 brief.md）
 - 需要参考时再读：`.harness/profile.json`（技术栈与脚本事实）；`.harness/config.json`（门禁与 loop 预算）；`context.md` / `progress.json` / handoffs（续接或换人时）；`standards.optional_read` 中未列必读的规范（按场景）；相关历史任务的 delivery / context / 通过的 check（仅在依赖、重叠或重复故障时）
 - 默认不读：原始 run 日志（排障时只读失败 gate 尾部）；无关历史任务与无关模块；整份规范包全文；与当前角色无关的 workflow / role prompt
 - `.harness/CONTRACT.md`：必读
 - finish 前需记录的 evidence key：requirements, architecture, risks, verification
 - 升级为 starlink-task-complex 的情况：不适用
 - 标准包：enterprise-harness；`task context` 会按当前 workflow / role 返回 `standards.must_read`（必读）与 `standards.optional_read`（需要时参考）。
+- 验证：运行项目识别到的全部非 build gate；build 不参与自动验证，前端暂不自动生成单测/E2E 门禁；`task context` 的 `verification` 列出本次将运行/跳过的 gate。

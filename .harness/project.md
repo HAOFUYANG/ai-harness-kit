@@ -1,26 +1,31 @@
 # 项目上下文（starlink-harness 自动摘要）
 
 > 本文件是可人工维护的一页入口；机器事实在 `profile.json`。
-> 自动快照 `input_digest`：`sha256:f0585dab3f362dfd4f643aa676804f109796b9f8096a1c2b46e0827941ba2dad`。
+> 自动快照 `input_digest`：`sha256:c0eba99a660cdfe0e0ed09f29995afc7a176cd053116a0e63f93d14b30ebf401`。
 > 命令是否通过仍须看 `check/runs` 的真实证据，不要只看本页。
 
 ## 项目
 
-- **名称**：starlink-harness 1.3.0
-- **类型**：application
-- **技术栈**：Python
-- **运行时**：node=>=18, package_manager=npm
+- **名称**：starlink-harness 1.4.0
+- **类型**：application；识别为 backend（node, python）
+- **技术栈**：Python >=3.10
+- **运行时**：node=>=18, package_manager=npm, python=>=3.10, python_runner=python3
 - **Git**：有
 
 ## 常用命令 / 质量门禁
 
-- `unit-tests`: `python3.11 -m unittest discover -s tests -q`（config.json）
-- `byte-compile`: `python3.11 -m compileall -q harnesskit`（config.json）
-- `cli-help`: `python3.11 harness.py --help`（config.json）
+- `unit-tests` [generic]: `python3.11 -m unittest discover -s tests -q`（config.json）
+- `byte-compile` [generic]: `python3.11 -m compileall -q harnesskit`（config.json）
+- `cli-help` [generic]: `python3.11 harness.py --help`（config.json）
+
+## 验证说明
+
+- `build` 不参与自动验证（所有内置工作流均不运行）。
+- 未检测到 pytest 配置/依赖，使用 unittest discover 作为 test 门禁
 
 ## 缺口（先别假装它们已解决）
 
-- [G-004] gates 仅从配置解析，尚未在本机实际运行验证；以 check 的 runs 证据为准。
+- [G-001] gates 仅从配置解析，尚未在本机实际运行验证；以 check 的 runs 证据为准。
 
 ## 阅读顺序
 

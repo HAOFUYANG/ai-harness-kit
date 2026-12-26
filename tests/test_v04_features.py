@@ -87,8 +87,11 @@ class V04FeatureTest(unittest.TestCase):
         self.assertIn("vue", {s["id"] for s in profile["stacks"]})
         gate_names = [g["name"] for g in profile["gates"]]
         self.assertIn("typecheck", gate_names)
-        self.assertIn("build", gate_names)
         self.assertIn("lint", gate_names)
+        self.assertNotIn("build", gate_names)
+        self.assertNotIn("test", gate_names)
+        self.assertTrue(all(g["stage"] in {"typecheck", "lint", "format", "style"}
+                            for g in profile["gates"]))
         # The destructive `lint` script is not used, but lint:check is.
         self.assertIn("lint:check", json.dumps(profile["gates"]))
         self.assertNotIn("eslint . --fix", json.dumps(profile["gates"]))
@@ -113,13 +116,24 @@ class V04FeatureTest(unittest.TestCase):
         install(self.root, ["opencode"])
         self.assertFalse((self.root / ".harness/analysis").exists())
         before = read_json(self.root, ".harness/profile.json")
-        self.assertIn("missing-test", {g["kind"] for g in before["gaps"]})
+        before_gaps = {g["kind"] for g in before["gaps"]}
+        self.assertIn("frontend-tests-skipped", before_gaps)
+        self.assertNotIn("missing-test", before_gaps)
+        self.assertNotIn("build", [g["name"] for g in before["candidate_gates"]])
 
-        write_package(self.root, {"build": "vite build", "test": "vitest run"})
+        # Frontend projects stay on static checks: a test script is noted but
+        # not turned into a gate, and build is never a candidate.
+        write_package(self.root, {"build": "vite build", "lint:check": "eslint .",
+                                  "test": "vitest run"})
         result = run_analyze(self.root, refresh=True)
         self.assertTrue(result["changed"])
         after = read_json(self.root, ".harness/profile.json")
-        self.assertNotIn("missing-test", {g["kind"] for g in after["gaps"]})
+        gate_names = [g["name"] for g in after["gates"]]
+        self.assertIn("lint", gate_names)
+        self.assertNotIn("test", gate_names)
+        self.assertNotIn("build", gate_names)
+        self.assertTrue(any("前端项目暂不生成单测/E2E" in note
+                            for note in after["verification_notes"]))
         self.assertFalse((self.root / ".harness/analysis").exists())
 
         # project.md: generated summary refreshes while the manual appendix survives.
@@ -127,7 +141,8 @@ class V04FeatureTest(unittest.TestCase):
         project_text = project_path.read_text(encoding="utf-8")
         self.assertIn(after["input_digest"], project_text)
         project_path.write_text(project_text.replace("- 其它：", "- 其它：keep-me"), encoding="utf-8")
-        write_package(self.root, {"build": "vite build", "test": "vitest run"})
+        write_package(self.root, {"build": "vite build", "lint:check": "eslint .",
+                                  "test": "vitest run"})
         run_analyze(self.root, refresh=True)
         after2 = read_json(self.root, ".harness/profile.json")
         project_text = project_path.read_text(encoding="utf-8")

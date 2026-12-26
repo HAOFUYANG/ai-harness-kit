@@ -64,9 +64,10 @@ class ContextPolicyTest(unittest.TestCase):
         must_paths = [item["path"] for item in context["must_read"]]
         self.assertEqual(must_paths, [
             ".harness/project.md", f"{base}/brief.md",
-            f".harness/workflows/{QUICK}.md", ".harness/roles/developer.md",
+            ".harness/roles/developer.md",
         ])
         self.assertNotIn(".harness/CONTRACT.md", must_paths)
+        self.assertNotIn(f".harness/workflows/{QUICK}.md", must_paths)
         self.assertNotIn(f"{base}/task.json", must_paths)
         self.assertNotIn(f"{base}/context.md", must_paths)
         self.assertFalse(any("/standards/" in path for path in must_paths))
@@ -74,8 +75,13 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertEqual(context["standards"]["packs"], [])
         optional = context["optional_read"]
         for expected in (".harness/CONTRACT.md", ".harness/profile.json",
-                         ".harness/config.json", f"{base}/context.md"):
+                         ".harness/config.json", f"{base}/context.md",
+                         f".harness/workflows/{QUICK}.md"):
             self.assertIn(expected, optional)
+        # Workflow steps and context policy are embedded in brief.md instead.
+        brief_text = (self.root / base / "brief.md").read_text(encoding="utf-8")
+        self.assertIn("Starlink 快速编码", brief_text)
+        self.assertIn("## 上下文策略", brief_text)
         self.assertFalse(any("roles/index.json" in path or "README" in path or path.endswith("trae.md")
                              for path in optional))
         self.assertEqual(context["pending_evidence"], [])
@@ -90,8 +96,10 @@ class ContextPolicyTest(unittest.TestCase):
         must_paths = [item["path"] for item in context["must_read"]]
         for expected in (".harness/CONTRACT.md", ".harness/project.md", f"{base}/brief.md",
                          f"{base}/plan.md", f"{base}/context.md",
-                         f".harness/workflows/{COMPLEX}.md", ".harness/roles/architect.md"):
+                         ".harness/roles/architect.md"):
             self.assertIn(expected, must_paths)
+        self.assertNotIn(f".harness/workflows/{COMPLEX}.md", must_paths)
+        self.assertIn(f".harness/workflows/{COMPLEX}.md", context["optional_read"])
         self.assertNotIn(f".harness/skills/{COMPLEX}/SKILL.md", must_paths)
         self.assertFalse((self.root / f".harness/skills/{COMPLEX}/SKILL.md").exists())
         standard_names = {item["path"].split("/")[-1] for item in context["standards"]["must_read"]}

@@ -407,7 +407,7 @@ def validate_source(source):
 
 
 def install(root, selected, upgrade=False, dry_run=False, replace_modified=False, source=None,
-            allow_downgrade=False):
+            allow_downgrade=False, refresh_gates=False):
     source = validate_source(source)
     root.mkdir(parents=True, exist_ok=True) if not dry_run else None
     old_bytes = read_bytes(root, ".harness/manifest.json")
@@ -416,6 +416,11 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     if old_bytes is None and upgrade:
         raise HarnessError("项目尚未安装；请先 init")
     old = manifest(root) if old_bytes else {"files": {}, "tools": []}
+    old_profile = None
+    try:
+        old_profile = read_json(root, ".harness/profile.json")
+    except (HarnessError, OSError, ValueError):
+        old_profile = None
     if (old_bytes and release(old["kit_version"]) > release(__version__)
             and not allow_downgrade):
         raise HarnessError("拒绝降级；请使用不低于项目版本的安装器，或显式 --allow-downgrade")
@@ -437,7 +442,7 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     if catalog_path.is_file():
         files[".harness/runtime/harnesskit/standards_catalog.json"] = catalog_path.read_text(encoding="utf-8")
     files[".harness/run.py"] = (
-        "#!/usr/bin/env python3\nimport sys\nfrom pathlib import Path\n"
+        "#!/usr/bin/env python3\nimport sys\nsys.dont_write_bytecode = True\nfrom pathlib import Path\n"
         "sys.path.insert(0, str(Path(__file__).resolve().parent / 'runtime'))\n"
         "from harnesskit.cli import main\n"
         "raise SystemExit(main(['--project', str(Path(__file__).resolve().parent.parent), *sys.argv[1:]]))\n")
@@ -489,24 +494,50 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
         raise HarnessError("自定义定义存在冲突或错误（未写入；请先修复 .harness/custom/）：\n" + detail)
 
     analysis_data = build_analysis(root)
-    analysis_desired = analyze_files(root, refresh=True)
-    suggested_gates = analysis_data["profile"].get("gates", [])
+    suggested_gates = analysis_data["profile"].get("candidate_gates", [])
 
+    from .analysis import normalize_gates
     config = ".harness/config.json"
     current_config = read_bytes(root, config)
+    planned_config = None
+    gates_refreshed = False
     if current_config is None:
-        changes[config] = encoded({
+        planned_config = {
             "schema_version": SCHEMA_VERSION, "gates": suggested_gates,
             "loop": {"max_rounds": 5, "timeout_seconds": 300, "stagnation_rounds": 2},
-        })
-    elif suggested_gates and not changes.get(config):
+        }
+    elif not changes.get(config):
         try:
             config_value = json.loads(current_config.decode("utf-8"))
         except (ValueError, UnicodeError):
             config_value = None
-        if isinstance(config_value, dict) and "gates" not in config_value:
-            config_value["gates"] = suggested_gates
-            changes[config] = encoded(config_value)
+        if isinstance(config_value, dict):
+            if refresh_gates:
+                config_value["gates"] = suggested_gates
+                planned_config = config_value
+            elif "gates" not in config_value:
+                if suggested_gates:
+                    config_value["gates"] = suggested_gates
+                    planned_config = config_value
+            elif (isinstance(old_profile, dict)
+                  and old_profile.get("gates_source") == "candidate"
+                  and isinstance(old_profile.get("candidate_gates"), list)
+                  and old_profile.get("candidate_gates")
+                  and normalize_gates(config_value.get("gates"))
+                  == normalize_gates(old_profile.get("candidate_gates"))):
+                # The team never modified the old auto-seeded gates: migrate
+                # them to current candidates (no build gate, stages/cwd).
+                config_value["gates"] = suggested_gates
+                planned_config = config_value
+    if planned_config is not None:
+        config_payload = encoded(planned_config)
+        if current_config is None:
+            changes[config] = config_payload
+            gates_refreshed = bool(planned_config.get("gates"))
+        elif config_payload != current_config:
+            changes[config] = config_payload
+            gates_refreshed = True
+    analysis_desired = analyze_files(root, refresh=True, config_override=planned_config)
 
     # Refresh profile/project only; project.md's manual appendix is preserved.
     for name, payload in analysis_desired.items():
@@ -518,6 +549,17 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
     for name, payload in skeleton_files(tools).items():
         if read_bytes(root, name) is None:
             changes.setdefault(name, payload)
+    # Existing installs keep their own .harness/.gitignore; append ignore lines
+    # for runtime bytecode so upgrades stop polluting project git status.
+    ignore_name = ".harness/.gitignore"
+    ignore_current = read_bytes(root, ignore_name)
+    if ignore_current is not None and ignore_name not in changes:
+        ignore_text = ignore_current.decode("utf-8", errors="replace")
+        ignore_lines = ignore_text.splitlines()
+        additions = [line for line in ("__pycache__/", "*.pyc") if line not in ignore_lines]
+        if additions:
+            base = ignore_text if not ignore_text or ignore_text.endswith("\n") else ignore_text + "\n"
+            changes[ignore_name] = (base + "\n".join(additions) + "\n").encode()
     _retire_placeholder_files(root, changes)
     _retire_empty_memory_scaffold(root, changes)
     analysis_dir = root / ".harness/analysis"
@@ -555,6 +597,7 @@ def install(root, selected, upgrade=False, dry_run=False, replace_modified=False
               "changed": sorted(changes), "removed": removed,
               "conflicts_replaced": conflicts,
               "core_files_restored": sorted(core_replaced),
+              "gates_refreshed": gates_refreshed,
               "customization": {
                   "roles": sum(1 for value in catalog["roles"].values() if value.get("origin") == "custom"),
                   "workflows": sum(1 for value in catalog["workflows"].values() if value.get("origin") == "custom"),
@@ -613,7 +656,8 @@ def status(root):
 
 
 def doctor(root):
-    from .tasks import config
+    from .analysis import NON_RUNNABLE_STAGES
+    from .tasks import _resolve_gate_cwd, command_available, config, select_gates
     result = status(root)
     cfg = config(root)
     installed = manifest(root)
@@ -625,8 +669,43 @@ def doctor(root):
         {**entry, "installed": entry["path"] in installed["files"] and read_bytes(root, entry["path"]) is not None}
         for entry in update_entrypoints(installed["tools"])
     ]
+    selected, skipped = select_gates(cfg["gates"], None)
+    gate_details = []
+    for gate in cfg["gates"]:
+        stage = gate.get("stage", "generic")
+        cwd = gate.get("cwd", ".")
+        try:
+            available = command_available(_resolve_gate_cwd(root, cwd), gate["argv"][0])
+        except HarnessError:
+            available = False
+        gate_details.append({
+            "name": gate["name"], "stage": stage, "argv": list(gate["argv"]),
+            "cwd": cwd, "available": available,
+            "runnable": stage not in NON_RUNNABLE_STAGES,
+        })
     result["gates"] = [gate["name"] for gate in cfg["gates"]]
-    warnings = [] if cfg["gates"] else ["尚未配置质量门禁，Loop 和 finish 会拒绝通过"]
+    result["gate_plan"] = {"gates": gate_details, "skipped_gates": skipped}
+    allow_empty = cfg["gates_policy"]["allow_empty"]
+    warnings = []
+    if not cfg["gates"]:
+        if not allow_empty:
+            warnings.append("尚未配置质量门禁，Loop 和 finish 会拒绝通过")
+    elif not selected and not allow_empty:
+        names = ", ".join(f"{item['name']}（{item['reason']}）" for item in skipped)
+        warnings.append(f"配置的 gate 均不会运行（{names}）；build 不参与内置工作流，请调整 .harness/config.json")
+    for item in skipped:
+        if item["reason"] == "build_not_run":
+            warnings.append(f"gate {item['name']} 的 stage=build，内置工作流不会运行")
+    if any(gate["name"] == "build" and gate.get("stage") == "generic" for gate in cfg["gates"]):
+        warnings.append(
+            "检测到名为 build 的普通门禁；新版不再自动生成 build 候选，"
+            "若为旧版自动候选可运行 upgrade --refresh-gates 或手工删除"
+        )
+    for detail in gate_details:
+        if not detail["available"]:
+            warnings.append(
+                f"gate {detail['name']} 的命令不可用：{detail['argv'][0]}（请先安装依赖或修正配置）"
+            )
     from .analysis import current_input_digest, has_test_gate, normalize_gates
     try:
         profile = read_json(root, ".harness/profile.json")
@@ -659,13 +738,20 @@ def doctor(root):
                 # manifests.  A manually configured gate list can already
                 # resolve these two gaps; do not emit a warning that says
                 # check/loop/finish cannot pass while real gates are set.
-                if gap.get("kind") == "no-gates" and cfg["gates"]:
+                if gap.get("kind") == "no-gates" and (cfg["gates"] or allow_empty):
                     continue
                 if gap.get("kind") == "missing-test" and has_test_gate(cfg["gates"]):
                     continue
                 detail = str(gap.get("detail") or "")
                 if detail and detail not in warnings:
                     warnings.append(detail)
+    result["verification"] = {
+        "project_type": profile.get("project_type") if isinstance(profile, dict) else None,
+        "ecosystems": list(profile.get("ecosystems") or []) if isinstance(profile, dict) else [],
+        "notes": list(profile.get("verification_notes") or []) if isinstance(profile, dict) else [],
+        "gates": gate_details,
+        "skipped_gates": skipped,
+    }
     task_folder = root / ".harness/tasks"
     result["task_count"] = len(list(task_folder.rglob("task.json"))) if task_folder.is_dir() else 0
     try:

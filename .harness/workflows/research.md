@@ -25,3 +25,4 @@
 - finish 前需记录的 evidence key：sources, comparison
 - 升级为 starlink-task-complex 的情况：不适用
 - 标准包：enterprise-harness；`task context` 会按当前 workflow / role 返回 `standards.must_read`（必读）与 `standards.optional_read`（需要时参考）。
+- 验证：运行项目识别到的全部非 build gate；build 不参与自动验证，前端暂不自动生成单测/E2E 门禁；`task context` 的 `verification` 列出本次将运行/跳过的 gate。

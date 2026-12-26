@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -13,6 +14,7 @@ import uuid
 from datetime import datetime, timezone
 
 from . import SCHEMA_VERSION, __version__
+from .analysis import GATE_STAGES, NON_RUNNABLE_STAGES, STAGE_ORDER, default_gate_timeout
 from .events import append_event
 from .redact import redact_file, redact_text, redact_value
 from .storage import HarnessError, atomic, digest, encoded, manifest, now, read_bytes, read_json, safe
@@ -143,8 +145,48 @@ def _branch_slug(raw):
     return "/".join(parts) or "default"
 
 
+def _branch_from_git_metadata(root):
+    """Read the branch from .git/HEAD without spawning git.
+
+    Works for normal repositories, worktrees and submodules (``.git`` is a
+    ``gitdir: <path>`` file there). Detached HEAD or a missing/unreadable
+    .git returns None.
+    """
+    root = Path(root)
+    git_path = root / ".git"
+    try:
+        if git_path.is_file():
+            text = git_path.read_text(encoding="utf-8", errors="replace").strip()
+            if not text.startswith("gitdir:"):
+                return None
+            target = Path(text.split(":", 1)[1].strip())
+            git_dir = target if target.is_absolute() else root / target
+        elif git_path.is_dir():
+            git_dir = git_path
+        else:
+            return None
+        head = (git_dir / "HEAD").read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return None
+    if not head.startswith("ref:"):
+        return None
+    ref = head[len("ref:"):].strip()
+    if ref.startswith("refs/heads/"):
+        ref = ref[len("refs/heads/"):]
+    return ref or None
+
+
 def current_branch(root):
-    """Return the sanitized current git branch, or 'default' outside git/detached."""
+    """Return the sanitized current git branch, or 'default' outside git/detached.
+
+    ``.git/HEAD`` is read directly first so branch detection does not depend on
+    spawning a git subprocess (which fails silently on mixed-architecture
+    Python/Rosetta installs).  ``git symbolic-ref`` stays as a fallback for
+    unusual repository layouts.
+    """
+    direct = _branch_from_git_metadata(root)
+    if direct:
+        return _branch_slug(direct)
     try:
         result = subprocess.run(
             ["git", "-C", str(root), "symbolic-ref", "--short", "-q", "HEAD"],
@@ -271,7 +313,6 @@ def task_context(root, task_id, role=None):
     for name in ("plan.md", "context.md"):
         if name in required_artifacts:
             must_read.append(f"{base}/{name}")
-    must_read.append(workflow.get("prompt"))
     if role_record:
         must_read.append(role_record.get("prompt"))
     for skill_file in workflow.get("skill_files") or []:
@@ -286,6 +327,11 @@ def task_context(root, task_id, role=None):
     optional_read = []
     if contract_read == "reference":
         optional_read.append(".harness/CONTRACT.md")
+    # Workflow steps and context policy are embedded in brief.md at creation
+    # time; the standalone workflow prompt (or custom JSON) stays optional.
+    workflow_prompt = workflow.get("prompt")
+    if workflow_prompt and workflow_prompt not in must_read:
+        optional_read.append(workflow_prompt)
     for candidate in (".harness/profile.json", ".harness/config.json",
                       f"{base}/context.md", f"{base}/plan.md",
                       f"{base}/progress.json", f"{base}/delivery.md"):
@@ -318,6 +364,12 @@ def task_context(root, task_id, role=None):
     evidence = task.get("evidence") if isinstance(task.get("evidence"), dict) else {}
     required_evidence = list(policy.get("required_evidence") or [])
     pending_evidence = [key for key in required_evidence if key not in evidence]
+    try:
+        verification = verification_plan(root, task, workflow_id, workflow)
+    except (HarnessError, OSError, ValueError) as exc:
+        verification = {"workflow": workflow_id, "error": str(exc),
+                        "gates": [], "skipped_gates": [], "runnable": False,
+                        "notes": []}
     return {
         "task": {"id": task["id"], "title": task["title"], "status": task["status"],
                  "acceptance": list(task.get("acceptance") or [])},
@@ -335,6 +387,7 @@ def task_context(root, task_id, role=None):
         "must_read": files,
         "optional_read": list(dict.fromkeys(optional_read)),
         "standards": standards,
+        "verification": verification,
         "read_chars": sum(item["chars"] for item in files if item["exists"]),
         "required_evidence": required_evidence,
         "recorded_evidence": sorted(evidence),
@@ -424,6 +477,68 @@ def positive(value, label, maximum=86400):
     return value
 
 
+def _relative_gate_path(value):
+    if not isinstance(value, str) or not value.strip():
+        return False
+    relative = Path(value.strip())
+    if relative.is_absolute() or value.strip().startswith(("\\", "/")):
+        return False
+    if any(part == ".." for part in relative.parts):
+        return False
+    return True
+
+
+def _resolve_gate_cwd(root, cwd):
+    relative = Path(cwd or ".")
+    if relative.is_absolute() or ".." in relative.parts:
+        raise HarnessError(f"gate cwd 必须是项目内的相对目录路径：{cwd}")
+    path = Path(root)
+    for part in relative.parts:
+        path = path / part
+        if path.is_symlink():
+            raise HarnessError(f"gate cwd 拒绝符号链接路径：{cwd}")
+    if not path.is_dir():
+        raise HarnessError(f"gate cwd 不存在或不是目录：{cwd}")
+    return path
+
+
+def command_available(folder, program, *, platform=None, which=None):
+    """Whether a gate's executable can be resolved without running it."""
+    platform = os.name if platform is None else platform
+    which = shutil.which if which is None else which
+    if not isinstance(program, str) or not program:
+        return False
+    if "/" in program or "\\" in program:
+        target = Path(folder) / program
+        if not target.is_file():
+            return False
+        return platform == "nt" or os.access(target, os.X_OK)
+    found = which(program)
+    if not found:
+        return False
+    return platform == "nt" or os.access(found, os.X_OK)
+
+
+def select_gates(gates, check_stages=None):
+    """Select runnable gates in stage order; build never runs in builtin flows."""
+    allowed = set(check_stages or [])
+    selected, skipped = [], []
+    for gate in gates:
+        stage = gate.get("stage") or "generic"
+        if stage in NON_RUNNABLE_STAGES:
+            skipped.append({"name": gate.get("name"), "stage": stage,
+                            "reason": "build_not_run"})
+            continue
+        if allowed and stage not in allowed:
+            skipped.append({"name": gate.get("name"), "stage": stage,
+                            "reason": "stage_not_selected"})
+            continue
+        selected.append(gate)
+    selected = sorted(selected, key=lambda gate: STAGE_ORDER.get(
+        gate.get("stage") or "generic", len(STAGE_ORDER)))
+    return selected, skipped
+
+
 def config(root):
     cfg = read_json(root, ".harness/config.json")
     if not isinstance(cfg, dict) or cfg.get("schema_version") != SCHEMA_VERSION:
@@ -432,6 +547,7 @@ def config(root):
     if not isinstance(gates, list):
         raise HarnessError("gates 必须是数组")
     names = set()
+    normalized_gates = []
     for gate in gates:
         if not isinstance(gate, dict) or not isinstance(gate.get("name"), str):
             raise HarnessError("gate 必须包含 name 和 argv")
@@ -440,7 +556,34 @@ def config(root):
             raise HarnessError("gate name 不能为空或重复")
         names.add(name)
         argv(gate.get("argv"), name)
-        positive(gate.get("timeout_seconds", 300), "gate timeout_seconds")
+        stage = gate.get("stage", "generic")
+        if not isinstance(stage, str) or stage not in GATE_STAGES:
+            raise HarnessError(
+                f"gate {name} 的 stage 无效：{stage!r}（可选：{', '.join(GATE_STAGES)}）"
+            )
+        cwd = gate.get("cwd", ".")
+        if not _relative_gate_path(cwd):
+            raise HarnessError(f"gate {name} 的 cwd 必须是项目内的相对目录路径")
+        positive(gate.get("timeout_seconds", default_gate_timeout(stage)),
+                 f"{name} timeout_seconds")
+        produces = gate.get("produces", [])
+        if (not isinstance(produces, list)
+                or any(not _relative_gate_path(item) for item in produces)):
+            raise HarnessError(f"gate {name} 的 produces 必须是项目内相对路径数组")
+        item = dict(gate)
+        item["stage"] = stage
+        item["cwd"] = cwd
+        item.setdefault("timeout_seconds", default_gate_timeout(stage))
+        item["produces"] = [value.strip() for value in produces]
+        normalized_gates.append(item)
+    cfg["gates"] = normalized_gates
+    policy = cfg.get("gates_policy", {})
+    if not isinstance(policy, dict):
+        raise HarnessError("gates_policy 必须是对象")
+    allow_empty = policy.get("allow_empty", False)
+    if not isinstance(allow_empty, bool):
+        raise HarnessError("gates_policy.allow_empty 必须是布尔值")
+    cfg["gates_policy"] = {"allow_empty": allow_empty}
     loop_cfg = cfg.get("loop", {})
     if not isinstance(loop_cfg, dict):
         raise HarnessError("loop 必须是对象")
@@ -448,6 +591,80 @@ def config(root):
                                     ("stagnation_rounds", 2, 100)):
         positive(loop_cfg.get(field, default), field, maximum)
     return cfg
+
+
+def _workflow_check_stages(workflow):
+    return list(((workflow or {}).get("context_policy") or {}).get("check_stages") or [])
+
+
+def verification_plan(root, task, workflow_id=None, workflow=None):
+    if workflow is None:
+        workflow_id, workflow, _legacy = resolve_workflow(
+            load_catalog(root), task["workflow"]["id"])
+        if workflow is None:
+            raise HarnessError(f"任务工作流已不存在：{task['workflow']['id']}")
+    workflow_id = workflow_id or task["workflow"]["id"]
+    cfg = config(root)
+    stages = _workflow_check_stages(workflow)
+    selected, skipped = select_gates(cfg["gates"], stages)
+    allow_empty = cfg["gates_policy"]["allow_empty"]
+    notes = ["验证命令由项目识别（.harness/profile.json）与 .harness/config.json 决定；build 不参与自动验证。"]
+    try:
+        profile = read_json(root, ".harness/profile.json")
+    except (HarnessError, OSError, ValueError):
+        profile = {}
+    if isinstance(profile, dict):
+        for note in profile.get("verification_notes") or []:
+            if isinstance(note, str) and note not in notes:
+                notes.append(note)
+    gates = []
+    for gate in selected:
+        stage = gate.get("stage") or "generic"
+        cwd = gate.get("cwd") or "."
+        try:
+            available = command_available(_resolve_gate_cwd(root, cwd), gate["argv"][0])
+        except HarnessError:
+            available = False
+        gates.append({
+            "name": gate["name"], "stage": stage, "argv": list(gate["argv"]),
+            "cwd": cwd,
+            "timeout_seconds": gate.get("timeout_seconds", default_gate_timeout(stage)),
+            "available": available,
+        })
+    return {
+        "workflow": workflow_id,
+        "check_stages": stages,
+        "gates": gates,
+        "skipped_gates": skipped,
+        "allow_empty": allow_empty,
+        "runnable": bool(gates) or allow_empty,
+        "notes": notes,
+    }
+
+
+def check_plan(root, task_id):
+    task = load_task(root, task_id)
+    plan = verification_plan(root, task)
+    return {"task_id": task_id, "task_status": task["status"], **plan}
+
+
+def _selected_gates(root, cfg, task, *, loop_mode=False):
+    _workflow_id, workflow, _legacy = resolve_workflow(
+        load_catalog(root), task["workflow"]["id"])
+    if workflow is None:
+        raise HarnessError(f"任务工作流已不存在：{task['workflow']['id']}")
+    selected, skipped = select_gates(cfg["gates"], _workflow_check_stages(workflow))
+    allow_empty = cfg["gates_policy"]["allow_empty"]
+    if not selected and not allow_empty:
+        if not cfg["gates"]:
+            raise HarnessError("没有质量门禁，拒绝启动 Loop" if loop_mode
+                               else "没有质量门禁；请先在 .harness/config.json 配置真实 argv")
+        skipped_names = ", ".join(f"{item['name']}({item['reason']})" for item in skipped)
+        raise HarnessError(
+            "没有可运行的质量门禁：所有 gate 均被跳过（" + skipped_names +
+            "）；build 不在内置工作流中运行，请检查 .harness/config.json 或 workflow.context_policy.check_stages"
+        )
+    return selected, skipped, allow_empty
 
 
 def new_task(root, kind, title, task_id=None, acceptance=None,
@@ -656,6 +873,34 @@ def _managed_sources(root):
     return owned, blocks
 
 
+def _gate_produces_prefixes(root):
+    """Gate-declared output paths are excluded from source fingerprints."""
+    try:
+        data = read_bytes(root, ".harness/config.json")
+        cfg = json.loads(data.decode("utf-8")) if data else None
+    except (HarnessError, OSError, ValueError, UnicodeError):
+        return set()
+    gates = cfg.get("gates") if isinstance(cfg, dict) else None
+    prefixes = set()
+    if isinstance(gates, list):
+        for gate in gates:
+            if not isinstance(gate, dict):
+                continue
+            produces = gate.get("produces")
+            if not isinstance(produces, list):
+                continue
+            for item in produces:
+                if _relative_gate_path(item):
+                    prefix = item.strip().strip("/")
+                    if prefix and prefix != ".":
+                        prefixes.add(prefix)
+    return prefixes
+
+
+def _ignored_relative(relative, prefixes):
+    return any(relative == prefix or relative.startswith(prefix + "/") for prefix in prefixes)
+
+
 def source_fingerprint(root):
     """Hash source bytes rather than mtimes; never follow source symlinks.
 
@@ -664,20 +909,32 @@ def source_fingerprint(root):
     the text outside the managed marker block still counts as project source.
     """
     ignore = {".git", ".harness", "node_modules", ".venv", "venv", "__pycache__", ".pytest_cache",
-              ".mypy_cache", ".ruff_cache", "dist", "build", ".next", "coverage", ".tox"}
+              ".mypy_cache", ".ruff_cache", ".hypothesis", "dist", "build", ".next", "coverage",
+              ".tox", ".nox", ".eggs", ".cache", ".turbo", ".parcel-cache", ".angular",
+              ".nuxt", ".output", ".svelte-kit", "htmlcov", "out", ".gradle", "target"}
+    produces = _gate_produces_prefixes(root)
     owned, blocks = _managed_sources(root)
     hashed = hashlib.sha256()
     for parent, dirs, files in os.walk(root, followlinks=False):
         for name in sorted(d for d in dirs if d not in ignore and (Path(parent) / d).is_symlink()):
             path = Path(parent) / name
-            hashed.update(path.relative_to(root).as_posix().encode() + b"\0" + os.readlink(path).encode() + b"\0")
-        dirs[:] = sorted(d for d in dirs if d not in ignore and not (Path(parent) / d).is_symlink())
+            relative = path.relative_to(root).as_posix()
+            if _ignored_relative(relative, produces):
+                continue
+            hashed.update(relative.encode() + b"\0" + os.readlink(path).encode() + b"\0")
+        dirs[:] = sorted(
+            d for d in dirs
+            if d not in ignore and not (Path(parent) / d).is_symlink()
+            and not _ignored_relative(Path(parent, d).relative_to(root).as_posix(), produces)
+        )
         for name in sorted(files):
             path = Path(parent) / name
-            if name.endswith((".pyc", ".pyo")) or name == ".DS_Store":
+            if (name.endswith((".pyc", ".pyo")) or name in (
+                    ".DS_Store", ".coverage", ".eslintcache", ".stylelintcache")
+                    or name.startswith(".coverage.")):
                 continue
             relative = path.relative_to(root).as_posix()
-            if relative in owned:
+            if relative in owned or _ignored_relative(relative, produces):
                 continue
             hashed.update(relative.encode())
             hashed.update(b"\0")
@@ -704,7 +961,8 @@ def evidence_fingerprint(root, task):
         dirs[:] = sorted(d for d in dirs if d not in ("runs", "handoffs"))
         for filename in sorted(files):
             path = Path(parent) / filename
-            if filename in ("task.json", "delivery.md", "progress.json", "progress.auto.json"):
+            if filename in ("task.json", "delivery.md", "progress.json", "progress.auto.json",
+                            "context.md"):
                 continue
             relative = str(path.relative_to(root))
             hashed.update(relative.encode() + b"\0" + (read_bytes(root, relative) or b""))
@@ -712,18 +970,35 @@ def evidence_fingerprint(root, task):
     return hashed.hexdigest()
 
 
-def process(root, command, log_name, timeout, stdin=None):
+def process(root, command, log_name, timeout, stdin=None, cwd=None, default_env=False):
     log = safe(root, log_name)
     log.parent.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
+    folder = Path(root)
     with log.open("wb") as stream:
         try:
-            proc = subprocess.Popen(command, cwd=root, stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
-                                    stdout=stream, stderr=subprocess.STDOUT, start_new_session=os.name == "posix")
-        except OSError as exc:
+            if cwd and cwd != ".":
+                folder = _resolve_gate_cwd(root, cwd)
+            resolved = list(command)
+            if os.name == "nt" and "/" not in resolved[0] and "\\" not in resolved[0]:
+                found = shutil.which(resolved[0])
+                if found:
+                    resolved[0] = found
+            child_env = None
+            if default_env:
+                child_env = dict(os.environ)
+                child_env.setdefault("PYTHONDONTWRITEBYTECODE", "1")
+                child_env.setdefault("NO_COLOR", "1")
+                child_env.setdefault("CI", "1")
+            proc = subprocess.Popen(resolved, cwd=folder,
+                                    stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
+                                    stdout=stream, stderr=subprocess.STDOUT,
+                                    start_new_session=os.name == "posix", env=child_env)
+        except (OSError, HarnessError) as exc:
             stream.write(str(exc).encode())
             return {"argv": command, "exit_code": 127, "timed_out": False, "log": log_name,
-                    "seconds": round(time.monotonic() - started, 3)}
+                    "seconds": round(time.monotonic() - started, 3),
+                    "unavailable": True, "error": str(exc)}
         timed_out = False
         try:
             proc.communicate(input=stdin, timeout=timeout)
@@ -752,23 +1027,29 @@ def check(root, task_id, run_id=None):
     if task["status"] == "done":
         raise HarnessError("任务已交付；后续改动请新建任务")
     cfg = config(root)
-    if not cfg["gates"]:
-        raise HarnessError("没有质量门禁；请先在 .harness/config.json 配置真实 argv")
+    selected, skipped, allow_empty = _selected_gates(root, cfg, task)
     run_id = run_id or _new_run_id(root, task)
     before = evidence_fingerprint(root, task)
     task["status"] = "in_progress"
     task["last_check"] = None
     save_task(root, task)
     results = []
-    for index, gate in enumerate(cfg["gates"]):
+    for index, gate in enumerate(selected):
+        stage = gate.get("stage") or "generic"
         result = process(root, gate["argv"], task_path(task_id, f"runs/{run_id}/gate-{index}.txt"),
-                         gate.get("timeout_seconds", 300))
+                         gate.get("timeout_seconds", default_gate_timeout(stage)),
+                         cwd=gate.get("cwd", "."), default_env=True)
         result["name"] = gate["name"]
+        result["stage"] = stage
+        result["cwd"] = gate.get("cwd", ".")
         results.append(result)
     after = evidence_fingerprint(root, task)
     passed = all(r["exit_code"] == 0 and not r["timed_out"] for r in results) and before == after
-    report = {"id": run_id, "at": now(), "passed": passed, "source_unchanged": before == after,
-              "fingerprint": after, "gates": results}
+    report = {"id": run_id, "at": now(), "workflow": task["workflow"]["id"], "passed": passed,
+              "source_unchanged": before == after, "fingerprint": after,
+              "gates": results, "skipped_gates": skipped}
+    if not results and allow_empty:
+        report["no_gates_acknowledged"] = True
     report, report_redactions = redact_value(report)
     report["redactions"] = (sum(int(r.get("redactions", 0)) for r in results)
                             + report_redactions)
@@ -778,7 +1059,7 @@ def check(root, task_id, run_id=None):
     task["runs"].append(run_id)
     save_task(root, task)
     append_event(root, "check.finished", task_id=task_id, run_id=run_id,
-                 passed=passed, gates=len(results))
+                 passed=passed, gates=len(results), skipped_gates=len(skipped))
     try:
         from .logs import archive_logs
         archive_logs(root, auto=True)
@@ -792,8 +1073,7 @@ def loop(root, task_id, worker, rounds=None, timeout=None):
     if task["status"] == "done":
         raise HarnessError("任务已交付")
     cfg = config(root)
-    if not cfg["gates"]:
-        raise HarnessError("没有质量门禁，拒绝启动 Loop")
+    _selected_gates(root, cfg, task, loop_mode=True)
     argv(worker, "worker")
     settings = cfg.get("loop", {})
     rounds = positive(rounds if rounds is not None else settings.get("max_rounds", 5), "rounds", 100)
@@ -883,8 +1163,12 @@ def accept(root, task_id, criteria):
     return task
 
 
-def finish(root, task_id, summary):
+def finish(root, task_id, summary, confirmed_by=None):
     task = load_task(root, task_id)
+    if confirmed_by is not None:
+        if not isinstance(confirmed_by, str) or not confirmed_by.strip():
+            raise HarnessError("--confirmed-by 必须是非空字符串")
+        confirmed_by = confirmed_by.strip()
     report = task.get("last_check")
     if not summary.strip() or not task["acceptance"]:
         raise HarnessError("需提供交付摘要，并先通过 task accept 设置验收标准")
@@ -904,11 +1188,36 @@ def finish(root, task_id, summary):
             + ", ".join(missing)
             + f"（python3 .harness/run.py task evidence {task_id} <key> --source ... --summary ...）"
         )
+    run_gates = [gate for gate in (report.get("gates") or []) if isinstance(gate, dict)]
+    skipped_gates = [gate for gate in (report.get("skipped_gates") or []) if isinstance(gate, dict)]
+    if run_gates:
+        verification_line = "- 已运行：" + "、".join(
+            f"{gate.get('name')}" + (f"({gate.get('stage')})" if gate.get("stage") else "")
+            for gate in run_gates
+        )
+    else:
+        verification_line = "- 已运行：无" + (
+            "（配置显式允许空门禁）" if report.get("no_gates_acknowledged") else ""
+        )
+    skipped_line = ""
+    if skipped_gates:
+        skipped_line = "\n- 已跳过：" + "；".join(
+            f"{gate.get('name')}（{gate.get('reason')}）" for gate in skipped_gates
+        )
+    verification_note = (
+        "\n- 验证范围由项目识别与 .harness/config.json 决定；build 不在内置工作流中运行，"
+        "前端项目暂不自动生成单测/E2E 门禁。"
+    )
     atomic(root, task_path(task_id, "delivery.md"), (
         f"# 交付说明\n\n{summary}\n\n已确认验收：\n" +
         "\n".join(f"- {a}" for a in task["acceptance"]) +
-        f"\n\n检查证据：runs/{report['id']}/check.json\n确认时间：{now()}\n"
+        f"\n\n检查证据：runs/{report['id']}/check.json\n验证范围：\n"
+        + verification_line + skipped_line + verification_note +
+        f"\n确认时间：{now()}\n" +
+        (f"确认人：{confirmed_by}\n" if confirmed_by else "") +
         "本记录由 finish 调用方确认，不代表自动识别业务验收。\n").encode())
+    if confirmed_by:
+        task["confirmed_by"] = confirmed_by
     task["status"] = "done"
     save_task(root, task)
     append_event(root, "task.finished", task_id=task_id)

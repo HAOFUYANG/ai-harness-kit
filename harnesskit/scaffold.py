@@ -55,6 +55,8 @@ def skeleton_files(tools) -> dict[str, bytes]:
         "# Local-only harness state (snapshots may contain raw file contents).\n"
         "backups/\n"
         ".lock/\n"
+        "__pycache__/\n"
+        "*.pyc\n"
     ).encode()
     files[".harness/update.json"] = _json({
         "schema_version": 1, "source": None, "last_update": None,

@@ -45,6 +45,12 @@ python3 .harness/run.py task context <任务编号> --role backend
   其余角色专题规范进入 `optional_read`，只在需要时参考。
 - **`research`**：只把标准包入口 `README.md` 作为必读参考。
 
+内置 `enterprise-harness` 声明了 `stack: {languages: ["java"], frameworks: ["spring boot", "vue", "ant design vue"]}`。
+`task context` 会读取 `.harness/profile.json` 的语言/技术栈；当项目 profile 明确是其它技术栈（例如 TypeScript +
+Jest）时，该标准包原本的 `must_read` 文档降级到 `standards.optional_read`（带 `downgraded: true`），
+`standards.packs[].stack_mismatch` 给出项目与标准包声明的差异说明；profile 缺失或为空时保持原路由不变。
+被降级的文档仍可通过 `optional_read` 按需查阅，只借鉴检查方法，不照搬实现约束。
+
 ## 项目自己的标准包
 
 项目特有的通用开发场景规范应放在 custom 层，而不是 prompt：

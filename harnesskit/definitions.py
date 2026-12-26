@@ -50,6 +50,7 @@ _DEFAULT_CONTEXT_POLICY = {
     "required_evidence": [],
     "escalate_if": [],
     "standard_packs": [],
+    "check_stages": [],
 }
 # Coding workflows were consolidated into starlink-task-quick / starlink-task-complex.
 # Existing task directories keep their old workflow id; reading context, progress and
@@ -122,6 +123,23 @@ def _normalize_context_policy(value: Any) -> dict:
             raise HarnessError("workflow.context_policy.required_evidence 的 key 必须是小写字母开头的 slug")
     result["required_evidence"] = list(dict.fromkeys(result["required_evidence"]))
     result["standard_packs"] = list(dict.fromkeys(result["standard_packs"]))
+    raw_stages = value.get("check_stages")
+    if raw_stages is None:
+        result["check_stages"] = []
+    else:
+        from .analysis import CHECKABLE_STAGES
+        stages = _string_list(raw_stages, "workflow.context_policy.check_stages")
+        if not stages:
+            raise HarnessError("workflow.context_policy.check_stages 若声明则不能为空数组")
+        if "build" in stages:
+            raise HarnessError("workflow.context_policy.check_stages 不能包含 build（内置工作流不运行 build）")
+        unknown = sorted(set(stages) - set(CHECKABLE_STAGES))
+        if unknown:
+            raise HarnessError(
+                "workflow.context_policy.check_stages 含未知阶段：" + ", ".join(unknown)
+                + "（可选：" + ", ".join(CHECKABLE_STAGES) + "）"
+            )
+        result["check_stages"] = list(dict.fromkeys(stages))
     return result
 
 

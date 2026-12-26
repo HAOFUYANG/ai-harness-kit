@@ -8,6 +8,7 @@ import os
 import re
 from pathlib import Path
 import tempfile
+import time
 import uuid
 
 from . import SCHEMA_VERSION
@@ -91,17 +92,48 @@ def manifest(root):
     return data
 
 
+LOCK_WAIT_SECONDS = 5.0
+LOCK_POLL_SECONDS = 0.05
+
+
+def _lock_details(lock):
+    """Best-effort read of the current lock owner without raising."""
+    try:
+        text = (lock / "owner").read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return ""
+    return "；".join(line.strip() for line in text.splitlines() if line.strip())
+
+
 @contextmanager
 def locked(root):
+    """Acquire the project lock, briefly waiting for concurrent writers.
+
+    Agents often issue several harness commands in parallel (for example two
+    ``task evidence`` calls). Waiting a few seconds lets the first writer finish
+    instead of failing the caller. The lock itself is never removed while a
+    live owner exists; only stale locks left after a crash need manual cleanup.
+    """
     # Validate the parent before mkdir, even on first install.
     safe(root, ".harness/.lock/owner")
     folder = root / ".harness"
     folder.mkdir(parents=True, exist_ok=True)
     lock = folder / ".lock"
-    try:
-        lock.mkdir()
-    except FileExistsError as exc:
-        raise HarnessError("项目有操作正在进行；若进程已退出，确认后删除 .harness/.lock") from exc
+    deadline = time.monotonic() + max(0.0, LOCK_WAIT_SECONDS)
+    while True:
+        try:
+            lock.mkdir()
+            break
+        except FileExistsError as exc:
+            if time.monotonic() >= deadline:
+                owner = _lock_details(lock)
+                hint = f"（当前持有者：{owner}）" if owner else ""
+                raise HarnessError(
+                    "另一个 Harness 操作正在进行，等待 "
+                    f"{LOCK_WAIT_SECONDS:g}s 后仍未结束{hint}；请稍后重试，"
+                    "仅在确认持有进程已退出后才删除 .harness/.lock"
+                ) from exc
+            time.sleep(LOCK_POLL_SECONDS)
     try:
         (lock / "owner").write_text(f"pid={os.getpid()}\ntime={now()}\n")
         yield

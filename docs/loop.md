@@ -13,6 +13,10 @@
 
 ## 本地演示：无模型调用的 Bug 修复循环
 
+`check` / `loop` 只执行本次任务可运行的 gate：`stage: build` 始终跳过并记入 `check.json.skipped_gates`；
+自定义 workflow 可用 `context_policy.check_stages` 进一步过滤。被跳过/无可用 gate 时不真空通过，
+除非 config 显式允许空门禁。命令不可用（未安装依赖等）会标记 `unavailable` 并给出提示。
+
 该演示验证框架的真实执行链路；worker 是固定修复程序，不是 AI。建议在临时项目中操作。
 
 ```bash

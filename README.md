@@ -2,13 +2,14 @@
 
 面向 OpenCode 的项目研发工程工具。通过一套轻量 Harness（上下文、规则、角色、工作流、验收门禁）和有界 Loop（执行、验证、反馈、再执行），让新项目和存量项目获得可续接、可审查的交付流程。
 
-当前版本 **1.3.0（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
+当前版本 **1.4.0（正式版）**，Python **3.10+**，运行时只使用标准库，无需 API Key 或安装第三方 Python 依赖。AI 模型与 CLI 由项目自行配置。
 
 ## 核心能力
 
 - **三种任务入口**：`starlink-task-quick`（快速编码，只读最小必需上下文）、`starlink-task-complex`（复杂场景编码，先调查后决策）、`research`（一手来源调研）。
 - **按 workflow 路由上下文，三级阅读**：每个 workflow 带 `context_policy`，步骤绑定 `roles`；`task context <id> --role <role>` 只返回该角色参与的 `steps` 与 `must_read`（必须读）、`optional_read` / `reference_reads`（需要时参考）、`deferred_reads`（默认不读）索引（省略 `--role` 默认 `lead`），不把全量分析或历史日志塞进上下文。
 - **证据优先的交付闭环**：`check` 运行真实门禁并计算源码指纹；`task evidence` 记录必需证据；`finish` 校验检查时效、证据与验收，检查后任何改动都会让旧 check 失效。Harness 自身受管文件（命令、角色、规范与 AGENTS 受管块）不计入指纹，升级不会让已通过的 check 失效。
+- **多生态验证识别**：按当前真实项目探测验证命令（前端/Node 后端从 `package.json` scripts，Java 从 Maven/Gradle wrapper 与插件，Python 从 `pyproject.toml` / `requirements` / pytest / ruff / mypy / pyright / uv / poetry 等）并生成带 `stage` / `cwd` 的候选 gate。`build` 不参与自动验证；前端项目只做静态检查（typecheck/lint/style/format），暂不自动生成单测/E2E。quick 与 complex 运行同一组项目识别出的门禁，`task context.verification` 与 `check --dry-run` 可预览，`check.json` 记录 `skipped_gates`。
 - **有界 Loop**：`loop` 按 `max_rounds` / `timeout_seconds` / `stagnation_rounds` 执行 worker → 门禁 → 反馈，只回灌失败 gate 的日志尾部（每条 2000 字符、总预算 6000）。
 - **可续接的任务状态**：任务、交接、检查证据和交付说明持久化在 `.harness/tasks/<分支>/<序号>-<时间>-<简称>/`（如 `feat/login/01-20261226T101500-修复登录跳转`），run 使用可读目录名；旧任务目录与显式 `--id` 仍兼容。
 - **分层与自定义**：受管文件区分 `core` / `default`，用户层 `.harness/custom/{roles,workflows,standards}/` 升级不覆盖；工作流 step 的 `uses` 只是能力引用声明，不会自动执行。
@@ -88,7 +89,7 @@ npm uninstall -g starlink-harness
 在业务项目目录中，一键安装 [HAOFUYANG/starlink-harness](https://github.com/HAOFUYANG/starlink-harness) 的固定版本：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.3.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/HAOFUYANG/starlink-harness/v1.4.0/install.sh | sh
 ```
 
 脚本默认获取固定版本，自动执行 init 或 upgrade，安装项目规则、OpenCode 命令和独立运行时；无需 sudo 或 pip。需要 Python 3.10+ 和 Git。安装源已预设为远程仓库，也可通过 `--repo` 显式选择其他 Git 仓库。
@@ -118,7 +119,7 @@ init 完成后，进入目标项目重新启动 CLI 会话，即可用安装的�
 编码场景只有两个工作流：
 
 - **`starlink-task-quick`（快速编码）**：`scope → implement → verify-deliver`，
-  只要读「必须读」的少量文件（验收原文、`project.md`、brief、workflow 与角色 prompt），
+  只要读「必须读」的少量文件（验收原文、`project.md`、brief 与角色 prompt；workflow 步骤已内嵌在 brief），
   `CONTRACT.md`、标准规范、历史交付都只在需要时参考；不要求 `plan.md` 或 required evidence。
   出现升级条件（跨模块、公共接口/数据迁移、安全权限、根因不明的复杂缺陷等）时执行
   `task reclassify <id> starlink-task-complex`。
@@ -132,6 +133,9 @@ init 完成后，进入目标项目重新启动 CLI 会话，即可用安装的�
 这些指令输入到 **Agent 会话**，不是系统 shell。Agent 会创建任务并立即执行工作流，无需提前手工 task new；用户没有提供任务目标时会先询问目标。已有任务可在描述中明确“继续任务 ID”。命令是指令模板，执行仍遵循当前工具授权；检查通过后由负责人确认业务验收。
 
 OpenCode 使用 `.opencode/commands/*.md`：编码入口是 `starlink-task-quick.md` / `starlink-task-complex.md`，调研与更新是 `harness-research.md` / `harness-update.md`。当前版本只支持 OpenCode；不再生成 `.claude/`、`.agents/skills/`、`.opencode/agents/` 或 TRAE 适配文件，升级时会清理旧版未修改的对应文件。
+
+> 注意：`opencode run "/starlink-task-quick …"` 这类非交互调用不会展开项目 slash command，消息会原样发给模型。自动化调用请使用 TUI、`opencode api` 的 `session.command`（`name: starlink-task-quick`），或按命令文件展开 `$ARGUMENTS` 后作为 prompt 传入。`AGENTS.md` 受管块与 `CONTRACT.md` 也已要求模型在收到未展开的 `/starlink-task-*` 指令时先读取对应命令文件并按其流程执行。
+> `task finish` 推荐带 `--confirmed-by "<确认人/来源>"` 记录业务验收确认；非交互/自动化运行无法取得人工确认时如实填写 `auto:<模型>` 并在 summary 说明，不要伪造人工确认。
 
 已初始化的 0.1.0 项目执行新版 `harness.py --project /path/to/project upgrade` 即可补装入口；不要用项目中的旧 runtime 期待获取新版本。`doctor` 的 task_entrypoints 会列出具体命令与安装状态。入口文件与角色文件一样受哈希检测、冲突保护和备份恢复管理。
 
@@ -150,7 +154,7 @@ python3 .harness/run.py task new starlink-task-quick "为列表增加筛选" --i
 
 > 读取 `.harness/CONTRACT.md`、`.harness/project.md` 和 `.harness/tasks/filter/brief.md`，调查项目现状，完成任务并验证。按需使用角色协助，将发现和续接信息写入 context.md。交付前运行质量门禁并核验验收标准。
 
-首次接入请填写 `.harness/project.md`，在 `.harness/config.json` 配置项目真实的测试、lint、构建命令。缺少门禁时，工具会拒绝将检查判为通过。
+首次接入请填写 `.harness/project.md`，检查 `.harness/config.json` 中由项目识别自动生成的验证命令，并按项目实际补充/调整。缺少可运行门禁时，工具会拒绝将检查判为通过（除非显式设置 `gates_policy.allow_empty`）。
 
 也支持安装为命令：`python3 -m pip install /path/to/starlink-harness`，随后使用 `starlink-harness --project /path/to/project status`。无需 pip 时，始终可用 `python3 /path/to/starlink-harness/harness.py ...`。
 
@@ -186,27 +190,39 @@ python3 .harness/run.py task show orders
 
 ## 质量门禁与 Loop
 
-编辑目标项目 `.harness/config.json`，每条命令使用 **argv 数组**，工作目录固定为项目根目录：
+`init` / `analyze` 会根据当前真实项目生成候选门禁（写入 `.harness/profile.json`，首次安装同时写入 `.harness/config.json`）：
+
+- **前端项目**：仅探测静态检查 `typecheck` / `lint` / `style` / `format`（来自 scripts，排除 `--fix` / `--write` / `--watch`）；暂不自动生成单测、E2E 与 build。
+- **Node 后端 / 全栈**：按 scripts 探测 `typecheck` / `lint` / `style` / `format` / `test` / `integration` / `e2e`（e2e 需声明 playwright/cypress）；裸 vitest 自动补 `--run`。
+- **Java**：使用项目 wrapper（`./mvnw` / `./gradlew`，Windows 用 `.cmd` / `.bat`），Maven 生成 `test-compile`、声明的 checkstyle/spotless/failsafe 插件；Gradle 生成 `testClasses`、声明的 spotless/checkstyle 与 `integrationTest`；仅存在测试源码时才生成 `test`。
+- **Python**：按 `uv.lock`/`[tool.uv]` → `uv run`、`poetry.lock`/`[tool.poetry]` → `poetry run`、`.venv` 或系统 `python3` 选择运行器；探测 `compileall`、ruff（含 format 仅当项目配置/脚本声明）、mypy/pyright、pytest 或 unittest discover。
+- **`build` 不参与自动验证**：自动候选不生成 build；内置 quick / complex 也会跳过手写配置中的 `stage: build` gate，并在 `check.json.skipped_gates` 标明。Go/Rust 目前只识别技术栈，需要手动配置 gate。
+
+`task context` 的 `verification` 会列出本次将运行与被跳过的 gate 及命令可用性；`check --dry-run` 可只预览计划。每条命令使用 **argv 数组**，`cwd` 默认项目根目录（可指向项目内子目录），`stage` 决定排序与选择：
 
 ```json
 {
   "schema_version": 1,
   "gates": [
-    {"name": "test", "argv": ["npm", "test", "--", "--run"], "timeout_seconds": 180},
-    {"name": "build", "argv": ["npm", "run", "build"], "timeout_seconds": 180}
+    {"name": "typecheck", "argv": ["npm", "run", "type-check"], "stage": "typecheck", "timeout_seconds": 180},
+    {"name": "test", "argv": ["npm", "run", "test", "--", "--run"], "stage": "test", "timeout_seconds": 300},
+    {"name": "lint", "argv": ["uv", "run", "ruff", "check", "."], "stage": "lint", "cwd": ".", "produces": [".ruff_cache"]}
   ],
   "loop": {"max_rounds": 5, "timeout_seconds": 300, "stagnation_rounds": 2}
 }
 ```
 
-以上 npm 命令只是格式示例，必须替换为项目已验证的命令。Windows 上按实际执行文件使用 `npm.cmd` 或 `python`；需要 shell 内建命令时必须显式指定 shell argv，自行承担其命令解释行为。
+以上命令只是格式示例，请以项目真实验证命令为准。`stage` 可取 `compile` / `typecheck` / `lint` / `style` / `format` / `test` / `integration` / `e2e` / `generic` / `build`（缺省 `generic`，向后兼容旧配置）；`build` 在内置 workflow 中不运行。自定义 workflow 可用 `context_policy.check_stages`（非空且不能含 `build`）进一步限制；内置 quick 与 complex 对同一项目运行同一组非 build gate。升级时若旧 `config.gates` 仍与旧自动候选一致会自动迁移为新候选；用户改过的配置保持不动，`doctor` 给出提示，可用 `upgrade --refresh-gates` 显式重建候选。
+
+没有任何可运行 gate 时 `check` / `loop` 会报错；确实无需自动验证的项目可在 config 中显式设置 `"gates_policy": {"allow_empty": true}`，`check.json` 与 `delivery.md` 会如实记录。门禁子进程默认注入 `PYTHONDONTWRITEBYTECODE=1`、`NO_COLOR=1`、`CI=1`；命令不可用时结果会带 `unavailable: true` 与明确错误，不会误导为代码失败。Windows 上按实际执行文件使用 `npm.cmd` 或 `python`；需要 shell 内建命令时必须显式指定 shell argv，自行承担其命令解释行为。
 
 手动验证与交付：
 
 ```bash
+python3 .harness/run.py check filter --dry-run   # 预览本次将运行/跳过的 gate
 python3 .harness/run.py check filter
 # 人工核验业务验收与交付物后：
-python3 .harness/run.py task finish filter --summary "筛选交互已完成；相关测试和构建通过，已核验清空及空结果行为"
+python3 .harness/run.py task finish filter --summary "筛选交互已完成；相关测试和静态检查通过，已核验清空及空结果行为"
 ```
 
 循环模式接受任意兼容 worker，提示词通过 stdin 传入，同时支持 `{prompt}` 绝对文件路径和 `{task}` ID 占位符：
@@ -226,7 +242,7 @@ python3 .harness/run.py loop filter --worker '["opencode", "run", "读取 {promp
 
 命令格式依据 [OpenCode CLI](https://opencode.ai/docs/cli/)。请用已安装版本的帮助核对支持情况；本仓库测试不实际调用付费模型。需要定制模型、远程执行或结果转换时，才使用项目自己的 `agent_worker.py` 桥接脚本。工具未获得所需权限时应先按工具流程配置授权，本工具不添加跳过审批参数。接口和不调用模型的可运行示例见 [Loop 使用说明](docs/loop.md)。
 
-每轮执行 `worker → 全部门禁 → 记录证据 → 反馈下轮`。检查通过后状态为 `checks_passed`，仍需 `task finish` 确认业务验收。失败会按 worker 失败/超时、停滞或轮数耗尽停止，状态为 `blocked`；修复条件后可再次运行。
+每轮执行 `worker → 可运行门禁（跳过 build） → 记录证据 → 反馈下轮`。检查通过后状态为 `checks_passed`，仍需 `task finish` 确认业务验收。失败会按 worker 失败/超时、停滞或轮数耗尽停止，状态为 `blocked`；修复条件后可再次运行。
 
 ## 版本识别、升级与恢复
 
@@ -278,7 +294,7 @@ AGENTS.md                         OpenCode 工具入口（受管标记区块）
 
 ## 开发资料与版本历史
 
-- [CHANGELOG.md](CHANGELOG.md)：1.3.0 及全部历史版本的变更摘要
+- [CHANGELOG.md](CHANGELOG.md)：1.4.0 及全部历史版本的变更摘要
 - [开发日志索引](development/README.md)、[开发历史 HISTORY](development/HISTORY.md)、[关键设计决策 DECISIONS](development/DECISIONS.md)、[待办 TODO](development/TODO.md)
 - 发布说明 `development/releases/`、历史归档 `development/archive/`、验证记录 `development/validation/`
 - [Context Pack 文件覆盖](docs/context.md)、[标准包与上下文](docs/standards.md)、[企业级规范包](standards/enterprise-harness/INDEX.md)
@@ -292,4 +308,4 @@ python3 -m unittest discover -s tests -v
 python3 harness.py --help
 ```
 
-当前 1.3.0 共 105 个 Python 自动化测试和 8 个 Node 测试；CI 配置了 Linux、macOS、Windows × Python 3.10/3.12/3.13 的矩阵；本地验证结果不能替代尚未运行的 CI。实现架构和边界见 [工程设计](development/design.md)，适配依据见 [官方资料](development/adapters.md)。
+当前 1.4.0 共 143 个 Python 自动化测试和 8 个 Node 测试；CI 配置了 Linux、macOS、Windows × Python 3.10/3.12/3.13 的矩阵；本地验证结果不能替代尚未运行的 CI。实现架构和边界见 [工程设计](development/design.md)，适配依据见 [官方资料](development/adapters.md)。

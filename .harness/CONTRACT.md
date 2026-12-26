@@ -6,9 +6,15 @@
 `optional_read` / `reference_reads`）与 `starlink-task-complex`（先调查边界、架构、契约和风险
 再定向深读，按 `steps` 分工并独立审查）；产品 / 技术调研用 `research`。quick 出现升级条件时用
 `task reclassify` 切到 complex；信息不足时补读原文并记录假设。
+如果收到的消息以 `/starlink-task-quick`、`/starlink-task-complex`、`/harness-research`、
+`/harness-update`、`/starlink-init` 开头（例如 `opencode run` 不会展开的斜杠命令），先读取对应
+命令文件（项目 `.opencode/commands/<name>.md` 或全局命令目录），把其余文字当作 `$ARGUMENTS`，
+严格按其 `task new` → `task context` → `check` → `finish` 流程执行，不要绕过 Harness 任务记录。
 项目已有具体规则优先于此通用模板。开始任务前明确目标、范围、可检验的验收和约束。
 阅读分层：`must_read` 一定要读；`optional_read` 与 `reference_reads` 只在需要参考时读；
-`deferred_reads` 与未列出的文件默认不读。通用规范来自 `.harness/standards/`，具体要读哪些由
+`deferred_reads` 与未列出的文件默认不读。workflow 的步骤与上下文策略在 `task new` 时已内嵌进
+`brief.md`，`task context` 不再把单独的 workflow prompt 列为 `must_read`（需要原文时读
+`optional_read` 中的 workflow 文件）。通用规范来自 `.harness/standards/`，具体要读哪些由
 `task context` 的 `standards.must_read` 给出；`standards.optional_read` 仅作参考。
 引用规范时注明文档路径和规则 ID；技术栈不匹配时只借鉴检查方法。
 
@@ -41,6 +47,9 @@
 - 引用规范时写文档路径和规则 ID（如 API-001）；技术栈不匹配时只借鉴方法，不照搬实现约束。
 - 只修改任务范围内文件；范围外问题写入 `context.md` 或交付说明，不要自行扩大范围。
 - 验收标准有歧义或缺少必要信息时先报告，不要用猜测填空。
+- `task finish` 前必须由负责人确认业务验收，并把确认人或来源写入 `--confirmed-by`。交互会话中
+  由负责人明确确认后填写；非交互 / 自动化运行无法获得人工确认时不要伪造确认，如实填写
+  `auto:<模型>` 等标识并在 `--summary` 中说明这是自动化验收、未经人工确认。
 - 任务中断或换人时用 `task checkpoint <id> --summary ... --next ...` 写结构化进度；
   `task handoff <id> --by <你> --to <接手人> ...` 会追加 `handoffs/H-*.md` 并设置 owner。
 - `progress.auto.json` 自动写入 state/next_actions；人工补充的 checkpoint 与它分开保存。
@@ -54,7 +63,8 @@
 - 多角色协作在同一个会话内按 `steps` 顺序推进；需要并行时由调用方自行保证文件所有权互斥，不覆盖他人未提交改动。
 
 ## 质量与交付
-- 以项目实际 lint/test/build 命令为门禁，命令在 `.harness/config.json` 显式配置。
+- 验证命令由项目识别结果（`.harness/profile.json`，Java/Python/Node/前端按项目真实配置探测）生成并写入 `.harness/config.json`，可按项目实际调整；`build` 不在内置工作流中运行，前端项目暂不自动生成单测/E2E 门禁，只做静态检查。`task context` 的 `verification` 列出本次会运行与被跳过的 gate。
+- 不得为通过 check 擅自增删改 `.harness/config.json` 的 gates、测试或验收标准；命令不可用或配置有误时停下报告，而不是绕过验证。
 - 只执行受信任的项目命令；配置不是沙箱。不得自动放宽工具权限或绕过审批。
 - 每轮有时限、总轮数上限和停滞检查；失败保留证据，阻塞时明确所需输入。
 - 未经当前任务授权不部署、不发布、不发送外部消息、不提交密钥。

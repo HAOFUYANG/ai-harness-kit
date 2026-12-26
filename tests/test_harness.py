@@ -152,10 +152,33 @@ class ProjectTest(unittest.TestCase):
             task_path("../../bad")
 
     def test_exclusive_lock(self):
-        with locked(self.root):
-            with self.assertRaises(HarnessError):
-                with locked(self.root):
-                    pass
+        with patch("harnesskit.storage.LOCK_WAIT_SECONDS", 0.05):
+            with locked(self.root):
+                with self.assertRaises(HarnessError) as ctx:
+                    with locked(self.root):
+                        pass
+                self.assertIn("另一个 Harness 操作正在进行", str(ctx.exception))
+                self.assertIn("pid=", str(ctx.exception))
+                self.assertIn("稍后重试", str(ctx.exception))
+        self.assertFalse((self.root / ".harness/.lock").exists())
+
+    def test_lock_waits_for_a_short_concurrent_writer(self):
+        import threading
+        import time
+        started = threading.Event()
+
+        def holder():
+            with locked(self.root):
+                started.set()
+                time.sleep(0.2)
+
+        with patch("harnesskit.storage.LOCK_WAIT_SECONDS", 2.0):
+            thread = threading.Thread(target=holder)
+            thread.start()
+            self.assertTrue(started.wait(2))
+            with locked(self.root):
+                self.assertTrue((self.root / ".harness/.lock/owner").exists())
+            thread.join()
         self.assertFalse((self.root / ".harness/.lock").exists())
 
     def test_all_workflows_can_create_and_resume(self):

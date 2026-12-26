@@ -6,6 +6,10 @@
       "title": "企业级 Harness 规范",
       "entry": "design-rules/README.md",
       "scope_note": "默认面向 Java 17 / Spring Boot / MySQL / aPaaS，前端为 Vue 3 + Ant Design Vue。技术栈不匹配时只借鉴检查方法，不照搬实现约束。",
+      "stack": {
+        "languages": ["java"],
+        "frameworks": ["spring boot", "vue", "ant design vue"]
+      },
       "documents": {
         "design-rules/README.md": {
           "title": "规范索引",

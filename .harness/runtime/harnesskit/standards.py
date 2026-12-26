@@ -106,6 +106,70 @@ def _safe_relative(value) -> str | None:
     return path.as_posix()
 
 
+def _stack_tokens(value: str) -> set[str]:
+    return {token for token in re.split(r"[^a-z0-9+#]+", value.lower()) if token}
+
+
+def _project_stack(root: Path) -> dict | None:
+    """Describe the project's detected stack from profile.json, if available."""
+    raw = read_bytes(root, ".harness/profile.json")
+    if raw is None:
+        return None
+    try:
+        profile = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return None
+    if not isinstance(profile, dict):
+        return None
+    labels: list[str] = []
+    for item in profile.get("languages") or []:
+        if isinstance(item, str) and item.strip():
+            labels.append(item.strip())
+    for stack in profile.get("stacks") or []:
+        if isinstance(stack, dict):
+            for key in ("id", "name"):
+                if isinstance(stack.get(key), str) and stack[key].strip():
+                    labels.append(stack[key].strip())
+    runtime = profile.get("runtime")
+    if isinstance(runtime, dict):
+        labels.extend(str(key) for key in runtime)
+        labels.extend(str(value) for value in runtime.values() if isinstance(value, str))
+    if not labels:
+        return None
+    tokens: set[str] = set()
+    for label in labels:
+        tokens |= _stack_tokens(label)
+    return {"tokens": tokens, "text": " ".join(labels).lower(), "labels": sorted(set(labels))}
+
+
+def _stack_mismatch(meta: dict, project: dict | None) -> dict | None:
+    """Return mismatch details when a pack declares a stack the project lacks.
+
+    Unknown/empty project profiles never downgrade anything: without positive
+    evidence of a different stack the pack routing stays as authored.
+    """
+    stack = meta.get("stack") if isinstance(meta, dict) else None
+    if not isinstance(stack, dict) or not project:
+        return None
+    languages = sorted(str(x).strip().lower() for x in stack.get("languages") or []
+                       if isinstance(x, str) and x.strip())
+    frameworks = [str(x).strip().lower() for x in stack.get("frameworks") or []
+                  if isinstance(x, str) and x.strip()]
+    if not languages and not frameworks:
+        return None
+    if languages and project["tokens"] & set(languages):
+        return None
+    if any(framework in project["text"] for framework in frameworks):
+        return None
+    return {
+        "pack_languages": languages,
+        "pack_frameworks": frameworks,
+        "project": project["labels"],
+        "note": "项目技术栈与标准包声明不匹配：原本的必读文档已降级为 optional_read，"
+                "只借鉴检查方法，不照搬实现约束。",
+    }
+
+
 def _doc_entries(root: Path, context_map: dict, base_relative: str, profile: dict,
                  names: tuple[str, ...], pack_id: str) -> tuple[list[dict], list[dict]]:
     must, optional = [], []
@@ -146,6 +210,7 @@ def standard_context(root: Path, pack_ids: list[str], workflow_id: str,
         return result
 
     root = Path(root)
+    project_stack = _project_stack(root)
     try:
         builtin = load_standard_catalog()["packs"]
     except HarnessError as exc:
@@ -183,13 +248,17 @@ def standard_context(root: Path, pack_ids: list[str], workflow_id: str,
                 "exists": entry_data is not None,
                 "chars": len(entry_data.decode("utf-8", errors="replace")) if entry_data is not None else 0,
             }
-        result["packs"].append({
+        mismatch = _stack_mismatch(meta, project_stack)
+        pack_record = {
             "id": pack_id,
             "title": str(meta.get("title") or pack_id),
             "origin": origin,
             "entry": pack_entry,
             "scope_note": str(meta.get("scope_note") or ""),
-        })
+        }
+        if mismatch:
+            pack_record["stack_mismatch"] = mismatch
+        result["packs"].append(pack_record)
 
         for section, key in (("workflows", workflow_id), ("roles", role)):
             if not key:
@@ -200,12 +269,18 @@ def standard_context(root: Path, pack_ids: list[str], workflow_id: str,
             must, optional = _doc_entries(root, meta, base_relative,
                                           profiles.get(key) or {}, ("must_read", "optional"),
                                           pack_id)
+            if mismatch:
+                for item in must:
+                    optional.append(dict(item, downgraded=True))
+                must = []
             for item in must:
                 current = seen.setdefault(item["path"], dict(item, required=True))
                 current["required"] = True
             for item in optional:
                 if item["path"] not in seen:
                     seen[item["path"]] = dict(item, required=False)
+                elif item.get("downgraded"):
+                    seen[item["path"]]["downgraded"] = True
 
     for path, item in seen.items():
         (result["must_read"] if item.pop("required") else result["optional_read"]).append(item)

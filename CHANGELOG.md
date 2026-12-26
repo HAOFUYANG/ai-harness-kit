@@ -1,6 +1,29 @@
 # 更新记录
 
-## 1.3.0 — 2026-12-26（当前正式版）
+## 1.4.0 — 2026-12-26
+
+### OpenCode 实测修复
+
+- 分支识别优先直接读取 `.git/HEAD`（支持普通仓库、worktree/submodule 的 `gitdir:` 文件），不再依赖 git 子进程；在 Python 架构或 git 环境异常时不会再静默退化为 `default`，`git symbolic-ref` 仅作回退。
+- 项目锁 `.harness/.lock` 增加最长 5 秒的短暂等待，适配 Agent 并行发出的多个命令；超时错误包含当前持有者 `pid/time` 并提示“稍后重试，仅在确认进程退出后才删除锁”。
+- `evidence_fingerprint` 不再包含任务记录文档 `context.md`：`check` 通过后继续在 `context.md` 记笔记/审查结论不会让 `finish` 报“请重新 check”；源码、配置、`plan.md` 与验收标准变化仍会使 check 失效。
+- `task finish` 新增 `--confirmed-by <确认人/来源>`，写入 `task.json.confirmed_by` 与 `delivery.md` 的“确认人”行；命令与契约要求在非交互运行无法取得人工确认时如实填写 `auto:<模型>`，不得伪造人工确认。
+- `task context` 不再把独立的 workflow prompt 列为 `must_read`（步骤与上下文策略已内嵌在 `brief.md`）：quick 的 must_read 从 4 项 3.6k 字符降至 3 项约 2.5k，complex 少读约 1.7k 字符；workflow prompt 移入 `optional_read`。
+- 标准包路由读取 `.harness/profile.json` 的技术栈：项目栈与标准包 `stack` 声明（如 Java/Spring/Vue）不匹配时，该包 `must_read` 降级为 `optional_read` 并标 `downgraded: true`、`packs[].stack_mismatch`；profile 缺失或为空时不降级。
+- `AGENTS.md` 受管块与 `CONTRACT.md` 新增兜底：消息以未展开的 `/starlink-task-*`、`/harness-*`、`/starlink-init` 开头时先读取 `.opencode/commands/<name>.md` 并严格执行 `task new` → `task context` → `check` → `finish`；README 补充 `opencode run` 不展开 slash command 的说明。
+- `.harness/.gitignore` 增加 `__pycache__/`、`*.pyc`（升级时对已有 .gitignore 追加缺失条目）；生成的 `.harness/run.py` 与 `harness.py` 设置 `sys.dont_write_bytecode = True`，运行时不再在业务项目中产生 `.pyc`。
+
+### 多生态验证识别与门禁选择
+
+- 多生态验证识别：除 Node 外新增 Java（Maven/Gradle wrapper、checkstyle/spotless/failsafe 插件、有测试源码才生成 test）与 Python（uv/poetry/.venv/python3 运行器、compileall、ruff/format、mypy/pyright、pytest/unittest 回退）候选门禁；profile 新增 `project_type`、`ecosystems`、`verification_notes`，候选与配置 gate 新增 `stage`（默认 `generic` 兼容旧配置）、`cwd`、`produces` 与分层默认超时。探测只读文件、不执行项目命令，兼容 Python 3.10（不依赖 `tomllib`）。
+- 前端/Node 后端区分：前端项目只生成 `typecheck`/`lint`/`style`/`format` 静态检查门禁，暂不生成单测/E2E（已有 test 脚本只记录 note）；Node 后端按 scripts 探测 typecheck/lint/style/format/test/integration/e2e（e2e 需 playwright/cypress），排除 `--fix`/`--write`/`--watch`，裸 vitest 自动补 `--run`；`build` 从自动候选中移除。
+- `build` 在所有内置工作流中都不运行：`select_gates` 统一跳过 `stage: build` 并写入 `check.json.skipped_gates`；全部 gate 被跳过时 `check`/`loop` 明确报错（不真空通过），除非 config 显式设置 `"gates_policy": {"allow_empty": true}`（`check.json.no_gates_acknowledged`）。quick 与 complex 运行同一组项目识别出的非 build gate；`context_policy.check_stages` 作为可选扩展（非空、不能含 build），内置 workflow 不设置。
+- `task context` 新增 `verification`（本次将运行/跳过的 gate、stage、cwd、超时、命令可用性、notes）；新增 `check --dry-run`；`check.json` 记录 `workflow`、`stage`/`cwd`、`skipped_gates` 与不可用标记 `unavailable`/`error`；`delivery.md` 写明已运行/已跳过的验证范围；`check` 对缺少依赖的命令给出明确提示而非误导为代码失败。
+- 门禁执行与指纹：gate 支持 `cwd`（项目内相对目录）、`produces`（额外指纹忽略路径）；子进程默认注入 `PYTHONDONTWRITEBYTECODE=1`、`NO_COLOR=1`、`CI=1`；指纹忽略 `.pytest_cache`/`.mypy_cache`/`.ruff_cache`/`.hypothesis`/`coverage`/`htmlcov`/`target`/`.gradle`/`out`/`.nuxt`/`.svelte-kit`/`.coverage*` 等运行产物，避免门禁自身产物触发 `source_unchanged=false`。
+- 升级迁移与诊断：`config.gates` 仍等于旧版自动候选时自动替换为新候选（去掉 build、补全 stage/cwd）；用户修改过的配置保持不变，`doctor` 提示旧 build 门禁并新增 `gate_plan`/`verification`/命令可用性检查；新增 `upgrade --refresh-gates` 显式重建候选。CONTRACT/命令文本明确 Agent 不得为通过 check 擅自增删改 gate 配置。
+- 新增 `tests/test_v15_fixes.py` 与 `tests/test_v16_verification.py` 覆盖以上行为；全量 143 个 Python 测试与 8 个 Node 测试通过。
+
+## 1.3.0 — 2026-12-26
 
 版本号 1.1.0 / 1.2.0 已被历史开发标签占用，本版使用 1.3.0。本版包含破坏性调整：工具支持收缩为仅 OpenCode，移除子任务 / 子 Agent 机制与旧编码 workflow ID；
 升级会先备份，安全清理未修改且停用的旧受管文件，并保留任务、配置、自定义定义、人工备注和项目自有文件。

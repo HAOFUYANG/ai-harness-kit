@@ -9,7 +9,7 @@ from . import __version__
 from .install import doctor, install, status
 from .storage import HarnessError, apply, digest, encoded, locked, read_bytes, read_json
 from .tasks import (
-    accept, check, checkpoint_task, claim_task, finish,
+    accept, check, check_plan, checkpoint_task, claim_task, finish,
     identifier, load_progress, load_task, loop, new_task, next_task,
     reclassify, record_evidence, task_context,
 )
@@ -29,6 +29,8 @@ def parser():
         command.add_argument("--replace-modified", action="store_true", help="显式覆盖冲突的受管内容，先备份")
         command.add_argument("--allow-downgrade", action="store_true",
                              help="显式允许安装低于项目 manifest 的版本（会先备份）")
+        command.add_argument("--refresh-gates", action="store_true",
+                             help="用当前项目识别结果重建 .harness/config.json 的 gates（会先备份）")
     commands.add_parser("status", help="查看 CLI/项目版本及受管文件变更")
     commands.add_parser("doctor", help="检查配置、门禁与工具可用性")
     analyze = commands.add_parser("analyze", help="只读扫描当前项目并生成 project profile / project.md")
@@ -77,6 +79,8 @@ def parser():
     complete = subs.add_parser("finish", help="调用方确认业务验收与交付物后执行")
     complete.add_argument("id")
     complete.add_argument("--summary", required=True)
+    complete.add_argument("--confirmed-by", dest="confirmed_by", default=None,
+                          help="记录确认业务验收的人或来源；非交互运行请如实填写（如 auto:<模型>）")
     subs.add_parser("next", help="按依赖/状态/优先级推荐下一个任务")
     progress = subs.add_parser("progress", help="读取任务 progress.json 与交接记录列表")
     progress.add_argument("id")
@@ -122,6 +126,8 @@ def parser():
     handoff.add_argument("--commit", dest="head_commit")
     verification = commands.add_parser("check", help="执行配置的质量门禁")
     verification.add_argument("id")
+    verification.add_argument("--dry-run", action="store_true",
+                              help="只显示本次将运行/跳过的 gate 与可用性，不执行")
     runner = commands.add_parser("loop", help="受限 worker → 验证 → 反馈循环")
     runner.add_argument("id")
     runner.add_argument("--worker", required=True, help='JSON argv；通过 stdin 传入提示词，也支持 {prompt} 文件占位符')
@@ -149,12 +155,14 @@ def _guarded_upgrade(root, args):
     from .update import protected_snapshot
     if args.dry_run:
         result = install(root, args.tools, True, True,
-                         args.replace_modified, args.source, allow_downgrade=args.allow_downgrade)
+                         args.replace_modified, args.source, allow_downgrade=args.allow_downgrade,
+                         refresh_gates=args.refresh_gates)
         result["protected_unchanged"] = None
         return result
     before = protected_snapshot(root)
     result = install(root, args.tools, True, False,
-                     args.replace_modified, args.source, allow_downgrade=args.allow_downgrade)
+                     args.replace_modified, args.source, allow_downgrade=args.allow_downgrade,
+                     refresh_gates=args.refresh_gates)
     after = protected_snapshot(root)
     unchanged = before["sha256"] == after["sha256"]
     result["protected_unchanged"] = unchanged
@@ -170,7 +178,8 @@ def _guarded_upgrade(root, args):
 def execute(args, root):
     if args.command == "init":
         return install(root, args.tools, False, args.dry_run,
-                       args.replace_modified, args.source, allow_downgrade=args.allow_downgrade)
+                       args.replace_modified, args.source, allow_downgrade=args.allow_downgrade,
+                       refresh_gates=args.refresh_gates)
     if args.command == "upgrade":
         return _guarded_upgrade(root, args)
     if args.command == "restore":
@@ -209,6 +218,8 @@ def execute(args, root):
                 results.append({"project": str(project), "error": str(exc)})
         return results
     if args.command == "check":
+        if args.dry_run:
+            return check_plan(root, args.id)
         return check(root, args.id)
     if args.command == "loop":
         try:
@@ -233,7 +244,7 @@ def execute(args, root):
     if args.task_command == "accept":
         return accept(root, args.id, args.criteria)
     if args.task_command == "finish":
-        return finish(root, args.id, args.summary)
+        return finish(root, args.id, args.summary, confirmed_by=args.confirmed_by)
     if args.task_command == "next":
         return next_task(root)
     if args.task_command == "progress":
@@ -275,6 +286,7 @@ def main(argv=None):
         args.command in ("init", "upgrade") and args.dry_run) or (
         args.command == "analyze" and args.dry_run) or (
         args.command == "update" and args.dry_run) or (
+        args.command == "check" and args.dry_run) or (
         args.command == "logs" and args.logs_command in ("summary", "show", "audit")) or (
         args.command == "logs" and args.logs_command == "sanitize" and args.dry_run) or (
         args.command == "logs" and args.logs_command == "archive" and args.dry_run) or (
@@ -289,7 +301,9 @@ def main(argv=None):
         print(json.dumps(output, ensure_ascii=False, indent=2))
         if args.command in ("status", "doctor") and output["drift"]:
             return 1
-        if args.command == "check" and not output["passed"]:
+        if args.command == "check" and args.dry_run and not output.get("runnable", True):
+            return 1
+        if args.command == "check" and not args.dry_run and not output["passed"]:
             return 1
         if args.command == "loop" and output["reason"] != "checks_passed":
             return 1

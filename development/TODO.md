@@ -1,6 +1,6 @@
 # TODO / 待办与未实现边界
 
-最后更新：2026-12-26（v1.3.0）。
+最后更新：2026-12-26（v1.4.0）。
 只列需要继续设计或实现的事项；“当前不做的”也明确写出，避免以后重复讨论。
 
 ## P1 — 下一阶段优先设计
@@ -68,6 +68,8 @@
 
 ## 已完成（别重复做）
 
+- 2026-12-26 多生态验证识别与门禁选择：前端只做静态检查（typecheck/lint/style/format，暂不生成单测/E2E/build）；Node 后端/Java（Maven/Gradle）/Python（uv/poetry/.venv、ruff/mypy/pyright/pytest/unittest）按真实项目配置探测并生成带 `stage`/`cwd`/`produces` 的候选 gate；`build` 在每个内置 workflow 统一跳过并写入 `check.json.skipped_gates`；quick/complex 运行同一组非 build gate；`task context.verification`、`check --dry-run`、`gates_policy.allow_empty`、自定义 `context_policy.check_stages`、旧自动候选自动迁移与 `upgrade --refresh-gates`；运行产物指纹忽略、门禁默认环境变量与 `unavailable` 诊断；`tests/test_v16_verification.py` 24 项覆盖。
+- 2026-12-26 OpenCode 全流程实测修复：`.git/HEAD` 直读分支（不再依赖 git 子进程）、项目锁 5s 退避等待与持有者诊断、`context.md` 等记录文档不计入 `evidence_fingerprint`、`finish --confirmed-by` 确认记录、workflow prompt 不再重复列入 `must_read`（内嵌 brief）、标准包按 `profile.json` 技术栈降级、未展开斜杠命令的 AGENTS/CONTRACT 兜底、`.harness/.gitignore` 忽略 `__pycache__`/`*.pyc` 且 runtime 不写字节码。
 - v0.4 项目分析/索引、任务依赖/优先级/审查。
 - v0.5 claim/checkpoint/handoff/progress（memory 已在 v1.0.1 移除）。
 - v0.6 自动脱敏；logs 查看/审计/清洗；.harness/.gitignore。

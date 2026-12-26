@@ -34,7 +34,7 @@ WORKFLOWS = {
         "context_policy": {
             "strategy": "minimal-just-in-time", "search_scope": "targeted",
             "contract_read": "reference",
-            "required_reads": ["验收标准原文", "目标文件、直接调用方与相关测试", "`.harness/project.md` 的项目约定", "workflow 与当前角色的 prompt"],
+            "required_reads": ["验收标准原文", "目标文件、直接调用方与相关测试", "`.harness/project.md` 的项目约定", "brief.md 内嵌的 workflow 步骤与当前角色 prompt"],
             "reference_reads": ["`.harness/CONTRACT.md`（通用工程契约）", "`.harness/config.json`（门禁与 loop 预算）", "`.harness/profile.json`（技术栈与脚本事实）", "当前任务的 `context.md`（续接与记录发现时）", "企业规范索引 `.harness/standards/enterprise-harness/design-rules/README.md`（需要核对团队规范时）", "相关历史任务的 delivery / context / 通过的 check（仅在依赖、重叠或重复故障时）"],
             "deferred_reads": ["企业标准包正文", "全量项目分析", "无关历史任务与历史 run 日志", "roles / workflows 索引与各目录 README"],
             "required_evidence": [],
@@ -73,7 +73,7 @@ WORKFLOWS = {
         "context_policy": {
             "strategy": "survey-then-decide", "search_scope": "broad-then-targeted",
             "contract_read": "required",
-            "required_reads": ["`.harness/CONTRACT.md` 通用工程契约", "需求边界与验收原文", "`plan.md` 的步骤、接口/数据契约、依赖与文件所有权、风险与回滚", "`standards.must_read` 中当前角色必须遵循的标准", "当前角色参与的 `steps` 与 role prompt"],
+            "required_reads": ["`.harness/CONTRACT.md` 通用工程契约", "需求边界与验收原文", "`plan.md` 的步骤、接口/数据契约、依赖与文件所有权、风险与回滚", "`standards.must_read` 中当前角色必须遵循的标准", "当前角色参与的 `steps` 与 role prompt（workflow 步骤已内嵌在 brief.md）"],
             "reference_reads": ["`.harness/profile.json`（技术栈与脚本事实）", "`.harness/config.json`（门禁与 loop 预算）", "`context.md` / `progress.json` / handoffs（续接或换人时）", "`standards.optional_read` 中未列必读的规范（按场景）", "相关历史任务的 delivery / context / 通过的 check（仅在依赖、重叠或重复故障时）"],
             "deferred_reads": ["原始 run 日志（排障时只读失败 gate 尾部）", "无关历史任务与无关模块", "整份规范包全文", "与当前角色无关的 workflow / role prompt"],
             "required_evidence": ["requirements", "architecture", "risks", "verification"],
@@ -109,9 +109,15 @@ CONTRACT = """# 工程协作契约
 `optional_read` / `reference_reads`）与 `starlink-task-complex`（先调查边界、架构、契约和风险
 再定向深读，按 `steps` 分工并独立审查）；产品 / 技术调研用 `research`。quick 出现升级条件时用
 `task reclassify` 切到 complex；信息不足时补读原文并记录假设。
+如果收到的消息以 `/starlink-task-quick`、`/starlink-task-complex`、`/harness-research`、
+`/harness-update`、`/starlink-init` 开头（例如 `opencode run` 不会展开的斜杠命令），先读取对应
+命令文件（项目 `.opencode/commands/<name>.md` 或全局命令目录），把其余文字当作 `$ARGUMENTS`，
+严格按其 `task new` → `task context` → `check` → `finish` 流程执行，不要绕过 Harness 任务记录。
 项目已有具体规则优先于此通用模板。开始任务前明确目标、范围、可检验的验收和约束。
 阅读分层：`must_read` 一定要读；`optional_read` 与 `reference_reads` 只在需要参考时读；
-`deferred_reads` 与未列出的文件默认不读。通用规范来自 `.harness/standards/`，具体要读哪些由
+`deferred_reads` 与未列出的文件默认不读。workflow 的步骤与上下文策略在 `task new` 时已内嵌进
+`brief.md`，`task context` 不再把单独的 workflow prompt 列为 `must_read`（需要原文时读
+`optional_read` 中的 workflow 文件）。通用规范来自 `.harness/standards/`，具体要读哪些由
 `task context` 的 `standards.must_read` 给出；`standards.optional_read` 仅作参考。
 引用规范时注明文档路径和规则 ID；技术栈不匹配时只借鉴检查方法。
 
@@ -144,6 +150,9 @@ CONTRACT = """# 工程协作契约
 - 引用规范时写文档路径和规则 ID（如 API-001）；技术栈不匹配时只借鉴方法，不照搬实现约束。
 - 只修改任务范围内文件；范围外问题写入 `context.md` 或交付说明，不要自行扩大范围。
 - 验收标准有歧义或缺少必要信息时先报告，不要用猜测填空。
+- `task finish` 前必须由负责人确认业务验收，并把确认人或来源写入 `--confirmed-by`。交互会话中
+  由负责人明确确认后填写；非交互 / 自动化运行无法获得人工确认时不要伪造确认，如实填写
+  `auto:<模型>` 等标识并在 `--summary` 中说明这是自动化验收、未经人工确认。
 - 任务中断或换人时用 `task checkpoint <id> --summary ... --next ...` 写结构化进度；
   `task handoff <id> --by <你> --to <接手人> ...` 会追加 `handoffs/H-*.md` 并设置 owner。
 - `progress.auto.json` 自动写入 state/next_actions；人工补充的 checkpoint 与它分开保存。
@@ -157,7 +166,8 @@ CONTRACT = """# 工程协作契约
 - 多角色协作在同一个会话内按 `steps` 顺序推进；需要并行时由调用方自行保证文件所有权互斥，不覆盖他人未提交改动。
 
 ## 质量与交付
-- 以项目实际 lint/test/build 命令为门禁，命令在 `.harness/config.json` 显式配置。
+- 验证命令由项目识别结果（`.harness/profile.json`，Java/Python/Node/前端按项目真实配置探测）生成并写入 `.harness/config.json`，可按项目实际调整；`build` 不在内置工作流中运行，前端项目暂不自动生成单测/E2E 门禁，只做静态检查。`task context` 的 `verification` 列出本次会运行与被跳过的 gate。
+- 不得为通过 check 擅自增删改 `.harness/config.json` 的 gates、测试或验收标准；命令不可用或配置有误时停下报告，而不是绕过验证。
 - 只执行受信任的项目命令；配置不是沙箱。不得自动放宽工具权限或绕过审批。
 - 每轮有时限、总轮数上限和停滞检查；失败保留证据，阻塞时明确所需输入。
 - 未经当前任务授权不部署、不发布、不发送外部消息、不提交密钥。
@@ -231,6 +241,12 @@ def workflow_text(key, workflow=None):
             )
         else:
             policy_lines += "- 标准包：无（不自动注入规范文档；需要核对团队规范时查阅 `.harness/standards/` 索引）。\n"
+        check_stages = policy.get("check_stages") or []
+        stage_text = ("仅运行 " + ", ".join(check_stages) + " 阶段") if check_stages else "运行项目识别到的全部非 build gate"
+        policy_lines += (
+            f"- 验证：{stage_text}；build 不参与自动验证，前端暂不自动生成单测/E2E 门禁；"
+            "`task context` 的 `verification` 列出本次将运行/跳过的 gate。\n"
+        )
     skill_line = ""
     if workflow.get("skill_files"):
         skill_line = ("\n## 工作流 Skill\n\n"
@@ -319,17 +335,17 @@ def task_command_text(kind, tool):
         evidence = policy.get("required_evidence") or []
         escalate = "、".join(policy.get("escalate_if") or []) or "范围明显扩大"
         details = [
-            f"1. 读取 workflow 的 prompt：`.harness/workflows/{kind}.md`；"
-            "先确认这是代码开发任务，不把它做成调研或纯方案。",
+            f"1. workflow 的步骤与上下文策略在 `task new` 时会内嵌进 brief.md；需要核对 workflow 原文时读 "
+            f"`.harness/workflows/{kind}.md`。先确认这是代码开发任务，不把它做成调研或纯方案。",
             "2. 概括目标、可观察验收、非目标与受影响的前端 / 后端 / 全栈范围；信息足够就直接执行：\n"
             f"   `python3 .harness/run.py task new {kind} <标题> --accept <验收标准>`。\n"
             "   从返回 JSON 读取实际任务 ID；用户要求继续已有任务时先 `task show <任务ID>`。",
         ]
         if is_quick:
-            must_hint = "brief.md、project.md、workflow / role prompt，不预读 CONTRACT、标准包或历史日志"
+            must_hint = "brief.md、project.md、role prompt（workflow 步骤已在 brief.md 内嵌，不预读 CONTRACT、标准包或历史日志）"
         else:
             must_hint = ("CONTRACT、project.md、brief.md、plan.md、context.md、"
-                         "workflow / role prompt、skill 与 standards.must_read")
+                         "role prompt 与 standards.must_read")
         details.append(
             "3. 运行 `python3 .harness/run.py task context <任务ID> --role <角色>`（省略 `--role` 默认 lead），\n"
             f"   只读返回的 `must_read`（{must_hint}），按该角色的 `steps` 推进；\n"
@@ -338,8 +354,9 @@ def task_command_text(kind, tool):
         if is_quick:
             details.append(
                 "4. 只做目标文件、直接调用方和相关测试范围内的最小完整改动与必要测试；\n"
-                "   然后运行 `python3 .harness/run.py check <任务ID>`，失败时看 gate 日志修复并重跑，\n"
-                "   按 `.harness/config.json` 的 loop 预算控制重试，不自动无限重试。"
+                "   然后运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，\n"
+                "   前端暂不自动生成单测/E2E；运行前可看 `task context` 的 `verification`），\n"
+                "   失败时看 gate 日志修复并重跑，按 `.harness/config.json` 的 loop 预算控制重试，不自动无限重试。"
             )
             details.append(
                 f"5. 如果出现{escalate}：不要继续用 quick 硬做，先运行\n"
@@ -352,7 +369,8 @@ def task_command_text(kind, tool):
                 "   同时维护必要测试、错误态、接口/数据契约与调用方；不把问题留给下游角色。"
             )
             details.append(
-                "5. 实现后运行 `python3 .harness/run.py check <任务ID>`；失败时结合 gate 日志修复并重跑，\n"
+                "5. 实现后运行 `python3 .harness/run.py check <任务ID>`（命令由项目识别与 config 决定，build 不运行，\n"
+                "   前端暂不自动生成单测/E2E；运行前可看 `task context` 的 `verification`）；失败时结合 gate 日志修复并重跑，\n"
                 "   按 `.harness/config.json` 的 loop 预算控制重试，不自动无限重试。"
             )
             if evidence:
@@ -364,7 +382,9 @@ def task_command_text(kind, tool):
         closing_index = 6 if is_quick else 7
         details.append(
             f"{closing_index}. check 通过后向负责人汇报变更、检查和仍存风险；负责人确认业务验收后执行\n"
-            "   `python3 .harness/run.py task finish <任务ID> --summary \"<交付说明>\"`。"
+            "   `python3 .harness/run.py task finish <任务ID> --summary \"<交付说明>\" --confirmed-by \"<确认人/来源>\"`。\n"
+            "   交互会话由负责人确认后填写负责人标识；非交互运行无法取得人工确认时不要伪造，\n"
+            "   如实填写 `auto:<模型>` 并在 summary 中说明未经人工确认。"
         )
         return header + f"""
 # {workflow['title']}任务入口
@@ -428,6 +448,10 @@ def entry_block():
             "按当前 workflow 的 `context_policy` 用 `python3 .harness/run.py task context <id> --role <role>` 获取上下文入口："
             "`must_read` 必读，`optional_read` / `reference_reads` 需要时参考，`deferred_reads` 默认不读；"
             "不要默认加载全部分析或历史日志。\n"
+            "消息以 `/starlink-task-quick`、`/starlink-task-complex`、`/harness-research`、`/harness-update`、"
+            "`/starlink-init` 开头时（如 `opencode run` 未展开的斜杠命令），先读取对应命令文件 "
+            "`.opencode/commands/<name>.md`，把其余文字当作 `$ARGUMENTS` 并严格按其流程执行。\n"
+            "验证范围看 `task context` 的 `verification`；gate 由项目识别与 `.harness/config.json` 决定，`build` 不自动运行。\n"
             "任务入口：`python3 .harness/run.py --help`；版本检查：`python3 .harness/run.py status`。\n"
             "需要时再查 `.harness/workflows/<id>.md` 与 `.harness/roles/<role>.md`；遵循项目原有具体规则。\n"
             "<!-- ai-harness:end -->")
